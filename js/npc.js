@@ -711,7 +711,16 @@ export class Mom extends Actor {
       this.askT -= dt;
       if (near && this.askT <= 0 && g.canMomAsk()) { this.askT = rnd(45, 70); g.momAsk(); }
       this.ambT -= dt;
-      if (this.ambT <= 0) { this.ambT = rnd(18, 30); if (near && !this.talking && !g.dad.talking) this.say(g.anger > 45 ? 'mom.ambient' : 'mom.ambient', { index: g.anger > 45 ? pick([3, 4]) : pick([0, 1, 2]) }); }
+      if (this.ambT <= 0) { this.ambT = rnd(18, 30); if (near && !this.talking && !g.dad.talking) { if (Math.random() < 0.45 && voiced('mom.cringe')) this.say('mom.cringe'); else this.say('mom.ambient', { index: g.anger > 45 ? pick([3, 4]) : pick([0, 1, 2]) }); } }
+      // what she will not have in her kitchen (and says so, the way only a Jordanian mother can)
+      this.huffCd = (this.huffCd || 0) - dt;
+      if (this.huffCd <= 0 && !this.talking && this.dist(p) < 4.2 && w.roomAt(p.x, p.z) === 'kitchen' && !g.flags.guests) {
+        const busyAsk = g.tasks.some((t) => t.kind === 'mom' && !t.done);
+        const why = p.act === 'eat' ? 'mom.angry.eat' : p.phoneOut && busyAsk ? 'mom.angry.phone' : p.running && p.runT > 0.5 ? 'mom.angry.run' : w.devices.fridge.on && w.devices.fridge.by === 'player' && (this.fridgeT = (this.fridgeT || 0) + 0.4) > 5 ? 'mom.angry.fridge' : null;
+        if (!w.devices.fridge.on) this.fridgeT = 0;
+        if (why && voiced(why)) { this.huffCd = 25; this.say(why, { loud: true }); this.huff(); }
+        else this.huffCd = 0.4;
+      }
       // a glass of tea to cool him down
       this.calmT -= dt;
       if (this.calmT <= 0 && g.anger >= 45 && g.dad.state === 'routine' && g.dad.seat && !g.flags.guests) { this.calmT = 55; this.mode = 'tea'; this.pose = null;
@@ -722,6 +731,8 @@ export class Mom extends Actor {
     this.moveUpdate(dt);
     this.char.update(dt);
   }
+  // hands on her hips for a moment, then back to her pots
+  huff() { const g = this.game; if (this.mode !== 'kitchen') return; this.halt(); this.face(g.player.x, g.player.z); this.setPose('f_gestic_talk_angry_01'); g.later(2.8, () => { if (this.mode === 'kitchen') { this.pose = null; this.t = 0; } }); }
   // Called when dad is about to punish: mom steps in if she owes you one.
   cover() { this.pose = null; this.face(this.game.dad.x, this.game.dad.z); this.setPose('f_gestic_talk_angry_01'); this.say('mom.cover', { loud: true }); this.game.later(3, () => { this.pose = null; this.t = 0; }); }
 }

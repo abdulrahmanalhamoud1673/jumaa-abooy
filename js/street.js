@@ -2,6 +2,7 @@
 // dads do: out he goes, down goes the tyre, back he comes in a better mood. The gate camera shows it in a corner.
 import * as THREE from 'three';
 import { makeCar } from './cars.js';
+import { lanePut, laneStart, laneEnd } from './city.js';
 import { sfx } from './audio.js';
 import { ui } from './ui.js';
 
@@ -52,8 +53,8 @@ export class Street {
     let i; do { i = Math.floor(Math.random() * VISITORS.length); } while (i === this.last);
     this.last = i;
     const car = this.car = makeCar(VISITORS[i].kind, { ...VISITORS[i], low: g.world.low });
-    car.x = S.x; car.y = S.y; car.z = -15; car.v = 0;
-    car.group.position.set(car.x, car.y, car.z); g.scene.add(car.group);
+    car.x = S.x; car.y = S.y; car.z = laneStart(S.x); car.v = 6;            // (along the main road, behind the houses)
+    car.group.position.y = car.y; lanePut(car.group, car.z, car.x); g.scene.add(car.group);
     if (g.world.dark) car.lights(true);
     this.engine = sfx.engine({ x: car.x, y: 0.6, z: car.z });
     this.state = 'arriving'; this.t = 0;
@@ -73,14 +74,15 @@ export class Street {
   update(dt) {
     const g = this.game, S = g.world.street, dad = g.dad, car = this.car;
     this.t += dt;
-    const pos = car && { x: car.x, y: 0.7, z: car.z };
-    const drive = (v) => { car.z += v * dt; car.group.position.z = car.z; car.roll(v * dt); car.v = v; };
+    const pos = car && { x: car.group.position.x, y: 0.7, z: car.group.position.z };
+    const drive = (v) => { car.z += v * dt; lanePut(car.group, car.z, car.x); car.roll(v * dt); car.v = v; };
+    const cap = (v) => (g.city ? g.city.laneCap(car.z, car.x, v, 2.6, car.v) : v);
     while (this.q && this.qi < this.q.length && this.t >= this.q[this.qi][0]) this.q[this.qi++][1]();
     switch (this.state) {
       case 'none': if ((g.delivery && g.delivery.busy) || (g.vendors && g.vendors.busy)) this.at += dt; else if (g.segT >= this.at && !g.over && !g.ended) this.arrive(); break;
       case 'arriving': {
         // brakes so as to stop on the mark, nose dipping as it does
-        const left = S.park - car.z, v = Math.min(5.4, Math.sqrt(Math.max(0, 2 * 2.6 * left)) + 0.15);
+        const left = S.park - car.z, v = Math.min(car.v + 3 * dt, cap(5.4), Math.sqrt(Math.max(0, 2 * 2.6 * left)) + 0.15);
         drive(v);
         car.dive += ((left < 6 ? 0.018 * Math.min(1, v / 3) : 0) - car.dive) * Math.min(1, dt * 5); car.brake(left < 6); car.pose();
         this.engine.set(pos, 0.15 + v / 5.4 * 0.6);
@@ -102,7 +104,7 @@ export class Street {
       case 'owner': break;
       case 'leaving': {
         const want = this.flat ? 1.5 : 4.6;
-        drive(car.v + (want - car.v) * Math.min(1, dt * 1.4));
+        drive(Math.min(cap(want), car.v + (want - car.v) * Math.min(1, dt * 1.4)));
         if (this.flat) {                      // limping off on the rim: flop, flop, flop
           this.flapD += car.v * dt;
           if (this.flapD > 2 * Math.PI * car.spec.wheelR) { this.flapD = 0; sfx.flop({ x: car.x - 0.8, y: 0.2, z: car.z + 1.3 }); car.dive = 0.012; }
@@ -110,7 +112,7 @@ export class Street {
         }
         this.engine.set(pos, this.flat ? 0.3 : 0.2 + car.v / 6);
         if (this.pipOn && car.z > S.park + 9.5) this.pip(false);
-        if (car.z > 36) { this.clear(); this.state = 'gone'; }
+        if (car.z > laneEnd(car.x)) { this.clear(); this.state = 'gone'; }
         break;
       }
     }

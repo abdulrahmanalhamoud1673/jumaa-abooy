@@ -46,11 +46,14 @@ export const PUNISH = [
 ];
 
 export const MOM_TASKS = [
-  { title: 'قطّع البندورة لأمك', steps: [{ use: 'counter', secs: 4.5, label: 'قطّع', veg: 'tomato' }] },
-  { title: 'جيب بندورة لأمك من الثلاجة', steps: [{ pick: 'tomato', at: 'fridge', secs: 1.2 }, { give: 'tomato', to: 'mom' }] },
-  { title: 'انشر الغسيل عالحبل', steps: [{ pick: 'wet', at: 'washer', secs: 1.5 }, { drop: 'wet', at: 'clothesline', secs: 3 }] },
-  { title: 'نزّل الزبالة', steps: [{ pick: 'trash', at: 'bin', secs: 1 }, { drop: 'trash', at: 'yardbin', secs: 1 }] },
-  { title: 'قطّع البصل لأمك', steps: [{ use: 'counter', secs: 5, label: 'قطّع', veg: 'onion' }] },
+  { title: 'قطّع البندورة لأمك', ask: 'mom.ask.chop', steps: [{ use: 'counter', secs: 4.5, label: 'قطّع', veg: 'tomato' }] },
+  { title: 'جيب بندورة لأمك من الثلاجة', ask: 'mom.ask.fridge', steps: [{ pick: 'tomato', at: 'fridge', secs: 1.2 }, { give: 'tomato', to: 'mom' }] },
+  { title: 'انشر الغسيل عالحبل', ask: 'mom.ask.laundry', steps: [{ pick: 'wet', at: 'washer', secs: 1.5 }, { drop: 'wet', at: 'clothesline', secs: 3 }] },
+  { title: 'نزّل الزبالة', ask: 'mom.ask.trash', steps: [{ pick: 'trash', at: 'bin', secs: 1 }, { drop: 'trash', at: 'yardbin', secs: 1 }] },
+  { title: 'قطّع البصل لأمك', ask: 'mom.ask.onion', steps: [{ use: 'counter', secs: 5, label: 'قطّع', veg: 'onion' }] },
+  { title: 'جيب كاسة مي لأمك', ask: 'mom.ask.water', steps: [{ pick: 'water', at: 'cooler', secs: 1.2 }, { give: 'water', to: 'mom' }] },
+  { title: 'اجلي الصحون لأمك', ask: 'mom.ask.dishes', steps: [{ use: 'kitchensink', secs: 6, noise: 4, label: 'اجلي' }] },
+  { title: 'جيب اللبن من الثلاجة لأمك', ask: 'mom.ask.laban', steps: [{ pick: 'laban', at: 'fridge', secs: 1.2 }, { give: 'laban', to: 'mom' }] },
 ];
 
 export const DAYS = [

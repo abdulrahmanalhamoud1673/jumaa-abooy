@@ -6,6 +6,7 @@ import { sfx } from './audio.js';
 import { lerpAngle } from './char.js';
 import { H } from './world.js';
 import { shawarma } from './props.js';
+import { STAIR, ROOF_Y, stairY } from './roof.js';
 
 const HOLD = { tea: 'tray', coffee: 'tray', cups: 'tray', kunafa: 'tray', mansaf: 'tray', laundry: 'basket', clothes: 'basket', wet: 'basket', water: 'cup', trash: 'bag', talabat: 'bag', veg: 'bag', gasEmpty: 'cyl', gasFull: 'cylFull', slipper: 'side' };
 
@@ -79,6 +80,7 @@ export class Player {
       speed = (this.sneaking ? 1.0 : this.running ? this.t.run : this.t.walk) * Math.min(1, mag * 1.15);
       if (this.limp > 0) speed *= 0.6;
       if (this.carrying && this.carrying.slow) speed *= this.carrying.slow;      // a full gas cylinder is twenty-five kilos
+      if (this.level === 'stairs') speed *= 0.72;                                 // (a step at a time)
       // stick is camera-relative: forward = away from the camera
       const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
       const dx = fx * my - fz * mx, dz = fz * my + fx * mx;
@@ -87,13 +89,13 @@ export class Player {
       this.vx += (dx / dl * speed - this.vx) * ease; this.vz += (dz / dl * speed - this.vz) * ease;
       c.pos.x += this.vx * dt; c.pos.z += this.vz * dt;
       if (Math.hypot(this.vx, this.vz) > 0.2) c.heading = Math.atan2(this.vx, this.vz);
-      w.collide(c.pos, 0.25);
+      this.collide();
       this.idleTime = 0;
       if (this.phoneOut) this.phone(false);
     } else {
       // a step to come to rest
       const v = Math.hypot(this.vx, this.vz);
-      if (v > 0.05 && canMove) { const k = Math.max(0, 1 - dt * 12); this.vx *= k; this.vz *= k; c.pos.x += this.vx * dt; c.pos.z += this.vz * dt; w.collide(c.pos, 0.25); } else this.vx = this.vz = 0;
+      if (v > 0.05 && canMove) { const k = Math.max(0, 1 - dt * 12); this.vx *= k; this.vz *= k; c.pos.x += this.vx * dt; c.pos.z += this.vz * dt; this.collide(); } else { this.vx = this.vz = 0; if (this.level === 'stairs') this.collide(); }
       if (this.state === 'free' && !this.act) this.idleTime += dt; else this.idleTime = 0;
     }
     // on a phone the camera swings round behind you by itself as you walk; a drag still takes over
@@ -223,6 +225,30 @@ export class Player {
     this.act = on ? 'phone' : (this.act === 'phone' ? null : this.act);
     return true;
   }
+
+  // Where your feet are: the ground, the stairs to the roof, or the roof. You walk on to the stairs and up them (and down
+  // again) like anywhere else: no button. On them you stay between the railings, one step at a time, a hand along the rail.
+  collide() {
+    const c = this.char, w = this.game.world, S = STAIR, half = S.w / 2 - 0.2, lane = Math.abs(c.pos.z - S.z) < S.w / 2 - 0.06;
+    // (put somewhere else by the game: work out the level again)
+    if (this.level !== 'ground' && c.pos.y < 0.01 && !(lane && c.pos.x < S.x0 + 0.35 && c.pos.x > S.x1)) this.level = 'ground';
+    if (this.level !== 'roof' && c.pos.y > ROOF_Y - 0.05 && !(lane && c.pos.x > S.x1 - 0.1)) this.level = 'roof';
+    if (this.level === 'stairs') {
+      c.pos.z = Math.max(S.z - half, Math.min(S.z + half, c.pos.z));
+      if (c.pos.x >= S.x0 + 0.3) { this.level = 'ground'; c.pos.y = 0; this.offRail(); w.collide(c.pos, 0.25); return; }
+      if (c.pos.x <= S.x1 - 0.16) { this.level = 'roof'; c.pos.y = ROOF_Y; this.offRail(); w.collide(c.pos, 0.25); return; }
+      c.pos.y = stairY(c.pos.x);
+      // the hand on the rail on the open side: the left going up, the right coming down
+      const up = this.vx < -0.05 ? true : this.vx > 0.05 ? false : this.stairUp ?? true; this.stairUp = up;
+      if (!this.carrying && !this.phoneOut) { const hx = c.pos.x + (up ? -0.16 : 0.16); c.reachTo(up ? 'L' : 'R', V.set(hx, stairY(hx) + 0.92, S.z + S.w / 2 - 0.03), 0.85); c.reachTo(up ? 'R' : 'L', null); this.onRail = true; }
+      return;
+    }
+    if (this.level === 'roof') { w.collide(c.pos, 0.25); if (lane && c.pos.x > S.x1 - 0.08) this.level = 'stairs'; return; }
+    // on the ground: the foot of the stairs leads up
+    if (lane && c.pos.x < S.x0 + 0.42 && c.pos.x > S.x0 - 0.4 && this.vx < -0.05) { this.level = 'stairs'; c.pos.z = Math.max(S.z - half, Math.min(S.z + half, c.pos.z)); c.pos.y = stairY(c.pos.x); return; }
+    w.collide(c.pos, 0.25);
+  }
+  offRail() { if (this.onRail && !this.carrying) { this.char.reachTo('L', null); this.char.reachTo('R', null); } this.onRail = false; }
 
   // ---------- camera ----------
   camera(cam, dt) {

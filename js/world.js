@@ -8,6 +8,7 @@ import { texMat, flatMat } from './assets.js';
 import { garment } from './props.js';
 import { makeCar, carsTime } from './cars.js';
 import { buildRoof } from './roof.js';
+import { buildCity, cityTime } from './city.js';
 
 export const H = 2.9;            // ceiling height
 const WT = 0.16;                 // wall thickness
@@ -457,8 +458,7 @@ export class World {
       this.box(M[r.floor], w, 0.1, d, (r.x0 + r.x1) / 2, -0.05, (r.z0 + r.z1) / 2);
       r.id = id; r.cx = (r.x0 + r.x1) / 2; r.cz = (r.z0 + r.z1) / 2;
     }
-    // ground outside + roof
-    this.box(M.asphalt, 80, 0.1, 80, 11, -0.12, 6);
+    // the roof (the ground outside is the town's: js/city.js)
     this.box(M.ceiling, 16.2, 0.2, 12.2, 8, H + 0.1, 6);
     this.box(M.stone, 16.5, 0.5, 0.2, 8, H + 0.45, -0.1); this.box(M.stone, 16.5, 0.5, 0.2, 8, H + 0.45, 12.1);
     this.box(M.stone, 0.2, 0.5, 12.4, -0.1, H + 0.45, 6); this.box(M.stone, 0.2, 0.5, 0.3, 16.1, H + 0.45, -0.05); this.box(M.stone, 0.2, 0.5, 11.25, 16.1, H + 0.45, 6.575);      // (an opening for the stairs)
@@ -993,13 +993,11 @@ export class World {
       leaf.position.set(22.03, 0, hz); this.live(leaf); this.gate.leaves.push({ g: leaf, dir });
     }
     // the lane outside: a strip of pavement along the wall and a kerb in the colours that mean «ممنوع الوقوف»
-    this.box(M.pavers, 0.64, 0.1, 34, 22.46, -0.05, 6);
-    const kerbY = flatMat(0xe0b416, { rough: 0.8 });
-    for (let i = 0; i < 56; i++) this.box(i % 2 ? M.dark : kerbY, 0.14, 0.13, 0.6, 22.85, -0.055, -10.7 + i * 0.6);
+    // (laid with the rest of the town's pavements and kerbs: js/city.js)
     this.street = { x: 23.92, y: -0.07, park: 6.0, walk: 22.66, gate: [21.35, 6.0] };
     // a neighbour's car further up the lane
     const nb = makeCar('hatch', { color: 0x2c4a3a, low: this.low, plate: '24-61309' });
-    nb.group.position.set(25.9, -0.07, -6.5); nb.group.rotation.y = Math.PI; this.live(nb.group);
+    nb.group.position.set(27.6, -0.07, 1.2); nb.group.rotation.y = 0;      // (one way: down the lane) this.live(nb.group);
     this.spots.gate = { id: 'gate', x: 21.3, z: 6.0, face: Math.PI / 2, room: 'yard', label: 'بوابة الدار' };
     // front step
     this.rbox(M.marble, 0.6, 0.06, 1.4, 0.015, 16.35, 0.03, 5.5); this.rbox(flatMat(0x6b3a22, { rough: 1 }), 0.4, 0.012, 0.7, 0.005, 16.36, 0.066, 5.5);
@@ -1048,21 +1046,8 @@ export class World {
     this.spots.yardbin = { id: 'yardbin', x: 20.85, z: 8.0, face: Math.PI / 2, room: 'yard', label: 'حاوية الزبالة' };
     this.sweep = [[17.2, 6.9], [19.4, 7.6], [20.6, 9.2], [18.2, 9.0]];
     this.sweep.forEach(([x, z], i) => { this.spots['sweep' + (i + 1)] = { id: 'sweep' + (i + 1), x, z, face: 0, room: 'yard', label: 'كنس الحوش' }; });
-    // the neighbourhood: a few stone blocks with water tanks beyond the wall
-    for (const [x, z, w, h, d] of [[31, 2, 9, 9, 10], [30, 15, 8, 6.5, 7], [-9, 4, 9, 7.5, 12], [6, -9, 12, 8.5, 8], [20, -10, 9, 6, 8], [8, 21, 14, 7, 8], [24, 22, 8, 9.5, 8], [-8, 18, 8, 6, 8]]) {
-      this.box(M.stone, w, h, d, x, h / 2, z); this.box(M.stone, w + 0.3, 0.4, d + 0.3, x, h + 0.05, z);
-      const glass = flatMat(0x1d2b38, { rough: 0.15 });
-      for (let fl = 0; fl < Math.floor(h / 3); fl++) {
-        for (let k = 0; k < Math.floor(w / 2.6); k++) { const wx = x - w / 2 + 1.3 + k * 2.6; for (const e of [-1, 1]) this.box(glass, 1.1, 1.2, 0.06, wx, 1.7 + fl * 3, z + e * (d / 2 + 0.01)); }
-        for (let k = 0; k < Math.floor(d / 2.6); k++) { const wz = z - d / 2 + 1.3 + k * 2.6; for (const e of [-1, 1]) this.box(glass, 0.06, 1.2, 1.1, x + e * (w / 2 + 0.01), 1.7 + fl * 3, wz); }
-      }
-      this.lathe(M.white, [[0, 0], [0.6, 0], [0.62, 0.1], [0.62, 0.95], [0.5, 1.1], [0.15, 1.18], [0, 1.18]], x - w / 4, h + 0.45, z, 14); this.box(M.steel, 1.3, 0.2, 1.3, x - w / 4, h + 0.35, z);
-    }
-    // and the neighbours' roofs have their dishes too, turned the same way as everyone's
-    for (const [x, z, , h] of [[31, 2, 9, 9], [30, 15, 8, 6.5], [-9, 4, 9, 7.5], [6, -9, 12, 8.5], [20, -10, 9, 6], [8, 21, 14, 7], [24, 22, 8, 9.5], [-8, 18, 8, 6]]) {
-      const g = new THREE.LatheGeometry([[0, 0], [0.25, 0.03], [0.45, 0.11], [0.5, 0.15], [0.49, 0.16], [0.44, 0.125], [0.25, 0.045], [0, 0.015]].map(([r, y]) => new THREE.Vector2(r, y)), 18);
-      g.rotateX(-0.85); g.rotateY(0.5); g.translate(x + 1.5, h + 1.3, z + 1); this.push(M.white, g); this.cyl(M.steel, 0.03, 0.03, 1.0, x + 1.5, h + 0.75, z + 1, 6);
-    }
+    // the town all round (js/city.js)
+    buildCity(this);
     // our own roof: tanks, heater, dishes, rebar, the stairs up to it (js/roof.js)
     buildRoof(this);
   }
@@ -1108,6 +1093,7 @@ export class World {
     this.exposure = T.exp;
     carsTime(tod);
     this.dark = tod === 'night';
+    cityTime(this, tod);
   }
 
   // ---------- queries ----------
@@ -1152,7 +1138,7 @@ export class World {
       if (d2 > 1e-8) { const d = Math.sqrt(d2); p.x = nx + dx / d * r; p.z = nz + dz / d * r; } else { const l = p.x - c.x0, rr = c.x1 - p.x, t = p.z - c.z0, b = c.z1 - p.z, m = Math.min(l, rr, t, b); if (m === l) p.x = c.x0 - r; else if (m === rr) p.x = c.x1 + r; else if (m === t) p.z = c.z0 - r; else p.z = c.z1 + r; }
     }
     // (the landing at the head of the stairs is the one way off it)
-    p.x = Math.max(0.35, Math.min(p.z < 0.95 ? 16.25 : 15.65, p.x)); p.z = Math.max(0.35, Math.min(11.65, p.z));
+    p.x = Math.max(0.35, Math.min(p.z < 0.95 ? 16.4 : 15.65, p.x)); p.z = Math.max(0.35, Math.min(11.65, p.z));
     return hit;
   }
   // Distance along a ray (2D) to the first collider at least minH tall, or `max`.

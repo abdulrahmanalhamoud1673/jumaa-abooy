@@ -10,6 +10,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loft, spline, grid, rod, tube, mesh, paint } from './delivery.js';
 import { sfx } from './audio.js';
+import { lanePut, laneStart, laneEnd } from './city.js';
 import { Outfit, WARDROBE } from './outfit.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -435,17 +436,18 @@ export class Vendors {
     if (this.state === 'gone' || !this.kind) return;
     this.t += dt;
     const tr = this.truck, c = this.suited && this.man.char;
-    if (tr) this.man.hornX = tr.group.position.x, this.man.hornZ = tr.group.position.z + 1.45;
+    if (tr) this.man.hornX = tr.group.position.x + Math.sin(tr.group.rotation.y) * 1.45, this.man.hornZ = tr.group.position.z + Math.cos(tr.group.rotation.y) * 1.45;
+    const cap = (v) => (g.city ? g.city.laneCap(this.z, this.x, v, 1.6, this.v || 0) : v);
     switch (this.state) {
       case 'none':
         if (g.delivery && g.delivery.busy || g.street.busy || g.flags.guests) this.at += dt;
         else if (g.segT >= this.at && !g.over && !g.ended) this.arrive();
         break;
       case 'coming': {
-        const left = this.park - this.z, v = Math.min(3.6, Math.sqrt(Math.max(0, 2 * 1.4 * left)) + 0.15);
-        this.z += v * dt; tr.group.position.z = this.z; tr.roll(v * dt); this.sounds(0.25 + v / 3.6 * 0.4, dt);
+        const left = this.park - this.z, v = Math.min((this.v || 0) + 1.6 * dt, cap(3.6), Math.sqrt(Math.max(0, 2 * 1.4 * left)) + 0.15);
+        this.v = v; this.z += v * dt; lanePut(tr.group, this.z, this.x); tr.roll(v * dt); this.sounds(0.25 + v / 3.6 * 0.4, dt);
         if (!g.street.pipOn && this.z > 0) g.street.pip(true);
-        if (left < 0.02) { this.z = this.park; tr.group.position.z = this.z; this.state = 'parked'; this.t = 0; sfx.brake({ x: this.x, y: 0.6, z: this.z }); }
+        if (left < 0.02) { this.z = this.park; lanePut(tr.group, this.z, this.x); this.v = 0; this.state = 'parked'; this.t = 0; sfx.brake({ x: this.x, y: 0.6, z: this.z }); }
         break;
       }
       case 'parked':
@@ -477,9 +479,9 @@ export class Vendors {
         }
         break;
       case 'leaving':
-        this.v = Math.min(5, this.v + dt * 1.6); this.z += this.v * dt; tr.group.position.z = this.z; tr.roll(this.v * dt); this.sounds(0.3 + this.v / 5 * 0.5, dt);
+        this.v = Math.min(cap(5), this.v + dt * 1.6); this.z += this.v * dt; lanePut(tr.group, this.z, this.x); tr.roll(this.v * dt); this.sounds(0.3 + this.v / 5 * 0.5, dt);
         if (g.street.pipOn && this.z > this.park + 9 && !g.street.busy) g.street.pip(false);
-        if (this.z > 40) { this.clear(); this.state = 'gone'; }
+        if (this.z > laneEnd(this.x)) { this.clear(); this.state = 'gone'; }
         break;
     }
   }
@@ -491,9 +493,9 @@ export class Vendors {
   }
   // the engine, the tune and the calls, as loud as the truck is close
   sounds(rev, dt = 1 / 60) {
-    const p = { x: this.x, y: 1.6, z: this.z };
+    const tg = this.truck && this.truck.group, p = tg ? { x: tg.position.x, y: 1.6, z: tg.position.z } : { x: this.x, y: 1.6, z: this.z };
     if (this.engine) this.engine.set(p, rev);
-    if (this.kind === 'gas') { if (!this.tune) this.tune = sfx.tune(p); this.tune.set({ x: this.x, y: 2.2, z: this.z + 1.45 }, 1); }
+    if (this.kind === 'gas') { if (!this.tune) this.tune = sfx.tune(p); this.tune.set({ x: this.man.hornX ?? p.x, y: 2.2, z: this.man.hornZ ?? p.z }, 1); }
     else if (this.state === 'coming' || this.state === 'parked' || this.state === 'leaving') {
       this.callT = (this.callT ?? 1) - dt;
       if (this.callT <= 0 && !this.man.talking) { this.callT = rnd(4.5, 7); this.say('veg.call', { horn: true }); }
@@ -503,8 +505,8 @@ export class Vendors {
     const g = this.game, S = g.world.street;
     if (!this.trucks[this.kind]) { this.trucks[this.kind] = makeTruck(this.kind); g.scene.add(this.trucks[this.kind].group); }
     const tr = this.truck = this.trucks[this.kind];
-    this.x = S.x - 0.05; this.park = 8.4; this.z = -22;
-    tr.group.visible = true; tr.group.position.set(this.x, S.y, this.z); tr.group.rotation.set(0, 0, 0);
+    this.x = S.x - 0.05; this.park = 8.4; this.z = laneStart(this.x); this.v = 4.5;
+    tr.group.visible = true; tr.group.rotation.set(0, 0, 0); tr.group.position.y = S.y; lanePut(tr.group, this.z, this.x);
     for (const l of tr.lamps) l.emissiveIntensity = g.world.dark ? 2.2 : 0;
     this.suit();
     this.engine = sfx.engine({ x: this.x, y: 0.6, z: this.z }, 0.8);

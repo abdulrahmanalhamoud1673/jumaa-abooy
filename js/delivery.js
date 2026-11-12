@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sfx } from './audio.js';
+import { lanePut, laneStart, laneEnd } from './city.js';
 import { Outfit, WARDROBE } from './outfit.js';
 
 export const ORANGE = 0xff5a00;
@@ -425,8 +426,8 @@ export class Delivery {
     const g = this.game, S = g.world.street;
     if (!this.sc) { this.sc = makeScooter(); g.scene.add(this.sc.group); }
     if (!this.bag) { this.bag = talabatBag(); g.scene.add(this.bag); }
-    this.x = S.x - 0.72; this.z = -16; this.v = 0;
-    this.sc.group.visible = true; this.sc.group.position.set(this.x, S.y, this.z); this.sc.group.rotation.set(0, 0, 0); this.sc.setLid(0); this.sc.setStand(0);
+    this.x = S.x - 0.72; this.z = laneStart(this.x); this.v = 7;
+    this.sc.group.visible = true; this.sc.group.rotation.set(0, 0, 0); this.sc.group.position.y = S.y; lanePut(this.sc.group, this.z, this.x); this.sc.setLid(0); this.sc.setStand(0);
     this.bag.visible = false; this.suit(); if (g.chat && Math.random() < 0.7) g.later(8, () => g.chat.event('talabat'));
     this.engine = sfx.engine({ x: this.x, y: 0.6, z: this.z }, 2.1);
     this.state = 'ride'; this.t = 0;
@@ -467,18 +468,18 @@ export class Delivery {
     const g = this.game, S = g.world.street;
     if (this.state === 'none' || this.state === 'gone') return;
     this.t += dt;
-    const sc = this.sc, c = this.rider && this.rider.char, pos = sc && { x: this.x, y: 0.6, z: this.z };
+    const sc = this.sc, c = this.rider && this.rider.char, pos = sc && { x: sc.group.position.x, y: 0.6, z: sc.group.position.z }, cap = (v) => (g.city ? g.city.laneCap(this.z, this.x, v, 3.2, this.v) : v);
     switch (this.state) {
       case 'coming':
         if (g.street.busy || (g.vendors && g.vendors.busy)) this.eta += dt;                 // a car or a truck across the gate: he waits round the corner
         if (this.t > this.eta && !g.over) this.arrive();
         break;
       case 'ride': {
-        const left = S.park - this.z, v = Math.min(7, Math.sqrt(Math.max(0, 2 * 3.2 * left)) + 0.2);
-        this.z += v * dt; sc.group.position.z = this.z; sc.roll(v * dt); sc.group.rotation.z = Math.sin(this.t * 1.7) * 0.012;
+        const left = S.park - this.z, v = Math.min(this.v + 3.5 * dt, cap(7), Math.sqrt(Math.max(0, 2 * 3.2 * left)) + 0.2);
+        this.v = v; this.z += v * dt; lanePut(sc.group, this.z, this.x); sc.roll(v * dt); sc.group.rotation.z = Math.sin(this.t * 1.7) * 0.012;
         this.seat(); this.engine.set(pos, 0.25 + v / 7 * 0.7);
         if (!g.street.pipOn && this.z > -5) g.street.pip(true);
-        if (left < 0.02) { this.z = S.park; sc.group.position.z = this.z; sc.group.rotation.z = 0; this.state = 'stop'; this.t = 0; sfx.brake(pos); }
+        if (left < 0.02) { this.z = S.park; lanePut(sc.group, this.z, this.x); sc.group.rotation.z = 0; this.v = 0; this.state = 'stop'; this.t = 0; sfx.brake(pos); }
         break;
       }
       case 'stop':           // engine off, the stand down with his left foot, he lets it lean on it
@@ -536,9 +537,9 @@ export class Delivery {
         if (this.t > 1.4) { this.state = 'leave'; this.t = 0; this.v = 0; this.stand(0); }
         break;
       case 'leave':
-        this.v = Math.min(7, this.v + dt * 3); this.z += this.v * dt; sc.group.position.z = this.z; sc.roll(this.v * dt); this.seat(); this.engine.set(pos, 0.3 + this.v / 7 * 0.7);
+        this.v = Math.min(cap(7), this.v + dt * 3); this.z += this.v * dt; lanePut(sc.group, this.z, this.x); sc.roll(this.v * dt); this.seat(); this.engine.set(pos, 0.3 + this.v / 7 * 0.7);
         if (g.street.pipOn && this.z > S.park + 8 && !g.street.busy) g.street.pip(false);
-        if (this.z > 34) { this.engine.stop(0.2); this.engine = null; sc.group.visible = false; this.unsuit(); this.state = 'gone'; }
+        if (this.z > laneEnd(this.x)) { this.engine.stop(0.2); this.engine = null; sc.group.visible = false; this.unsuit(); this.state = 'gone'; }
         break;
     }
   }

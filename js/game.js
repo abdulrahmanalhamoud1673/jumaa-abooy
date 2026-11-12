@@ -19,6 +19,7 @@ import { Delivery } from './delivery.js';
 import { Vendors } from './vendors.js';
 import { Roof } from './roof.js';
 import { Chat } from './chat.js';
+import { City } from './city.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -61,6 +62,7 @@ export class Game {
     this.vendors = new Vendors(this);
     this.roof = new Roof(this);
     this.chat = new Chat(this);
+    this.city = new City(this);
     for (const k of ['big', 'kid', 'sis']) if (this.chars[k]) this.chars[k].outfit = new Outfit(this.chars[k]);
     // doors are heard only from nearby: the whole family walks through them all day
     this.world.onDoor = (d, opening) => { const p = this.player; if (!p || Math.hypot(d.x - p.x, d.z - p.z) > 8) return; const pos = { x: d.x, y: 1, z: d.z }; if (opening) sfx.door(pos); else sfx.doorShut(pos); };
@@ -103,10 +105,10 @@ export class Game {
     for (const d of w.doors) d.locked = false;
     // clear the floor
     this.clearProps();
-    this.messes = []; this.pickups = []; this.projectiles = []; this.mishaps.reset(); this.street.reset(seg); this.delivery.reset(); this.vendors.reset(seg); this.roof.reset(seg); this.chat.reset(seg);
+    this.messes = []; this.pickups = []; this.projectiles = []; this.mishaps.reset(); this.street.reset(seg); this.delivery.reset(); this.vendors.reset(seg); this.roof.reset(seg); this.chat.reset(seg); this.city.reset(seg);
     this.vases = w.fragile.map((f) => { const m = vaseMesh(f.big); m.position.set(f.x, f.y, f.z); this.props.add(m); return { ...f, mesh: m, broken: false }; });
     if (p.carrying) { this.scene.remove(p.carrying.mesh); p.carrying = null; }
-    p.state = 'free'; p.act = null; p.pose = null; p.phoneOut = false; p.sneaking = false; p.hide = null; p.camOverride = null; p.char.lying = 0; p.char.visible = true; p.char.pos.y = 0; p.char.overlay(null);
+    p.state = 'free'; p.act = null; p.pose = null; p.phoneOut = false; p.sneaking = false; p.hide = null; p.camOverride = null; p.char.lying = 0; p.char.visible = true; p.char.pos.y = 0; p.level = 'ground'; p.char.overlay(null);
     if (first || seg.startAsleep) { const [x, z] = me.bedSide; p.char.place(x, z, 0); p.yaw = Math.PI; }
     p.camPos.set(p.x, 2, p.z + 2);
     // family
@@ -410,8 +412,13 @@ export class Game {
   }
   canMomAsk() { return !this.tasks.some((t) => t.kind === 'mom' && !t.done) && this.tokens < 2 && !this.flags.guests && !this.flags.meal && !this.player.carrying; }
   momAsk() {
-    const i = Math.floor(Math.random() * MOM_TASKS.length), def = MOM_TASKS[i];
-    this.mom.say('mom.ask', { index: i, loud: true });
+    // never the same favour twice running: through all of them before any comes round again
+    if (!this.momDeck || !this.momDeck.length) { this.momDeck = MOM_TASKS.map((_, k) => k).filter((k) => k !== this.momLast).sort(() => Math.random() - 0.5); }
+    const i = this.momDeck.shift(), def = MOM_TASKS[i]; this.momLast = i;
+    // asked kindly, or (when she has had enough of the day) with a sigh first
+    const voiced = (c) => A.lines.lines[c] && A.lines.lines[c].t.some((_, k) => A.voice[`${c}.${k}`]);
+    if (Math.random() < 0.3 && voiced('mom.ask.tired')) { this.mom.say('mom.ask.tired', { loud: true }); this.later(2.6, () => this.mom.say(voiced(def.ask) ? def.ask : 'mom.ask', { loud: true, index: voiced(def.ask) ? undefined : Math.min(i, 4) })); }
+    else this.mom.say(voiced(def.ask) ? def.ask : 'mom.ask', { loud: true, index: voiced(def.ask) ? undefined : Math.min(i, 4) });
     const t = this.makeTask({ id: 'mom' + Math.round(this.now), title: def.title, kind: 'mom', steps: def.steps });
     if (this.playerKey === 'sis') t.left = t.time = 50;       // for Salma it isn't a favour, it's an order
     this.tasks.push(t); this.stepBegin(t);
@@ -828,6 +835,7 @@ export class Game {
     this.delivery.update(dt);
     this.vendors.update(dt);
     this.roof.update(dt);
+    this.city.update(dt);
     this.chat.update(dt);
     if (this.stay && this.stay.task) { const st = this.stay; this.stations.stayTick(st.step, st.task.prog / (st.step.secs || 1), dt); }
     this.stations.update(dt, this.app.renderer.domElement.height, this.camera.fov);
@@ -867,9 +875,11 @@ export class Game {
       if (t.done) continue;
       if (t.left != null) {
         t.left -= dt;
+        // half her patience gone and nothing done yet
+        if (t.kind === 'mom' && !t.nagged && t.left < t.time * 0.45 && t.left > 3 && !this.mom.talking) { t.nagged = true; this.mom.say('mom.nag', { loud: true, far: true }); }
         if (t.left <= 0) {
           t.done = true; t.failed = true; sfx.bad();
-          if (t.kind === 'cmd') { this.stats.late++; if (t.mess) { this.addAnger(8, 'late'); } else { dad.say('dad.cmd.late', { loud: true }); this.addAnger(12, 'late'); } } else if (t.kind === 'mom') { this.addAnger(6, 'mom'); this.toast('أمك حكت لأبوك إنك ما ساعدتها', 'bad'); }
+          if (t.kind === 'cmd') { this.stats.late++; if (t.mess) { this.addAnger(8, 'late'); } else { dad.say('dad.cmd.late', { loud: true }); this.addAnger(12, 'late'); } } else if (t.kind === 'mom') { this.addAnger(6, 'mom'); this.tokens = Math.max(0, this.tokens - 1); this.mom.say('mom.late', { loud: true, far: true }); this.mom.huff(); this.toast('أمك زعلت… وحكت لأبوك إنك ما ساعدتها', 'bad'); }
           this.later(2.5, () => { this.tasks = this.tasks.filter((k) => k !== t); });
           continue;
         }

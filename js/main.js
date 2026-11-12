@@ -28,7 +28,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.3;
-const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.08, 160);
+const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.08, 470);
 
 // A quarter step down when frames run long, a small step back up when there is room to spare.
 function tune(ms) {

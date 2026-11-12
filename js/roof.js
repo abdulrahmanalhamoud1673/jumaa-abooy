@@ -18,7 +18,7 @@ const sm = (t) => t * t * (3 - 2 * t);
 const clamp = (t) => Math.max(0, Math.min(1, t));
 // the stairs: bottom step at x 20.95, top at 16.4, centred on z 0.52, 0.8 wide; 17 risers
 export const STAIR = { x0: 20.95, x1: 16.38, z: 0.52, w: 0.8, n: 17 };
-const stairY = (x) => clamp((STAIR.x0 - x) / (STAIR.x0 - STAIR.x1)) * ROOF_Y;
+export const stairY = (x) => clamp((STAIR.x0 - x) / (STAIR.x0 - STAIR.x1)) * ROOF_Y;
 // where the tanks are (over the bathroom), their lids, and where you stand to look in
 export const TANKS = [{ x: 5.25, z: 1.45, r: 0.62, h: 1.5, color: 0x1d1e20, label: 'الخزان الأسود' }, { x: 6.75, z: 1.45, r: 0.6, h: 1.42, color: 0xd8ccb2, label: 'الخزان البيج' }];
 const PLINTH = 0.32;
@@ -236,8 +236,7 @@ export class Roof {
     const g = this.game, p = g.player, w = g.world, up = this.onRoof(p);
     if (this.climb || p.carrying && p.carrying.heavy) return;
     const su = w.spots.stairsUp, sd = w.spots.stairsDown;
-    if (!up && near(su, 1.2)) add(1, dist(su), { key: 'roofUp', label: 'اطلع عالسطح', secs: 0.2, face: su, run: () => this.startClimb(true) });
-    if (up && near(sd, 1.1)) add(1, dist(sd), { key: 'roofDown', label: 'انزل لتحت', secs: 0.2, face: sd, run: () => this.startClimb(false) });
+    void su; void sd;      // (no button for the stairs: you walk up them and down them, see Player.collide)
     if (!up) return;
     // knock on a tank to hear how full it is (hollow high up, dull below the water)
     for (const L of this.lids) {
