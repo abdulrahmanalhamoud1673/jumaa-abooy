@@ -65,7 +65,17 @@ export class Game {
     this.city = new City(this);
     for (const k of ['big', 'kid', 'sis']) if (this.chars[k]) this.chars[k].outfit = new Outfit(this.chars[k]);
     // doors are heard only from nearby: the whole family walks through them all day
-    this.world.onDoor = (d, opening) => { const p = this.player; if (!p || Math.hypot(d.x - p.x, d.z - p.z) > 8) return; const pos = { x: d.x, y: 1, z: d.z }; if (opening) sfx.door(pos); else sfx.doorShut(pos); };
+    this.world.onDoor = (d, opening, who) => {
+      const p = this.player; if (!p) return;
+      // whoever opens it puts a hand to the handle on their side of it
+      if (opening && who && who.char && !who.carrying) {
+        const side = d.pivot.worldToLocal(GH.set(who.x, 1, who.z)).z > 0 ? 1 : -1, at = d.pivot.localToWorld(new THREE.Vector3(d.handleX + d.hinge * 0.05, 1.02, side * 0.075));
+        if (who === p) { if (p.state === 'free' && !p.phoneOut) p.tap(at); }
+        else if (!who.char.reach.R.on) { who.char.reachTo('R', at, 0.8); this.later(0.42, () => { if (who.char.reach.R.on && who.char.reach.R.pos.distanceTo(at) < 0.01) who.char.reachTo('R', null); }); }
+      }
+      if (Math.hypot(d.x - p.x, d.z - p.z) > 8) return;
+      const pos = { x: d.x, y: 1, z: d.z }; if (opening) sfx.door(pos); else sfx.doorShut(pos);
+    };
     this.active = false; this.paused = false; this.now = 0;
     this.timers = [];
     this.save = this.loadSave();
@@ -226,16 +236,24 @@ export class Game {
       const i = Math.min(index, entry.t.length - 1), id = `${cat}.${i}`, v = A.voice[id];
       line = { id, text: entry.t[i], has: !!v, dur: v ? v.d : Math.max(1.2, entry.t[i].length * 0.075) };
     } else line = pickLine(cat);
+    // said to a daughter, it is said the way you speak to a girl (where that has been recorded: «cat~f»)
+    if (this.playerKey === 'sis') {
+      const f = A.lines.lines[cat + '~f'], i = +line.id.slice(line.id.lastIndexOf('.') + 1), j = f && f.of ? f.of.indexOf(i) : -1, fid = `${cat}~f.${j}`;
+      if (j >= 0 && A.voice[fid]) line = { id: fid, text: f.t[j], has: true, dur: A.voice[fid].d };
+    }
     if (actor.voice) actor.voice.stop();
     const pos = { x: actor.x, y: 1.5, z: actor.z };
     const d = Math.hypot(actor.x - this.player.x, actor.z - this.player.z);
-    if (line.has) actor.voice = playVoice(line.id, horn ? { x: actor.hornX ?? actor.x, y: 2.2, z: actor.hornZ ?? actor.z } : far || d < 1.2 ? null : pos, { gain: whisper ? 0.7 : horn ? 1.6 : loud ? 1.3 : 1, ref: horn ? 9 : loud ? 5 : 2.8, horn });
+    // mom does not shout: her voice is where she is, and a wall between you takes most of it
+    const mom = actor.key === 'mom', sameRoom = this.world.roomAt(actor.x, actor.z) === this.world.roomAt(this.player.x, this.player.z);
+    if (mom) far = false;
+    if (line.has) actor.voice = playVoice(line.id, horn ? { x: actor.hornX ?? actor.x, y: 2.2, z: actor.hornZ ?? actor.z } : far || d < 1.2 ? null : pos, { gain: mom ? (loud ? 0.95 : 0.8) * (sameRoom ? 1 : 0.4) : whisper ? 0.7 : horn ? 1.6 : loud ? 1.3 : 1, ref: mom ? (loud ? 2.6 : 2.0) : horn ? 9 : loud ? 5 : 2.8, horn });
     else if (line.id === 'dad.mutter.8') sfx.cough(pos);       // his famous throat-clearing has no recording
     else if (actor.key === 'dad') sfx.grunt(pos, 1); else sfx.grunt(pos, actor.key === 'kid' ? 2.6 : actor.key === 'big' ? 1.4 : 2.1);
     actor.talkUntil = this.now + line.dur;
     if (actor.key === 'dad' && line.text.includes('تفو')) { this.later(0.15, () => this.spit(actor)); if (line.text.lastIndexOf('تفو') > 4) this.later(line.dur * 0.72, () => this.spit(actor)); }
     const isDad = actor.key === 'dad';
-    if (d < (loud || far ? 30 : 9) && (isDad || this.now > (this.capUntil || 0))) {
+    if (d < (mom ? (loud ? (sameRoom ? 12 : 8) : 7) : loud || far ? 30 : 9) && (isDad || this.now > (this.capUntil || 0))) {
       ui.caption(NAMES[actor.key] || '', whisper ? `(بيهمس) ${line.text}` : line.text, line.dur + 0.5, isDad ? (loud ? 'dad loud' : 'dad') : '');
       if (isDad) this.capUntil = this.now + line.dur;
     }
@@ -407,7 +425,7 @@ export class Game {
   cancelCommand(type) { this.tasks = this.tasks.filter((t) => t.cmd !== type || t.done); }
   commandDone(t) {
     this.stats.errands++; sfx.done();
-    if (t.cmd === 'tea') { this.mellowUntil = this.now + 24; this.addAnger(-11); this.dad.say(Math.random() < 0.5 ? 'dad.tea' : 'dad.cmd.ok'); } else if (t.cmd === 'slipper') { this.addAnger(-12); this.dad.ammo = Math.min(2, this.dad.ammo + 1); this.dad.barefoot = false; this.dad.say('dad.cmd.ok'); } else if (t.cmd === 'callmom') { this.addAnger(-5); this.mom.goTo(this.dad.x - 0.9, this.dad.z + 0.8, { speed: 1.4 }); this.mom.mode = 'tea'; this.later(7, () => { this.mom.mode = 'kitchen'; this.mom.t = 0; }); } else if (t.mess) { this.addAnger(-3); } else { this.addAnger(-8); this.dad.say('dad.cmd.ok'); }
+    if (t.cmd === 'tea') { this.mellowUntil = this.now + 24; this.addAnger(-11); this.dad.say(Math.random() < 0.5 ? 'dad.tea' : this.dad.mine('dad.cmd.ok')); } else if (t.cmd === 'slipper') { this.addAnger(-12); this.dad.ammo = Math.min(2, this.dad.ammo + 1); this.dad.barefoot = false; this.dad.say(this.dad.mine('dad.cmd.ok')); } else if (t.cmd === 'callmom') { this.addAnger(-5); this.mom.goTo(this.dad.x - 0.9, this.dad.z + 0.8, { speed: 1.4 }); this.mom.mode = 'tea'; this.later(7, () => { this.mom.mode = 'kitchen'; this.mom.t = 0; }); } else if (t.mess) { this.addAnger(-3); } else { this.addAnger(-8); this.dad.say(this.dad.mine('dad.cmd.ok')); }
     this.later(3, () => { this.tasks = this.tasks.filter((k) => k !== t); });
   }
   canMomAsk() { return !this.tasks.some((t) => t.kind === 'mom' && !t.done) && this.tokens < 2 && !this.flags.guests && !this.flags.meal && !this.player.carrying; }
@@ -690,14 +708,14 @@ export class Game {
       } else if (s.give !== undefined && s.to) {
         const a = this.actor(s.to);
         if (a && a.char.visible && near(a, 1.9) && (s.give === null ? !p.carrying : p.carrying && p.carrying.item === s.give)) {
-          add(0, dist(a), { key, label: s.label || `أعطي ${NAMES[s.to]}`, secs: 0.7, face: a, give: a, run: () => { if (s.give) this.handOver(s.give, a); if (s.to === 'gasman') this.vendors.tookEmpty(); if (!s.keep) { const c = this.uncarry(); if (c && c.tray && s.give) this.setDown(c, a); } this.advance(t); if (s.to !== 'dad' && this.guests[s.to]) this.later(0.3, () => this.guests[s.to].say(s.to === 'uncle' ? 'uncle.talk' : 'aunt.talk', { index: s.to === 'uncle' ? 3 : 0 })); } });
+          add(s.give ? -1 : 0, dist(a), { key, label: s.label || `أعطي ${NAMES[s.to]}`, secs: 0.7, face: a, give: a, run: () => { if (s.give) this.handOver(s.give, a); if (s.to === 'gasman') this.vendors.tookEmpty(); if (!s.keep) { const c = this.uncarry(); if (c && c.tray && s.give) this.setDown(c, a); } this.advance(t); if (s.to !== 'dad' && this.guests[s.to]) this.later(0.3, () => this.guests[s.to].say(s.to === 'uncle' ? 'uncle.talk' : 'aunt.talk', { index: s.to === 'uncle' ? 3 : 0 })); } });
         }
       } else if (s.stay) {
         const sp = this.spot(s.stay);
         if (near(sp, 1.35) && !p.carrying && !(s.device === 'console' && this.consoleLocked) && !(s.act === 'tvwatch' && (!w.devices.tv.on || this.dad.watchingTv))) add(1, dist(sp), { key, label: s.label || t.title, secs: 0, run: () => this.enterStay(t, s) });
       } else if (s.sign) {
-        if (near(this.dad, 1.9)) add(0, dist(this.dad), { key, label: 'أعطيه الشهادة يوقّعها', secs: 1.0, face: this.dad, run: () => this.signExam(t, 'dad') });
-        if (near(this.mom, 1.9) && this.tokens > 0) add(0, dist(this.mom), { key: key + 'm', label: 'خلّي أمك تدبّر التوقيع 💚', secs: 1.0, face: this.mom, run: () => this.signExam(t, 'mom') });
+        if (near(this.dad, 1.9) && !p.carrying) add(0, dist(this.dad), { key, label: 'أعطيه الشهادة يوقّعها', secs: 1.0, face: this.dad, run: () => this.signExam(t, 'dad') });
+        if (near(this.mom, 1.9) && this.tokens > 0 && !p.carrying) add(0, dist(this.mom), { key: key + 'm', label: 'خلّي أمك تدبّر التوقيع 💚', secs: 1.0, face: this.mom, run: () => this.signExam(t, 'mom') });
       } else if (s.clean && !s.clean.portable && near(s.clean, 1.2)) add(0, dist(s.clean), { key, label: 'امسح الأرض', secs: 2.5, face: s.clean, fx: { name: 'wipe', mess: s.clean }, run: () => { this.removeMess(s.clean); t.steps = []; this.complete(t); } });
     }
     // wrong order with the coffee tray is still possible
@@ -735,7 +753,7 @@ export class Game {
     if (!out.length) return p.carrying && !up ? { key: 'drop', label: `نزّل ${ITEMS[p.carrying.item] || ''}`, secs: 1.0, weak: true, fx: { name: 'setDown', floor: true }, run: () => this.dropCarried() } : null;
     // What you are standing next to wins. Handing over or putting down what you carry always comes first; after that it is
     // distance, with a small head start for the day's jobs over switches and hiding places.
-    const score = (o) => (o.prio <= 0 ? o.d - 10 : o.d + [0, -0.3, -0.2, 0, 0, 0.25][o.prio]);
+    const score = (o) => (o.prio < 0 ? o.d - 20 : o.prio === 0 ? o.d - 10 : o.d + [0, -0.3, -0.2, 0, 0, 0.25][o.prio]);
     out.sort((a, b) => score(a) - score(b));
     return out[0];
   }
@@ -879,7 +897,7 @@ export class Game {
         if (t.kind === 'mom' && !t.nagged && t.left < t.time * 0.45 && t.left > 3 && !this.mom.talking) { t.nagged = true; this.mom.say('mom.nag', { loud: true, far: true }); }
         if (t.left <= 0) {
           t.done = true; t.failed = true; sfx.bad();
-          if (t.kind === 'cmd') { this.stats.late++; if (t.mess) { this.addAnger(8, 'late'); } else { dad.say('dad.cmd.late', { loud: true }); this.addAnger(12, 'late'); } } else if (t.kind === 'mom') { this.addAnger(6, 'mom'); this.tokens = Math.max(0, this.tokens - 1); this.mom.say('mom.late', { loud: true, far: true }); this.mom.huff(); this.toast('أمك زعلت… وحكت لأبوك إنك ما ساعدتها', 'bad'); }
+          if (t.kind === 'cmd') { this.stats.late++; if (t.mess) { this.addAnger(8, 'late'); } else { dad.say(dad.mine('dad.cmd.late'), { loud: true }); this.addAnger(12, 'late'); } } else if (t.kind === 'mom') { this.addAnger(6, 'mom'); this.tokens = Math.max(0, this.tokens - 1); this.mom.say('mom.late', { loud: true, far: true }); this.mom.huff(); this.toast('أمك زعلت… وحكت لأبوك إنك ما ساعدتها', 'bad'); }
           this.later(2.5, () => { this.tasks = this.tasks.filter((k) => k !== t); });
           continue;
         }

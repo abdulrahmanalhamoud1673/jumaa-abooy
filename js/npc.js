@@ -4,6 +4,7 @@ import { A } from './assets.js';
 import { sfx } from './audio.js';
 import { ROOMS } from './world.js';
 import { MONITOR } from './cctv.js';
+import * as P from './props.js';
 const MON = new THREE.Vector3(MONITOR.x, MONITOR.y, MONITOR.z);
 
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -225,7 +226,7 @@ export class Dad extends Actor {
     // found doing the right thing: a father's praise, such as it is, and it takes the edge off him
     const I = g.interaction, job = I && I.running && g.tasks.find((t) => I.key === t.id + ':' + t.i);
     if (p.act === 'study' || (job && job.kind !== 'secret')) {
-      if (g.now > (this.praiseCd || 0) && !this.talking && this.state === 'routine' && g.anger < 75 && this.dist(p) < 7) { this.praiseCd = g.now + 45; this.say(p.act === 'study' ? 'dad.study' : voiced('dad.praise.sarcastic') && Math.random() < 0.35 ? 'dad.praise.sarcastic' : 'dad.praise'); g.addAnger(-3, 'praise'); }
+      if (g.now > (this.praiseCd || 0) && !this.talking && this.state === 'routine' && g.anger < 75 && this.dist(p) < 7) { this.praiseCd = g.now + 45; this.say(p.act === 'study' ? 'dad.study' : voiced('dad.praise.sarcastic') && Math.random() < 0.35 ? 'dad.praise.sarcastic' : this.mine('dad.praise')); g.addAnger(-3, 'praise'); }
       return;
     }
     let rule = null;
@@ -290,6 +291,9 @@ export class Dad extends Actor {
     else if (rule === 'run') { if (kid) want.push('dad.run.kid'); }
     else if (rule === 'sneak') { if (d < 2.6) want.push('dad.sneak.near'); }
     else if (rule === 'tv') { if (g.tv && g.tv.prog === 'match') want.push('dad.tv.match'); }
+    // (and what he would only say to this one of his three: the eldest, the little one, his daughter)
+    const own = { phone: 'dad.phone', ps: 'dad.ps', eat: 'dad.eat', idle: 'dad.idle', run: 'dad.run', sneak: 'dad.sneak', talabat: 'dad.talabat' }[rule];
+    if (own) want.push(`${own}.${g.playerKey}`);
     const ok = want.filter(voiced);
     if (!ok.length) return base;
     if (ok[0].endsWith('.again')) return ok[0];            // caught at it again: that comes first
@@ -298,8 +302,10 @@ export class Dad extends Actor {
   // found hiding: behind the curtain, under the bed, in the wardrobe, under the table each get their own
   foundCat() {
     const h = this.game.player.hide, k = h && { curtain: 'dad.found.curtain', bed: 'dad.found.bed', crouch: 'dad.found.bed', wardrobe: 'dad.found.wardrobe', table: 'dad.found.table' }[h.kind];
-    return k && voiced(k) && Math.random() < 0.8 ? k : 'dad.found';
+    return k && voiced(k) && Math.random() < 0.8 ? k : this.mine('dad.found', 0.5);
   }
+  // a line of his own for whichever of the three you are, when there is one
+  mine(cat, k = 0.55) { const c = `${cat}.${this.game.playerKey}`; return voiced(c) && Math.random() < k ? c : cat; }
   // what he finds on the floor
   messCat(kind) {
     const k = { water: 'dad.mess.water', tea: 'dad.mess.tea', coffee: 'dad.mess.tea', plate: 'dad.mess.glass', vase: 'dad.mess.glass' }[kind];
@@ -696,45 +702,124 @@ export class Mom extends Actor {
     super(game, char, 'mom', { idle: 'f_idle_neutral_01', walk: 'f_walk_neutral_01', run: 'f_run_neutral_01' });
     this.eye = 1.5; this.reset();
   }
-  reset() { this.t = rnd(3, 6); this.askT = rnd(14, 22); this.calmT = 30; this.spot = null; this.mode = 'kitchen'; this.halt(); this.pose = null; this.char.visible = true; this.ambT = rnd(12, 20); }
+  reset() { this.t = rnd(2, 4); this.askT = rnd(14, 22); this.calmT = 30; this.spot = null; this.mode = 'kitchen'; this.halt(); this.pose = null; this.char.visible = true; this.ambT = rnd(20, 34); this.endJob(); this.huffAt = {}; this.huffCd = 12; }
   update(dt) {
     const g = this.game, p = g.player, w = g.world;
     if (this.mode === 'kitchen') {
       this.t -= dt;
-      if (this.t <= 0 && !this.moving) {
-        this.t = rnd(14, 24);
-        const s = w.spots[pick(['mom1', 'mom2', 'mom3'])];
-        this.goTo(s.x, s.z, { speed: 1.1, onArrive: () => { this.char.heading = s.face; this.setPose('f_work_mid'); } });
-      }
+      if (this.t <= 0 && !this.moving) this.nextJob();
+      if (this.job && this.job.on) this.workHands(dt);
       const near = this.dist(p) < 2.6 && p.state === 'free' && p.room === 'kitchen';
       // asking for a hand
       this.askT -= dt;
       if (near && this.askT <= 0 && g.canMomAsk()) { this.askT = rnd(45, 70); g.momAsk(); }
       this.ambT -= dt;
-      if (this.ambT <= 0) { this.ambT = rnd(18, 30); if (near && !this.talking && !g.dad.talking) { if (Math.random() < 0.45 && voiced('mom.cringe')) this.say('mom.cringe'); else this.say('mom.ambient', { index: g.anger > 45 ? pick([3, 4]) : pick([0, 1, 2]) }); } }
+      if (this.ambT <= 0) { this.ambT = rnd(32, 55); if (near && !this.talking && !g.dad.talking) { if (Math.random() < 0.45 && voiced('mom.cringe')) this.say('mom.cringe'); else this.say('mom.ambient', { index: g.anger > 45 ? pick([3, 4]) : pick([0, 1, 2]) }); } }
       // what she will not have in her kitchen (and says so, the way only a Jordanian mother can)
       this.huffCd = (this.huffCd || 0) - dt;
-      if (this.huffCd <= 0 && !this.talking && this.dist(p) < 4.2 && w.roomAt(p.x, p.z) === 'kitchen' && !g.flags.guests) {
+      if (this.huffCd <= 0 && !this.talking && this.dist(p) < 3.2 && w.roomAt(p.x, p.z) === 'kitchen' && !g.flags.guests) {
         const busyAsk = g.tasks.some((t) => t.kind === 'mom' && !t.done);
-        const why = p.act === 'eat' ? 'mom.angry.eat' : p.phoneOut && busyAsk ? 'mom.angry.phone' : p.running && p.runT > 0.5 ? 'mom.angry.run' : w.devices.fridge.on && w.devices.fridge.by === 'player' && (this.fridgeT = (this.fridgeT || 0) + 0.4) > 5 ? 'mom.angry.fridge' : null;
+        const why = p.act === 'eat' ? 'mom.angry.eat' : p.phoneOut && busyAsk ? 'mom.angry.phone' : p.running && p.runT > 1.4 && this.dist(p) < 2.4 ? 'mom.angry.run' : w.devices.fridge.on && w.devices.fridge.by === 'player' && (this.fridgeT = (this.fridgeT || 0) + 0.4) > 6 ? 'mom.angry.fridge' : null;
         if (!w.devices.fridge.on) this.fridgeT = 0;
-        if (why && voiced(why)) { this.huffCd = 25; this.say(why, { loud: true }); this.huff(); }
+        // (each thing she minds, she says once in a long while: a mother who says it every time is not listened to)
+        if (why && voiced(why) && g.now > (this.huffAt[why] || 0)) { this.huffCd = 40; this.huffAt[why] = g.now + (why === 'mom.angry.run' ? 150 : 80); this.say(why); this.huff(); }
         else this.huffCd = 0.4;
       }
       // a glass of tea to cool him down
       this.calmT -= dt;
-      if (this.calmT <= 0 && g.anger >= 45 && g.dad.state === 'routine' && g.dad.seat && !g.flags.guests) { this.calmT = 55; this.mode = 'tea'; this.pose = null;
+      if (this.calmT <= 0 && g.anger >= 45 && g.dad.state === 'routine' && g.dad.seat && !g.flags.guests) { this.calmT = 55; this.mode = 'tea'; this.pose = null; this.endJob();
         this.goTo(g.dad.x - 0.8, g.dad.z + 0.9, { speed: 1.3, onArrive: () => { this.face(g.dad.x, g.dad.z); this.say('mom.calm'); g.addAnger(-10, 'tea'); g.later(2.6, () => { this.mode = 'kitchen'; this.t = 0; }); } }); }
       else if (this.calmT <= 0) this.calmT = 8;
     }
-    this.char.look = this.dist(p) < 3.5 ? p.char.headPos(V) : null;
+    // her eyes on her work; on you when you are at her elbow or she is talking to you
+    const J = this.job && this.job.on ? this.job : null;
+    this.char.look = (this.talking && this.dist(p) < 5) || (!J && this.dist(p) < 3.5) || (J && this.dist(p) < 1.6 && Math.sin(g.now * 0.7) > 0.6) ? p.char.headPos(V) : J && J.eye ? V.copy(J.eye) : null;
     this.moveUpdate(dt);
     this.char.update(dt);
+    if (J) this.workProps();
+  }
+
+  // ---------- her kitchen: the pot she stirs and tastes, the salad she cuts, the plates, the worktop she wipes ----------
+  kit() {
+    if (this.K) return this.K;
+    const g = this.game, S = g.scene, wood = new THREE.MeshStandardMaterial({ color: 0xb98a55, roughness: 0.8 }), steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.3, metalness: 0.8 });
+    const K = this.K = { tip: new THREE.Vector3(), m4: new THREE.Matrix4(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), g: new THREE.Vector3() };
+    // the pot on the front ring: always there, always just simmering
+    const pot = P.group(P.lathe([[0, 0], [0.105, 0], [0.11, 0.012], [0.112, 0.13], [0.118, 0.134], [0.118, 0.14], [0.104, 0.14], [0.1, 0.02], [0, 0.016]], steel, 24));
+    for (const e of [-1, 1]) pot.add(P.rbox(0.03, 0.012, 0.07, 0.005, new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.5 }), 0, 0.118, e * 0.14));
+    const stew = P.cyl(0.1, 0.1, 0.004, new THREE.MeshStandardMaterial({ color: 0xb5562a, roughness: 0.35 }), 0, 0.1, 0, 20); pot.add(stew);
+    pot.position.set(15.5, 0.957, 7.98); S.add(pot); K.pot = pot; K.potAt = new THREE.Vector3(15.5, 1.06, 7.98);
+    K.steam = [0, 1, 2].map((i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false })); m.userData.ph = i / 3; S.add(m); return m; });
+    // a wooden spoon (from where she holds it, along +X, to its bowl)
+    const spoon = P.group(P.cyl(0.006, 0.007, 0.26, wood, 0.13, 0, 0, 8), P.ball(0.024, wood, 0.28, 0, 0, 0.45)); spoon.children[0].rotation.z = Math.PI / 2; K.spoon = spoon; S.add(spoon);
+    K.knife = P.knife(); S.add(K.knife);
+    // the board on the east worktop with what she is cutting
+    const board = P.board(); board.position.set(15.6, 0.902, 9.35); board.rotation.y = Math.PI / 2; S.add(board); K.board = board;
+    K.veg = P.veg('cucumber'); K.veg.position.set(15.58, 0.925, 9.33); K.veg.rotation.y = Math.PI / 2; S.add(K.veg);
+    K.slices = []; for (let i = 0; i < 8; i++) { const s = P.slice(i % 3 ? 'cucumber' : 'tomato'); s.position.set(15.54 + (i % 3) * 0.035, 0.926 + (i % 2) * 0.004, 9.47 + Math.floor(i / 3) * 0.035); s.visible = false; S.add(s); K.slices.push(s); }
+    // the plate in the sink and the sponge; the cloth
+    K.plate = P.plate(false); S.add(K.plate); K.sponge = P.sponge(); S.add(K.sponge);
+    K.cloth = P.rbox(0.2, 0.012, 0.16, 0.005, new THREE.MeshStandardMaterial({ color: 0xd9c24a, roughness: 0.95 })); S.add(K.cloth);
+    for (const o of [K.spoon, K.knife, K.plate, K.sponge, K.cloth]) o.visible = false;
+    return K;
+  }
+  nextJob() {
+    const g = this.game, p = g.player, K = this.kit();
+    const sinkBusy = g.tasks.some((t) => { const s = g.step(t); return s && s.use === 'kitchensink'; });
+    const JOBS = [{ id: 'stir', x: 15.0, z: 7.95, face: Math.PI / 2, secs: rnd(16, 26), eye: K.potAt }, { id: 'chop', x: 15.04, z: 9.35, face: Math.PI / 2, secs: rnd(12, 18), eye: K.board.position },
+      { id: 'wash', x: 13.5, z: 11.04, face: 0, secs: rnd(11, 16), eye: new THREE.Vector3(13.5, 0.95, 11.52) }, { id: 'wipe', x: 12.55, z: 11.04, face: 0, secs: rnd(6, 9), eye: new THREE.Vector3(12.55, 0.92, 11.55) }];
+    const ok = JOBS.filter((j) => j.id !== this.lastJob && !(j.id === 'wash' && sinkBusy) && Math.hypot(p.x - j.x, p.z - j.z) > 0.9);
+    const j = pick(ok.length ? ok : JOBS);
+    this.endJob(); this.lastJob = j.id; this.job = { ...j, t: 0, on: false }; this.t = j.secs + 6;
+    this.goTo(j.x, j.z, { speed: 1.05, onArrive: () => { if (!this.job || this.mode !== 'kitchen') return; this.char.heading = j.face; this.setPose('f_idle_neutral_01', { fade: 0.3 }); this.job.on = true; this.job.t = 0; this.t = j.secs; if (j.id === 'stir') this.job.taste = rnd(5, 8); } });
+  }
+  endJob() {
+    const K = this.K; this.job = null;
+    if (this.char) { this.char.reachTo('R', null); this.char.reachTo('L', null); this.char.leanTarget = 0; }
+    if (K) for (const o of [K.spoon, K.knife, K.plate, K.sponge, K.cloth]) o.visible = false;
+  }
+  // where her hands go this frame
+  workHands(dt) {
+    const J = this.job, c = this.char, K = this.kit(), t = (J.t += dt), f = J.face, fx = Math.sin(f), fz = Math.cos(f), tip = K.tip, g = this.game;
+    c.leanTarget = 0.13;
+    c.pos.x += (J.x - c.pos.x) * Math.min(1, dt * 5); c.pos.z += (J.z - c.pos.z) * Math.min(1, dt * 5);      // (right up to it: the path only brings her near)
+    if (J.id === 'stir') {
+      const tasting = t > J.taste && t < J.taste + 2.4; if (t > J.taste + 2.4) J.taste = t + rnd(7, 11);
+      if (tasting) { c.headPos(tip); tip.x += fx * 0.13; tip.z += fz * 0.13; tip.y -= 0.085; c.leanTarget = 0.02; c.reachTo('R', V.set(tip.x - fx * 0.02 + fz * 0.2, tip.y - 0.12, tip.z - fz * 0.02 - fx * 0.2), 0.8); c.reachTo('L', V.set(tip.x - fz * 0.05, tip.y - 0.1, tip.z + fx * 0.05), 0.3); }      // (a hand under it, so it does not drip)
+      else { const a = t * 2.3; tip.set(K.potAt.x + Math.cos(a) * 0.05, K.potAt.y - 0.03, K.potAt.z + Math.sin(a) * 0.05); c.reachTo('R', V.set(tip.x - fx * 0.13, tip.y + 0.25, tip.z - fz * 0.13), 0.8); c.reachTo('L', V.set(K.potAt.x - fx * 0.02, K.potAt.y + 0.03, K.potAt.z + 0.15), 0.55); }
+      if ((J.sz = (J.sz || 0) - dt) < 0) { J.sz = rnd(5, 9); sfx.sizzle({ x: K.potAt.x, y: 1, z: K.potAt.z }); }
+    } else if (J.id === 'chop') {
+      const ph = t * 9, up = Math.abs(Math.sin(ph)), n = Math.min(K.slices.length, Math.floor(t / 1.6));
+      if (Math.sin(ph) * Math.sin(ph - dt * 9) < 0 && g.player && this.dist(g.player) < 7) sfx.chopAt({ x: 15.5, y: 0.95, z: 9.35 });
+      tip.set(15.6, 0.93 + up * 0.012, 9.39 + n * 0.004);
+      c.reachTo('R', V.set(tip.x - fx * 0.2, tip.y + 0.05 + up * 0.07, tip.z + 0.02), 0.9); c.reachTo('L', V.set(15.56, 0.99, 9.3), 0.5);
+      K.slices.forEach((s, i) => { s.visible = i < n; }); K.veg.scale.x = Math.max(0.25, 1 - n * 0.09);
+    } else if (J.id === 'wash') {
+      const a = t * 5; K.plate.position.set(13.44, 1.0, 11.5); K.plate.rotation.set(1.05, 0.2, 0.15);
+      c.reachTo('L', V.set(13.36, 1.02, 11.47), 0.7); tip.set(13.46 + Math.cos(a) * 0.045, 1.03 + Math.sin(a) * 0.035, 11.47); c.reachTo('R', tip, 0.6);
+      if ((J.sz = (J.sz || 0) - dt) < 0) { J.sz = rnd(3, 5); sfx.water({ x: 13.5, y: 0.9, z: 11.5 }); }
+    } else {
+      tip.set(12.55 + Math.sin(t * 2.4) * 0.26, 0.925, 11.52 + Math.cos(t * 4.8) * 0.03); c.reachTo('R', tip, 0.25); c.reachTo('L', V.set(12.25, 0.93, 11.42), 0.2);
+    }
+  }
+  // what is in them (after the arms have moved)
+  workProps() {
+    const J = this.job, c = this.char, K = this.K, tip = K.tip, g = K.g;
+    const aim = (o, len) => {        // from her grip towards the tip: +X along it, +Y as near up as it goes
+      c.gripPos(g, 0.05, 0.03, 0.02); K.x.subVectors(tip, g).normalize(); K.z.crossVectors(K.x, K.y.set(0, 1, 0)).normalize(); K.y.crossVectors(K.z, K.x);
+      o.quaternion.setFromRotationMatrix(K.m4.makeBasis(K.x, K.y, K.z)); o.position.copy(tip).addScaledVector(K.x, -len); o.visible = true;
+    };
+    K.spoon.visible = K.knife.visible = K.plate.visible = K.sponge.visible = K.cloth.visible = false;
+    if (J.id === 'stir') aim(K.spoon, 0.28);
+    else if (J.id === 'chop') aim(K.knife, 0.18);
+    else if (J.id === 'wash') { K.plate.visible = K.sponge.visible = true; K.sponge.position.copy(tip); K.sponge.rotation.set(1.05, 0.2, 0); }
+    else { K.cloth.visible = true; K.cloth.position.set(tip.x, 0.908, tip.z); }
+    const now = this.game.now; for (const s of K.steam) { const u = (now * 0.35 + s.userData.ph) % 1; s.position.set(K.potAt.x + Math.sin(u * 5 + s.userData.ph * 9) * 0.03, K.potAt.y + 0.05 + u * 0.45, K.potAt.z); s.scale.setScalar(0.6 + u * 1.6); s.material.opacity = 0.2 * (1 - u); }
   }
   // hands on her hips for a moment, then back to her pots
-  huff() { const g = this.game; if (this.mode !== 'kitchen') return; this.halt(); this.face(g.player.x, g.player.z); this.setPose('f_gestic_talk_angry_01'); g.later(2.8, () => { if (this.mode === 'kitchen') { this.pose = null; this.t = 0; } }); }
+  huff() { const g = this.game; if (this.mode !== 'kitchen') return; this.endJob(); this.halt(); this.face(g.player.x, g.player.z); this.setPose('f_gestic_talk_angry_01'); g.later(2.8, () => { if (this.mode === 'kitchen') { this.pose = null; this.t = 0; } }); }
   // Called when dad is about to punish: mom steps in if she owes you one.
-  cover() { this.pose = null; this.face(this.game.dad.x, this.game.dad.z); this.setPose('f_gestic_talk_angry_01'); this.say('mom.cover', { loud: true }); this.game.later(3, () => { this.pose = null; this.t = 0; }); }
+  cover() { this.endJob(); this.pose = null; this.face(this.game.dad.x, this.game.dad.z); this.setPose('f_gestic_talk_angry_01'); this.say('mom.cover', { loud: true }); this.game.later(3, () => { this.pose = null; this.t = 0; }); }
 }
 
 // =====================================================================================================

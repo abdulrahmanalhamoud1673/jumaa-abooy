@@ -188,6 +188,7 @@ export const sfx = {
   sizzle(pos) { if (!ctx) return; burst({ freq: 5200, q: 0.5, type: 'highpass', a: 0.2, d: 1.6, peak: 0.05, pos }); },
   sweep(pos) { if (!ctx) return; burst({ freq: 2600, q: 0.6, a: 0.12, d: 0.3, peak: 0.12, pos, slide: 1200 }); },
   chop() { if (!ctx) return; burst({ freq: 900, q: 2.5, d: 0.035, peak: 0.42 }); tone(180, { type: 'triangle', d: 0.05, peak: 0.22, slide: -60 }); },
+  chopAt(pos) { if (!ctx) return; burst({ freq: 900, q: 2.5, d: 0.03, peak: 0.16, pos, ref: 1.6 }); },
   scrub() { if (!ctx) return; burst({ freq: 3400, q: 1.2, a: 0.03, d: 0.16, peak: 0.09, slide: -1200 }); },
   pour() { if (!ctx) return; burst({ freq: 700, q: 3, a: 0.05, d: 0.5, peak: 0.12, slide: 900 }); burst({ freq: 3600, q: 0.8, type: 'highpass', a: 0.05, d: 0.45, peak: 0.03 }); },
   glug() { if (!ctx) return; tone(160, { d: 0.11, peak: 0.25, slide: 120 }); tone(120, { d: 0.14, peak: 0.22, slide: 90, delay: 0.16 }); },

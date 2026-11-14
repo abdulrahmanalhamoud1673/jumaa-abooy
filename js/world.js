@@ -358,18 +358,19 @@ export class World {
   door(id, x, z, alongX, width, { room, swing = 1, hinge = -1, mat = this.M.oak, auto = true } = {}) {
     const pivot = new THREE.Group(), lw = width - 0.04, cx = -hinge * (width / 2 - 0.02), hx = -hinge * (width - 0.11);
     // a leaf with two raised panels a side and a lever handle on its rose
-    const wood = [uvBox(lw, 2.04, 0.04, 1.2).translate(cx, 1.02, 0)], metal = [];
+    const wood = [uvBox(lw, 2.04, 0.04, 1.2).translate(cx, 1.02, 0)], metal = [], levers = [];
     for (const f of [-1, 1]) {
       for (const [py, ph] of [[1.44, 0.96], [0.52, 0.66]]) wood.push(uvRound(lw - 0.24, ph, 0.016, 0.007, 1.2).translate(cx, py, f * 0.021));
       metal.push(new THREE.CylinderGeometry(0.027, 0.027, 0.012, 16).rotateX(Math.PI / 2).translate(hx, 1.02, f * 0.026),
-        new THREE.CylinderGeometry(0.009, 0.009, 0.045, 8).rotateX(Math.PI / 2).translate(hx, 1.02, f * 0.045),
-        new THREE.CapsuleGeometry(0.0095, 0.1, 4, 8).rotateZ(Math.PI / 2).translate(hx + hinge * 0.05, 1.02, f * 0.066),
         new THREE.CylinderGeometry(0.014, 0.014, 0.008, 12).rotateX(Math.PI / 2).translate(hx, 0.91, f * 0.024));
+      // (the levers turn on their spindle: a part of their own)
+      levers.push(new THREE.CylinderGeometry(0.009, 0.009, 0.045, 8).rotateX(Math.PI / 2).translate(0, 0, f * 0.045), new THREE.CapsuleGeometry(0.0095, 0.1, 4, 8).rotateZ(Math.PI / 2).translate(hinge * 0.05, 0, f * 0.066));
     }
     const leaf = new THREE.Mesh(mergeGeometries(wood.map(plain)), mat);
     leaf.castShadow = true; leaf.receiveShadow = true;
-    const handles = new THREE.Mesh(mergeGeometries(metal.map(plain)), this.M.gold);
-    pivot.add(leaf, handles);
+    const handles = new THREE.Mesh(mergeGeometries(metal.map(plain)), this.M.gold), lever = new THREE.Mesh(mergeGeometries(levers.map(plain)), this.M.gold);
+    lever.position.set(hx, 1.02, 0);
+    pivot.add(leaf, handles, lever);
     if (alongX) pivot.position.set(x + hinge * width / 2, 0, z);
     else { pivot.position.set(x, 0, z + hinge * width / 2); pivot.rotation.y = -Math.PI / 2; }
     this.live(pivot);
@@ -382,7 +383,7 @@ export class World {
       this.box(F, t, 2.1, 0.06, x, 1.05, z - width / 2 - 0.03); this.box(F, t, 2.1, 0.06, x, 1.05, z + width / 2 + 0.03);
       this.box(F, t, 0.06, width + 0.12, x, 2.11, z);
     }
-    const d = { id, x, z, alongX, width, pivot, handleX: hx, base: pivot.rotation.y, open: 0, target: 0, hold: 0, swing: swing * hinge, room, auto, locked: false };
+    const d = { id, x, z, alongX, width, pivot, lever, hinge, press: 0, wait: 0, handleX: hx, base: pivot.rotation.y, open: 0, target: 0, hold: 0, swing: swing * hinge, room, auto, locked: false };
     this.doors.push(d);
     return d;
   }
@@ -1278,19 +1279,28 @@ export class World {
     const G = this.gate;
     if (G) { G.k += (G.target - G.k) * Math.min(1, dt * 3.2); for (const l of G.leaves) l.g.rotation.y = -l.dir * 1.42 * G.k; }
     for (const d of this.doors) {
-      let near = false;
+      let near = false, who = null;
       if (d.auto && !d.locked) {
         // someone close (a little further once it is already open, so it does not flap), or the camera looking through it
-        const r = d.target ? 2.1 : 1.25;
-        for (const a of actors) { const dx = a.x - d.x, dz = a.z - d.z; if (dx * dx + dz * dz < r * r) { near = true; break; } }
+        for (const a of actors) {
+          const dx = a.x - d.x, dz = a.z - d.z, perp = Math.abs(d.alongX ? dz : dx), along = Math.abs(d.alongX ? dx : dz);
+          if (d.target) { if (dx * dx + dz * dz < 2.1 * 2.1) { near = true; break; } continue; }
+          // shut: it opens for whoever walks up to it (not for someone passing along the wall), sooner the faster they come
+          const L = a.doorWas || (a.doorWas = {}), was = L[d.id]; L[d.id] = perp;
+          const v = was == null ? 0 : (was - perp) / Math.max(dt, 1e-3);
+          if (along < d.width / 2 + 0.1 && (perp < 0.5 || (v > 0.15 && perp < Math.min(1.5, 0.62 + 0.32 * v)))) { near = true; who = a; a.doorV = v; break; }
+        }
         if (!near && view) {
           const [ax, az, bx, bz] = view, pa = d.alongX ? az - d.z : ax - d.x, pb = d.alongX ? bz - d.z : bx - d.x;
           if (pa * pb < 0) { const t = pa / (pa - pb), along = d.alongX ? ax + (bx - ax) * t - d.x : az + (bz - az) * t - d.z; near = Math.abs(along) < d.width / 2 + 0.25; }
         }
       }
-      if (near) { d.hold = 2.4; if (d.target === 0 && this.onDoor) this.onDoor(d, true); d.target = 1; } else if (d.hold > 0) d.hold -= dt; else { if (d.target === 1 && this.onDoor) this.onDoor(d, false); d.target = 0; }
+      if (near) { d.hold = 2.4; if (d.target === 0) { d.wait = who ? 0.12 : 0; d.press = 1; d.push = who ? Math.min(2.5, who.doorV || 0) : 0; if (this.onDoor) this.onDoor(d, true, who); } d.target = 1; } else if (d.hold > 0) d.hold -= dt; else { if (d.target === 1 && this.onDoor) this.onDoor(d, false); d.target = 0; }
       // a leaf with weight: it gathers speed, swings, and comes to rest without a jolt (no overshoot, no shiver at the ends)
-      const acc = (d.target - d.open) * 38 - (d.vel || 0) * 11.5;
+      // (the lever goes down under the hand first, then the leaf comes)
+      if (d.wait > 0) { d.wait -= dt; d.lever.rotation.z = -d.hinge * 0.5 * Math.min(1, (0.12 - d.wait) / 0.08); continue; }
+      if (d.press > 0) { d.press = Math.max(0, d.press - dt * 3.5); d.lever.rotation.z = -d.hinge * 0.5 * Math.min(1, d.press * 1.6); }
+      const k = d.target ? 30 + 16 * (d.push || 0) : 26, acc = (d.target - d.open) * k - (d.vel || 0) * 2 * Math.sqrt(k) * 0.96;      // (pushed harder by someone in a hurry)
       d.vel = (d.vel || 0) + acc * Math.min(dt, 0.05);
       d.open = Math.max(0, Math.min(1, d.open + d.vel * Math.min(dt, 0.05)));
       if ((d.open === 0 && d.vel < 0) || (d.open === 1 && d.vel > 0)) d.vel = 0;

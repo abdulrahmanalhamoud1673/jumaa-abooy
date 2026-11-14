@@ -233,6 +233,7 @@ export class Player {
     // (put somewhere else by the game: work out the level again)
     if (this.level !== 'ground' && c.pos.y < 0.01 && !(lane && c.pos.x < S.x0 + 0.35 && c.pos.x > S.x1)) this.level = 'ground';
     if (this.level !== 'roof' && c.pos.y > ROOF_Y - 0.05 && !(lane && c.pos.x > S.x1 - 0.1)) this.level = 'roof';
+    if (this.level !== 'stairs' && this.onRail) this.offRail();      // (off the stairs by any way: the hand lets go of the rail)
     if (this.level === 'stairs') {
       c.pos.z = Math.max(S.z - half, Math.min(S.z + half, c.pos.z));
       if (c.pos.x >= S.x0 + 0.3) { this.level = 'ground'; c.pos.y = 0; this.offRail(); w.collide(c.pos, 0.25); return; }

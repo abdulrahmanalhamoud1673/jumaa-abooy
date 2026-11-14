@@ -105,13 +105,12 @@ export class Chat {
   reset(seg) {
     const g = this.game;
     if (this.day !== g.dayIndex) {
-      this.day = g.dayIndex; this.msgs = []; this.unread = 0; this.used = new Set(); $('chList').innerHTML = '<div class="ch-date">اليوم</div>';
+      this.day = g.dayIndex; this.msgs = []; this.unread = 0; this.used = this.used || new Set(); $('chList').innerHTML = '<div class="ch-date">اليوم</div>';
       const fri = g.day.id === 'fri', morning = seg.tod === 'morning' || seg.tod === 'day';
       this.queue = [{ at: 3, m: { from: 'dad', img: fri ? 'jumaa' : morning ? 'sabah' : 'masa', text: fri ? 'جمعة مباركة على الجميع 🌹🕌' : morning ? 'صباح الخير يا عيلة 🌹' : 'مسا الخير 🌹', r: 'dad' } },
-        { at: 9, m: { from: 'teta', text: fri ? 'جمعة مباركة يا حبايبي 🤲' : morning ? 'صباح النور يا ضنايا ❤️' : 'مسا النور يا حبايبي ❤️', r: 'teta' } },
-        { at: 16, m: { from: 'uncle', text: '🌹🌹🌹' } }];
-    } else this.queue = (this.queue || []).filter((q) => !q.done).map((q, i) => ({ ...q, at: 3 + i * 5 }));      // (what had not been said yet still comes)
-    this.nextT = rnd(28, 45); this.seenNag = 0; this.renderReplies();
+        { at: 30, m: { from: 'teta', text: fri ? 'جمعة مباركة يا حبايبي 🤲' : morning ? 'صباح النور يا ضنايا ❤️' : 'مسا النور يا حبايبي ❤️', r: 'teta', quiet: true } }];
+    } else this.queue = (this.queue || []).filter((q) => !q.done).map((q, i) => ({ ...q, at: 6 + i * 25 }));      // (what had not been said yet still comes)
+    this.nextT = rnd(80, 120); this.seenNag = 0; this.renderReplies();
   }
 
   // something happened in the house and somebody writes about it
@@ -126,9 +125,16 @@ export class Chat {
       lecture: [{ from: 'sis', text: 'الله يعينك 😬', not: 'sis' }],
     }[kind];
     if (!T) return;
-    T.forEach((m, i) => { if (m.not === this.me) return; this.game.later(0.6 + i * 2.4, () => this.post(m)); });
+    T.forEach((m, i) => { if (m.not === this.me) return; this.game.later(0.6 + i * 2.4, () => { if (m.from !== 'dad' || this.dadCanText()) this.post(m); }); });
   }
 
+  // Dad writes from his own phone: not while he is standing over you, telling you off, chasing you or asleep.
+  dadCanText() {
+    const g = this.game, d = g.dad, p = g.player; if (!d || !p) return false;
+    if (d.away) return true;
+    if (d.state !== 'routine' && d.state !== 'seated') return false;
+    return !d.seen && !d.talking && Math.hypot(d.x - p.x, d.z - p.z) > 6 && g.world.roomAt(d.x, d.z) !== g.world.roomAt(p.x, p.z);
+  }
   post(m) {
     if (m.not && m.not === this.me) return;
     const from = m.from === this.me ? 'me' : m.from;
@@ -137,16 +143,16 @@ export class Chat {
     if (from !== 'me') {
       if (m.r) this.replies = m.r;
       this.renderReplies();
-      if (!this.open) { this.unread++; this.notify(m); }
+      if (!this.open) { this.unread++; this.notify(m, m.quiet); }
       else sfx.ping && sfx.ping(true);
     }
   }
-  notify(m) {
+  notify(m, quiet) {
     const w = WHO[m.from] || { name: '' };
     this.note.innerHTML = `<span class="ch-av">👨‍👩‍👧‍👦</span><div><b>عيلة أبو سيف</b><small>${w.name}: ${m.voice ? '🎤 رسالة صوتية' : m.img && !m.text ? '📷 صورة' : (m.text || '').slice(0, 46)}</small></div>`;
     this.note.classList.remove('show'); void this.note.offsetWidth; this.note.classList.add('show');
-    clearTimeout(this.noteT); this.noteT = setTimeout(() => this.note.classList.remove('show'), 3800);
-    if (sfx.ping) sfx.ping(false);
+    clearTimeout(this.noteT); this.noteT = setTimeout(() => this.note.classList.remove('show'), 3000);
+    if (sfx.ping && !quiet) sfx.ping(false);
     const b = $('bPhone'); if (b) b.dataset.n = this.unread || '';
   }
   draw(m) {
@@ -199,15 +205,16 @@ export class Chat {
       if (want) { this.unread = 0; const b = $('bPhone'); if (b) b.dataset.n = ''; this.note.classList.remove('show'); if (document.pointerLockElement) document.exitPointerLock(); $('chList').scrollTop = 1e6; }
     }
     if (!g.active || g.over) return;
-    for (const q of this.queue) if (!q.done && g.segT >= q.at) { q.done = true; this.post(q.m); }
+    for (const q of this.queue) if (!q.done && g.segT >= q.at && (q.m.from !== 'dad' || this.dadCanText())) { q.done = true; this.post(q.m); }
     this.nextT -= dt;
     if (this.nextT <= 0) {
-      this.nextT = rnd(40, 75);
-      const left = POOL.filter((m, i) => !this.used.has(i) && m.not !== this.me && (m.from !== this.me));
-      if (left.length) { const m = pick(left); this.used.add(POOL.indexOf(m)); this.post(m); }
+      // now and then somebody writes; the idle chatter comes without the ping, and nobody says the same thing twice
+      this.nextT = rnd(110, 180);
+      const left = POOL.filter((m, i) => !this.used.has(i) && m.not !== this.me && (m.from !== this.me) && (m.from !== 'dad' || this.dadCanText()));
+      if (left.length) { const m = pick(left); this.used.add(POOL.indexOf(m)); this.post({ ...m, quiet: true }); }
     }
     // on your phone with dad awake somewhere else in the house: he sees you «online»
-    if (this.open && !g.dad.away && g.dad.state !== 'nap' && !g.dad.seen) {
+    if (this.open && !g.dad.away && this.dadCanText()) {
       this.seenNag += dt;
       if (this.seenNag > 9 && !this.nagged) { this.nagged = true; this.post({ from: 'dad', text: pick(['شايفك أونلاين! 👀 شو بتعمل؟', 'نزّل التلفون وتعال لهون 😠', 'إنت أونلاين من ساعة!! 📵']), r: 'dad' }); }
     }
