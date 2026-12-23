@@ -9,6 +9,9 @@ import { garment } from './props.js';
 import { makeCar, carsTime } from './cars.js';
 import { buildRoof } from './roof.js';
 import { buildCity, cityTime } from './city.js';
+import { Sky, SKIES } from './sky.js';
+import { leaves as plantMats, crown, limb } from './plants.js';
+import { SunLight } from 'three/addons/lights/SunLight.js';
 
 export const H = 2.9;            // ceiling height
 const WT = 0.16;                 // wall thickness
@@ -171,8 +174,7 @@ export class World {
       oakDoor: texMat('oak', { size: 0.9, rough: 0.5, color: 0xf3e6cf }),
       mirror: flatMat(0xd5e3ec, { rough: 0.04, metal: 0.65 }),
       pane: Object.assign(new THREE.MeshStandardMaterial({ color: 0xe4f3fb, roughness: 0.04, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }), { userData: { uvSize: 1 } }),
-      glass: new THREE.MeshStandardMaterial({ color: 0xbfd8e8, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.25,
-        emissive: 0xbfe0ff, emissiveIntensity: 0.6 }),
+      glass: new THREE.MeshStandardMaterial({ color: 0xeaf4f8, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide }),
     };
   }
 
@@ -298,6 +300,7 @@ export class World {
         else this.solid(fixed - t / 2, a, fixed + t / 2, b, y1);
       }
     };
+    for (const g of gaps) if (g.kind === 'door' || g.kind === 'arch') (this.openings || (this.openings = [])).push({ alongX, at: fixed, a: g.a, b: g.b });      // (light passes through these: light.js)
     let cursor = from;
     for (const g of [...gaps].sort((p, q) => p.a - q.a)) {
       piece(cursor, g.a, 0, h, true);
@@ -1031,16 +1034,8 @@ export class World {
     this.cyl(flatMat(0x4a3423, { rough: 1 }), 0.4, 0.4, 0.05, tx, 0.03, tz, 20);
     this.tube(bark, [[tx, 0, tz], [tx + 0.04, 0.5, tz + 0.02], [tx - 0.05, 1.0, tz - 0.02], [tx - 0.02, 1.55, tz + 0.03]], 0.085, 8);
     for (const [bx, by, bz] of [[-0.55, 2.0, 0.3], [0.5, 2.1, 0.35], [0.1, 2.25, -0.45], [-0.25, 2.4, 0.0]]) this.tube(bark, [[tx - 0.03, 1.35, tz], [tx + bx * 0.5, (1.4 + by) / 2 + 0.05, tz + bz * 0.5], [tx + bx, by, tz + bz]], 0.035, 6);
-    const clump = (mat, r, x, y, z, seed) => {
-      const g = new THREE.IcosahedronGeometry(r, 2), q = g.attributes.position, n = g.attributes.normal;
-      for (let i = 0; i < q.count; i++) {
-        const vx = q.getX(i), vy = q.getY(i), vz = q.getZ(i), k = 1 + 0.16 * Math.sin(vx * 9 / r * 0.5 + seed) * Math.cos(vy * 8 / r * 0.5 + seed * 2) + 0.1 * Math.sin(vz * 13 / r * 0.5 + seed * 3);
-        q.setXYZ(i, vx * k, vy * k * 0.85, vz * k); n.setXYZ(i, vx / r, vy / r, vz / r);
-      }
-      g.translate(x, y, z); this.push(mat, g);
-    };
-    [[0, 2.25, 0, 0.62], [-0.55, 2.05, 0.3, 0.5], [0.5, 2.1, 0.35, 0.5], [0.1, 2.3, -0.5, 0.48], [-0.3, 2.55, -0.1, 0.45], [0.35, 2.6, 0.1, 0.42], [-0.1, 1.9, 0.55, 0.4], [0.55, 1.85, -0.3, 0.38], [-0.6, 2.3, -0.4, 0.4]]
-      .forEach(([dx, dy, dz, r], i) => clump(leaves[i % 2], r, tx + dx, dy, tz + dz, i * 1.7));
+    { const L = plantMats(), B = [[0, 2.35, 0, 0.62], [-0.55, 2.1, 0.3, 0.5], [0.5, 2.15, 0.35, 0.5], [0.1, 2.35, -0.5, 0.48], [-0.3, 2.65, -0.1, 0.45], [0.35, 2.7, 0.1, 0.42], [-0.1, 1.95, 0.55, 0.4], [0.55, 1.95, -0.3, 0.38], [-0.6, 2.3, -0.4, 0.4]].map(([x, y, z, r]) => [tx + x, y, tz + z, r]);
+      this.push(L.citrus, crown(B, this.low ? 90 : 230, this.low ? 0.5 : 0.36, 5)); }
     this.solid(21.05, 2.3, 21.35, 2.6, 2);
     for (const [dx, dy, dz] of [[-0.5, 1.68, 0.5], [0.3, 1.6, 0.72], [-0.1, 1.52, 0.8], [0.68, 1.62, -0.2], [0.8, 1.8, 0.5], [-0.82, 1.82, 0.05], [0.1, 1.72, -0.75]]) this.sph(flatMat(0xf2d21f, { rough: 0.6 }), 0.055, tx + dx, dy, tz + dz, 1.25);
     this.solid(21.2, 7.75, 21.7, 8.25, 0.8);
@@ -1057,6 +1052,7 @@ export class World {
     for (const [mat, geos] of this.batches) {
       const flat = geos.map(plain), merged = mergeGeometries(flat, false);
       flat.forEach((g) => g.dispose());
+      if (!mat.transparent) mat.shadowSide = THREE.DoubleSide;      // (or the sun creeps in where the ceiling meets the wall)
       const mesh = new THREE.Mesh(merged, mat);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -1065,33 +1061,40 @@ export class World {
     }
     this.batches.clear();
     this.hemi = new THREE.HemisphereLight(0xffffff, 0xd9cdb9, 1);
-    this.sun = new THREE.DirectionalLight(0xfff1d6, 3);
-    this.sun.castShadow = !this.low;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    const c = this.sun.shadow.camera;
-    c.left = -15; c.right = 15; c.top = 12; c.bottom = -12; c.near = 1; c.far = 70;
-    this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.03;
-    this.sun.target.position.set(11, 0, 6);
-    this.scene.add(this.hemi, this.sun, this.sun.target);
+    this.scene.add(this.hemi);
+    this.makeSun();
+    this.sky = new Sky(this.scene); this.citySky = this.sky;
+    this.cullLights(8, 9);
+  }
+
+  // The sun. On a computer its shadow follows the eye, near and far (two maps); a phone gets one still picture of the
+  // house, the yard and the lane, taken when the time of day changes (js/draw.js asks for it), so the beam through the window
+  // costs it nothing.
+  makeSun() {
+    if (this.sun) { this.scene.remove(this.sun); if (this.sun.target) this.scene.remove(this.sun.target); if (this.sun.shadow.map) this.sun.shadow.dispose(); }
+    if (!this.low) {
+      const s = this.sun = new SunLight(0xffffff, 3); s.castShadow = true; s.shadow.mapSize.set(3072, 3072); s.shadow.camera.far = 80; s.shadow.bias = -0.0005; s.shadow.normalBias = 0.025; s.shadow.radius = 2.2;
+    } else {
+      const s = this.sun = new THREE.DirectionalLight(0xffffff, 3), c = s.shadow.camera; s.castShadow = true; s.shadow.mapSize.set(2048, 2048);
+      c.left = -21; c.right = 21; c.top = 17; c.bottom = -17; c.near = 1; c.far = 160; s.shadow.bias = -0.0008; s.shadow.normalBias = 0.03; s.shadow.radius = 1.6; s.target.position.set(14, 0, 4); this.scene.add(s.target);
+    }
+    this.scene.add(this.sun);
   }
 
   // ---------- time of day ----------
   setTime(tod) {
     this.tod = tod;
-    const T = {
-      morning: { sun: [30, 14, 2], sunC: 0xffd9a8, sunI: 3.4, hemi: 1.15, sky: 0xbcd9f2, glass: 0.9, exp: 1.0 },
-      day: { sun: [19, 24, 16], sunC: 0xfff4de, sunI: 3.8, hemi: 1.45, sky: 0x9fcdf5, glass: 1.0, exp: 1.0 },
-      evening: { sun: [-10, 9, 14], sunC: 0xff9d5c, sunI: 2.8, hemi: 0.7, sky: 0xf0a86a, glass: 0.7, exp: 1.0 },
-      night: { sun: [8, 20, -6], sunC: 0x7f95c8, sunI: 0.25, hemi: 0.16, sky: 0x0b1020, glass: 0.03, exp: 1.05 },
-    }[tod];
-    this.sun.position.set(11 + T.sun[0], T.sun[1], 6 + T.sun[2]);
-    this.sun.color.setHex(T.sunC); this.sun.intensity = T.sunI;
-    this.hemi.intensity = T.hemi;
+    const T = SKIES[tod], real = !!(this.gi && this.gi.ready), d = new THREE.Vector3(...T.sun).normalize();
+    if (this.sun.target) this.sun.position.copy(this.sun.target.position).addScaledVector(d, 90); else this.sun.position.copy(d);
+    this.sun.color.copy(T.sunC); this.sun.intensity = T.sunI;
+    this.sky.setTime(tod);
+    // (the plain light from everywhere is only for when the baked light could not be read)
+    this.hemi.intensity = real ? 0 : { morning: 1.6, day: 2.0, evening: 1.0, night: 0.05 }[tod];
     this.hemi.color.setHex(tod === 'night' ? 0x4a5a86 : 0xffffff);
-    this.scene.background = new THREE.Color(T.sky);
-    this.M.glass.emissiveIntensity = T.glass;
-    this.M.glass.emissive.setHex(tod === 'evening' ? 0xffc38a : 0xbfe0ff);
-    this.exposure = T.exp;
+    if (this.gi) this.gi.open(T);
+    if (real) this.gi.setTime(tod);
+    this.scene.fog = new THREE.Fog(0, T.near, T.far); this.scene.fog.color.copy(T.fog);
+    this.shadowDue = true;
     carsTime(tod);
     this.dark = tod === 'night';
     cityTime(this, tod);
@@ -1111,10 +1114,11 @@ export class World {
   }
 
   // Push a circle out of the furniture and walls. Returns true if it touched something.
-  collide(p, r = 0.26) {
+  // out: whoever may go through the gate and about the street (the player, on an errand)
+  collide(p, r = 0.26, out = false) {
     if (p.y > 2.5 && this.roofColliders) return this.collideRoof(p, r);
-    let hit = false;
-    for (let pass = 0; pass < 2; pass++) for (const c of this.colliders) {
+    let hit = false; const list = out ? this.outColliders || (this.outColliders = [...this.colliders.filter((c) => !(c.x0 > 21.9 && c.x1 < 22.2)), { x0: 21.92, x1: 22.14, z0: 0, z1: 5.0, h: 1.9 }, { x0: 21.92, x1: 22.14, z0: 7.0, z1: 12, h: 1.9 }, ...(this.streetColliders || [])]) : this.colliders;
+    for (let pass = 0; pass < 2; pass++) for (const c of list) {
       const nx = Math.max(c.x0, Math.min(p.x, c.x1)), nz = Math.max(c.z0, Math.min(p.z, c.z1));
       let dx = p.x - nx, dz = p.z - nz;
       const d2 = dx * dx + dz * dz;
@@ -1126,6 +1130,7 @@ export class World {
         if (m === l) p.x = c.x0 - r; else if (m === rr) p.x = c.x1 + r; else if (m === t) p.z = c.z0 - r; else p.z = c.z1 + r;
       }
     }
+    if (out && p.x > 21.6) { p.x = Math.min(39.4, p.x); p.z = p.x < 22.3 ? Math.max(5.25, Math.min(6.75, p.z)) : Math.max(p.x > 31.4 ? -15.6 : -10.6, Math.min(27.5, p.z)); return hit; }
     p.x = Math.max(WORLD.x0 + 0.3, Math.min(WORLD.x1 - 0.3, p.x)); p.z = Math.max(WORLD.z0 + 0.3, Math.min(WORLD.z1 - 0.3, p.z));
     return hit;
   }
@@ -1158,7 +1163,7 @@ export class World {
       if (t0 < best) best = t0;
     };
     if (roof) { for (const c of this.roofColliders || []) if (c.h >= minH) test(c); return best; }
-    for (const c of this.colliders) if (c.h >= minH) test(c);
+    for (const c of ox > 21.8 && this.outColliders ? this.outColliders : this.colliders) if (c.h >= minH) test(c);
     for (const d of this.doors) if (d.open < 0.35) {
       test(d.alongX ? { x0: d.x - d.width / 2, x1: d.x + d.width / 2, z0: d.z - 0.04, z1: d.z + 0.04 } : { x0: d.x - 0.04, x1: d.x + 0.04, z0: d.z - d.width / 2, z1: d.z + d.width / 2 });
     }
@@ -1266,16 +1271,17 @@ export class World {
 
   // Phones: only the few lamps nearest you are lit in the shader. Always the same number, so nothing recompiles
   // as you walk about; lamps that are switched off give way to ones that are on.
-  cullLights(x, z, n = 4) {
+  // (only the nearest few lamps are worked out: each one costs, on every pixel)
+  cullLights(x, z, n = this.low ? 3 : 5) {
     for (const l of this.points) l.userData.d = Math.hypot(l.position.x - x, l.position.z - z) + (l.intensity > 0 ? 0 : 7);
     [...this.points].sort((a, b) => a.userData.d - b.userData.d).forEach((l, i) => { l.visible = i < n; });
   }
-  setLow(v) { this.low = v; this.sun.castShadow = !v; this.cullT = 0; if (v) this.cullLights(8, 9); else for (const l of this.points) l.visible = true; }
+  setLow(v) { if (v !== this.low) { this.low = v; this.makeSun(); if (this.tod) this.setTime(this.tod); } this.cullT = 0; this.cullLights(8, 9); }
 
   // ---------- per-frame ----------
   // view: [x, z, camX, camZ], the line from the player to the camera: a door it passes through is kept open
   update(dt, actors, view) {
-    if (this.low && actors[0]) { this.cullT = (this.cullT || 0) - dt; if (this.cullT <= 0) { this.cullT = 0.3; this.cullLights(actors[0].x, actors[0].z); } }
+    if (actors[0]) { this.cullT = (this.cullT || 0) - dt; if (this.cullT <= 0) { this.cullT = 0.3; this.cullLights(actors[0].x, actors[0].z); } }
     const G = this.gate;
     if (G) { G.k += (G.target - G.k) * Math.min(1, dt * 3.2); for (const l of G.leaves) l.g.rotation.y = -l.dir * 1.42 * G.k; }
     for (const d of this.doors) {

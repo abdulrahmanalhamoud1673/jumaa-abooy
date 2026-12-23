@@ -2,7 +2,10 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { A, loadAll } from './assets.js';
-import { World } from './world.js';
+import { World, ROOMS, H } from './world.js';
+import { GI, U as LIGHT, install as installLight } from './light.js';
+import { Draw } from './draw.js';
+import { Title } from './title.js';
 import { Character } from './char.js';
 import { Game } from './game.js';
 import { initInput, pollInput, endFrame, input } from './input.js';
@@ -24,15 +27,16 @@ let pr = low ? Math.min(prMax, 1.5) : prMax, ftAvg = 25, prHold = 3000;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+installLight(low);                                     // (before any material is made)
 const scene = new THREE.Scene();
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.3;
+const studio = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;      // (for the portraits on the cards)
 const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.08, 470);
 
 // A quarter step down when frames run long, a small step back up when there is room to spare.
 function tune(ms) {
-  if (!low || ms > 250 || app.mode !== 'play') return;
+  if (!low) { if (app.look) app.look.tune(ms); return; }      // (a computer drops its effects one at a time instead)
+  if (ms > 250 || app.mode !== 'play') return;
   ftAvg += (ms - ftAvg) * 0.06; prHold -= ms;
   if (prHold > 0) return;
   // (a phone capped at 30 frames a second sits between the two limits and is left alone)
@@ -43,11 +47,12 @@ function fit() {
   if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) {
     renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.fov = w < h ? 78 : 62; camera.updateProjectionMatrix();
+    if (app.look) app.look.size(canvas.width, canvas.height);
   }
 }
 
 const app = {
-  scene, camera, renderer, world: null, chars: {}, game: null, who: null, mode: 'menu',
+  scene, camera, renderer, look: null, world: null, chars: {}, game: null, who: null, mode: 'menu',
   resume() { this.mode = 'play'; initAudio(); suspend(false); },
   playDay(i) {
     const day = DAYS[i], seg = day.segs[0];
@@ -63,28 +68,29 @@ const app = {
   },
   setLow(v, remember = true) {
     low = v; if (remember) localStorage.setItem('jumaa.low', v ? '1' : '0'); pr = v ? Math.min(prMax, 1.5) : prMax; this.world.setLow(v);
-    renderer.shadowMap.needsUpdate = true; fit();
+    app.look.setLow(v); fit();
     scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
   },
 };
 window.app = app;
 
 // The family lined up in the living room behind the menus: dad in the middle, nobody comfortable.
-function menuScene(on) {
+function menuScene(on, fly) {
   const c = app.chars; if (!c.dad) return;
-  app.menuOn = on;
+  app.menuOn = on; app.title.on = false;
   if (!on) return;
-  app.world.setTime('evening');
-  for (const d of Object.values(app.world.devices)) d.set(d.id === 'light_hall' || d.id === 'light_living');
+  const tod = Title.hour(), lit = tod === 'night' || tod === 'evening'; app.world.setTime(tod);
+  for (const d of Object.values(app.world.devices)) d.set(d.id === 'light_living' || (lit && (d.id === 'light_hall' || d.id === 'light_kitchen')));
   c.dad.visible = true; c.dad.lying = 0; c.dad.place(8.0, 8.6, 0); c.dad.play('m_idle_angry_01'); c.dad.anger = 1; c.dad.overlay(null);
   [['big', 6.95, 8.35, 0.12], ['kid', 8.95, 8.85, -0.12], ['sis', 9.55, 8.3, -0.22], ['mom', 6.1, 8.75, 0.25]].forEach(([k, x, z, h]) => { c[k].visible = true; c[k].lying = 0; c[k].tilt.rotation.x = 0; c[k].place(x, z, h); c[k].release(); c[k].play(k === 'mom' ? 'f_idle_neutral_01' : 'm_idle_nervous_01'); c[k].overlay(null); c[k].look = null; if (c[k].outfit) c[k].outfit.wear('home'); });
   for (const k of ['uncle', 'aunt']) if (c[k]) c[k].visible = false;
+  if (fly) app.title.start();
 }
 
 function portrait(key) {
   const c = app.chars[key], w = 300, h = 330;
   const rt = new THREE.WebGLRenderTarget(w, h, { colorSpace: THREE.SRGBColorSpace });
-  const s = new THREE.Scene(); s.background = new THREE.Color(0x2c2218); s.environment = scene.environment; s.environmentIntensity = 0.5;
+  const s = new THREE.Scene(); s.background = new THREE.Color(0x2c2218); s.environment = studio; s.environmentIntensity = 0.5;
   s.add(new THREE.HemisphereLight(0xffffff, 0x6b5a45, 1.2));
   const l = new THREE.DirectionalLight(0xffe6c4, 3); l.position.set(1.5, 2.5, 3); s.add(l);
   const parent = c.root.parent;
@@ -92,7 +98,8 @@ function portrait(key) {
   s.add(c.root);
   const cam = new THREE.PerspectiveCamera(24, w / h, 0.1, 20), top = c.height;
   cam.position.set(0.25, top - 0.22, 2.25); cam.lookAt(0, top - 0.28, 0);
-  renderer.setRenderTarget(rt); renderer.render(s, cam);
+  const gk = LIGHT.giK.value; LIGHT.giK.value = 0; renderer.toneMappingExposure = 1;
+  renderer.setRenderTarget(rt); renderer.render(s, cam); LIGHT.giK.value = gk;
   const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px);
   renderer.setRenderTarget(null); rt.dispose();
   if (parent) parent.add(c.root); else scene.add(c.root);
@@ -109,6 +116,10 @@ async function boot() {
   ui.loading(0.93, 'عم نفرش الصالون…');
   await new Promise((r) => setTimeout(r, 30));
   app.world = new World(scene, { low });
+  const gi = new GI(app.world, ROOMS, H);
+  try { if (!q.has('nogi')) await gi.load(); } catch (e) { console.warn('no baked light', e); }
+  app.world.gi = gi; app.world.setTime('day');
+  app.look = new Draw(app, low); app.title = new Title(app);
   for (const key of Object.keys(A.models)) {
     const c = new Character(key, { scale: key === 'big' ? 0.93 : 1 });
     scene.add(c.root); app.chars[key] = c;
@@ -122,11 +133,14 @@ async function boot() {
   $('optLow').checked = low;
   if (touchDevice) { input.touch = true; ui.bindTouch(); }
   initInput(canvas);
-  menuScene(true);
+  menuScene(true, true);
+  // have the shaders ready before the first picture (the browser does several at a time)
+  ui.loading(0.98, 'أمك عم تعمل شاي…'); await new Promise((r) => setTimeout(r, 30));
+  try { await app.look.warm(camera); } catch (e) { console.warn('warm', e); }
 
   ui.pickCards(TRAITS, portraits, (key) => { app.who = key; app.showWeek(); });
   $('btnStart').onclick = () => {
-    initAudio(); ui.screen('pick');
+    initAudio(); app.title.on = false; ui.screen('pick');
     // on a phone: full screen and on its side, where the browser allows it
     if (touchDevice) { try { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; const pm = f && f.call(el); if (pm && pm.then) pm.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch { /* not allowed here: the rotate hint covers it */ } }
   };
@@ -174,15 +188,17 @@ function frame(dt) {
     // the day is over but the scene keeps breathing behind the report card
     for (const c of Object.values(app.chars)) c.update(dt);
   } else if (app.menuOn) {
-    menuT += dt;
+    menuT += dt; const ti = app.title, out = !ti.inside;
     for (const c of Object.values(app.chars)) c.update(dt);
-    camera.position.set(8.0 + Math.sin(menuT * 0.18) * 0.6, 1.5, 11.0); camera.lookAt(8.0, 1.22, 8.5);
+    if (ti.on) ti.update(dt, camera); else { camera.position.set(8.0 + Math.sin(menuT * 0.18) * 0.6, 1.5, 11.0); camera.lookAt(8.0, 1.22, 8.5); }
+    if (g.city) g.city.ambient(dt, camera, out); w.cityFarGroup.visible = out; if (w.market) w.market.group.visible = out;
     app.chars.dad.look = camera.position;
   }
-  renderer.toneMappingExposure = w.exposure || 1;
   camera.getWorldDirection(V);
   setListener(camera.position, V.x, V.z);
-  renderer.render(scene, camera);
+  if (w.gi && w.gi.ready) w.gi.update(dt, w);
+  w.sky.update(dt, camera);
+  app.look.render(dt, camera);
   // the gate camera: the same scene again, small, inside its frame in the corner
   const st = g && g.street;
   if (st && st.pipOn && app.mode === 'play' && g.active) {
@@ -191,7 +207,7 @@ function frame(dt) {
       st.cam.aspect = r.width / r.height; st.cam.updateProjectionMatrix();
       renderer.shadowMap.autoUpdate = false;
       renderer.setScissorTest(true); renderer.setScissor(r.left, H - r.bottom, r.width, r.height); renderer.setViewport(r.left, H - r.bottom, r.width, r.height);
-      renderer.render(scene, st.cam);
+      app.look.plain(st.cam);
       renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth || 1280, H);
       renderer.shadowMap.autoUpdate = keep;
     }

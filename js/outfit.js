@@ -3,6 +3,7 @@
 // body material re-dyes those texels in its shader (the folds and shading of the cloth stay). An outfit is then
 // a handful of numbers and changing is instant, half at a time if need be: top off, top on, bottoms on.
 import * as THREE from 'three';
+import { patch as lightPatch } from './light.js';
 
 const S = 512;
 // What each of the kids owns. 'home' is what the model came wearing. sleeves/legs: long ones, over what was bare skin.
@@ -137,6 +138,7 @@ export class Outfit {
     // 4. the body material dyes by that mask
     const U = this.U;
     mat.onBeforeCompile = (sh) => {
+      lightPatch(sh);
       Object.assign(sh.uniforms, U);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D outfitMap; uniform vec3 oTop; uniform vec3 oBot; uniform vec4 oMix; uniform float oPat; uniform sampler2D oPrint; uniform float oPrintOn; uniform float oTuck;')

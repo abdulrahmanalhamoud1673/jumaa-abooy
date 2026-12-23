@@ -8,6 +8,7 @@ export const ITEMS = {
   tea: 'صينية الشاي', water: 'كاسة المي', remote: 'الريموت', glasses: 'نظارات أبوك', charger: 'الشاحن', paper: 'الجريدة',
   slipper: 'الشبشب', laundry: 'الغسيل', trash: 'كيس الزبالة', tomato: 'البندورة', chocolate: 'الشوكولاتة', kunafa: 'صينية الكنافة',
   cups: 'فناجين الضيوف', coffee: 'صينية القهوة', socks: 'الجرابات', clothes: 'الغسيل الناشف', toys: 'أغراضك', mansaf: 'سدر المنسف',
+  bread: 'ربطة الخبز', labaneh: 'علبة اللبنة', shopbag: 'كيس الأغراض', chips: 'الشيبس',
   laban: 'اللبن', plate: 'الصحن الوسخ', vase: 'قطع المزهرية', wet: 'الغسيل المبلول',
 };
 export const TRAY = new Set(['tea', 'coffee', 'kunafa', 'mansaf', 'cups', 'laundry', 'clothes', 'wet']);
@@ -24,6 +25,10 @@ const study = (secs) => ({ id: 'study', title: `ادرس ${secs} ثانية عل
 const talabat = () => ({ id: 'talabat', title: 'اطلب أكل من طلبات، استلمه من الكابتن وكله بالسر', kind: 'secret', steps: [{ phone: 3, order: true, label: 'اطلب من التطبيق' }, { pick: 'talabat', at: 'gate', secs: 2.2, act: 'talabat', label: 'استلم الطلب من الكابتن' }, { eat: 6, item: 'talabat', label: 'كُل بالسر' }] });
 const secretPs = (secs) => ({ id: 'ps', title: `العب بلايستيشن ${secs} ثانية بدون ما حدا يشوفك`, kind: 'secret', only: ['big', 'kid'], steps: [{ stay: 'console', secs, act: 'ps', device: 'console', sit: true, label: 'العب' }] });
 const secretPhone = (secs, only) => ({ id: 'phone', title: `اقعد عالتلفون ${secs} ثانية بدون ما حدا يشوفك`, kind: 'secret', only, steps: [{ phone: secs }] });
+
+// sent out: across the lane to Abu al-Abd, two things and the change (and crisps with the change, if you dare)
+const shop = () => ({ id: 'shop', out: true, title: 'روح على دكانة أبو العبد: جيب خبز ولبنة', kind: 'chore', steps: [{ pick: 'bread', at: 'mk_bread', secs: 1.3, label: 'خذ ربطة خبز' }, { drop: 'bread', at: 'mk_counter', secs: 1.1, label: 'حطها عالكاونتر' }, { pick: 'labaneh', at: 'mk_fridge', secs: 1.3, label: 'خذ علبة لبنة من الثلاجة' }, { drop: 'labaneh', at: 'mk_counter', secs: 1.1, label: 'حطها عالكاونتر' }, { use: 'mk_counter', secs: 1.4, label: 'ادفع لأبو العبد' }, { pick: 'shopbag', at: 'mk_counter', secs: 1.0, label: 'خذ الكيس' }, { give: 'shopbag', to: 'mom', label: 'أعطي الأغراض لأمك' }] });
+const chipsJob = () => ({ id: 'chips', after: 'paid', title: 'اشتري شيبس بالباقي وكله قبل ما ترجع', kind: 'secret', steps: [{ pick: 'chips', at: 'mk_chips', secs: 1.2, label: 'خذ شيبس بالباقي' }, { eat: 5, item: 'chips', label: 'كُل الشيبس' }] });
 
 export const COMMANDS = {
   tea: { title: 'اعمل شاي لأبوك', line: 'dad.cmd.tea', time: 42, steps: [{ pick: 'tea', at: 'kettle', secs: 3, label: 'اعمل شاي' }, { give: 'tea', to: 'dad' }] },
@@ -60,12 +65,12 @@ export const DAYS = [
   { id: 'sat', name: 'السبت', title: 'تعزيل البيت', intro: 'dad.intro.sat',
     blurb: 'عطلة. أبوك قاعد بالبيت ومعه الجريدة، يعني عينه عليك طول النهار. خلّص شغل البيت… وإذا لقيت فرصة، العب شوي.',
     segs: [{
-      tod: 'day', time: 300, clock: [10 * 60, 13 * 60], end: 'tasks', lightsOn: ['boys', 'sis', 'bath', 'hall'], visitor: [50, 85], vendors: { veg: [20, 45] }, roof: [150, 210],
+      tod: 'day', time: 360, clock: [10 * 60, 13 * 60], end: 'tasks', lightsOn: ['boys', 'sis', 'bath', 'hall'], visitor: [50, 85], vendors: { veg: [20, 45] }, roof: [150, 210],
       dad: { mode: 'patrol', pace: 1.2, cmds: ['tea', 'water'], cmdEvery: [48, 66],
         plan: [tv(26, 38, { paper: true }), look('kitchen'), look('hallE', 2, 3), look('boys', 4, 6, { line: 'dad.sat' }), tv(22, 32, { paper: true }), look('sis', 3, 5), look('parents', 5, 8), look('yard', 5, 8)] },
       sibs: { chaos: [55, 80] },
       tasks: [
-        talabat(),
+        shop(), chipsJob(), { id: 'ball', title: 'سجّل ٣ أهداف مع ولاد الحارة', kind: 'secret', steps: [{ check: 'goals3', label: 'اركض عالطابة، الجول بين الحجرين' }] },
         use('bed', 'رتّب تختك', '@bed', 3),
         carry('laundry', 'ودّي غسيلك عالغسّالة', 'laundry', '@pile', 'washer'),
         { id: 'waste', title: 'طفّي كل ضو مالوش لزوم', kind: 'chore', steps: [{ check: 'noWaste', label: 'في أضوية شغّالة عالفاضي' }] },
@@ -126,12 +131,12 @@ export const DAYS = [
   { id: 'wed', name: 'الأربعاء', title: 'الشهادة', intro: 'dad.intro.wed',
     blurb: 'بالشنطة شهادة فيها 45 بالرياضيات ولازم تنوقّع. إذا قرأها أبوك راحت عليك. استنى لحظة رواق: بعد كاسة شاي وهو بيحضر التلفزيون… أو خلّي أمك تدبّرها.',
     segs: [{
-      tod: 'evening', time: 270, clock: [16 * 60, 19 * 60], end: 'time', final: 'exam', lightsOn: [], visitor: [70, 130], vendors: { gas: [20, 55] },
+      tod: 'evening', time: 320, clock: [16 * 60, 19 * 60], end: 'time', final: 'exam', lightsOn: [], visitor: [70, 130], vendors: { gas: [20, 55] },
       dad: { mode: 'patrol', pace: 1.3, deskCheck: true, cmds: ['tea', 'water'], cmdEvery: [38, 52],
         plan: [tv(40, 55), look('kitchen', 3, 5), tv(35, 50), look('hallM', 3, 4)] },
       sibs: { chaos: [60, 90] },
       tasks: [
-        talabat(),
+        shop(), chipsJob(), { id: 'ball', title: 'سجّل ٣ أهداف مع ولاد الحارة', kind: 'secret', steps: [{ check: 'goals3', label: 'اركض عالطابة، الجول بين الحجرين' }] },
         study(45),
         { id: 'exam', title: 'خلّي أبوك يوقّع الشهادة وهو رايق', sub: 'بعد كاسة شاي وهو قدام التلفزيون، أو عن طريق أمك', kind: 'chore', steps: [{ sign: true }] },
         secretPhone(20),

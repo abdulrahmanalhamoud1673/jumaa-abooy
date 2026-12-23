@@ -168,7 +168,7 @@ h2 { font-family: var(--display); font-size: clamp(30px, 5vw, 46px); margin: 0; 
 blockquote { margin: 4px 0; width: 100%; border-inline-start: 4px solid var(--gold); background: rgba(255, 255, 255, .05); border-radius: 0 10px 10px 0; padding: 10px 14px; text-align: start; font-size: 16.5px; line-height: 1.7; }
 blockquote .who { display: block; color: var(--gold); font-size: 12px; font-weight: 900; }
 
-#title, #pick, #week { background: linear-gradient(rgba(16, 12, 8, .5), rgba(16, 12, 8, .9)); }
+#pick, #week { background: linear-gradient(rgba(16, 12, 8, .5), rgba(16, 12, 8, .9)); }
 
 /* touch layout: stick on the left under the job list, action buttons on the right */
 #stick { right: auto; left: 26px; }
@@ -177,7 +177,15 @@ blockquote .who { display: block; color: var(--gold); font-size: 12px; font-weig
 .touch #tasks { max-height: 44vh; overflow: hidden; width: min(230px, 40vw); }
 .touch .task small { display: none; }
 .touch #caption { bottom: 30%; }
-#title, #pick, #week { background: linear-gradient(rgba(16, 12, 8, .82), rgba(16, 12, 8, .45) 55%, rgba(16, 12, 8, .2)); }
+#pick, #week { background: linear-gradient(rgba(16, 12, 8, .82), rgba(16, 12, 8, .45) 55%, rgba(16, 12, 8, .2)); }
+/* the opening shot plays behind the first screen: the name and the button keep to the bottom of it */
+#title { justify-content: flex-end; padding-bottom: 46px; gap: 12px; background: linear-gradient(rgba(10, 7, 4, .35), rgba(10, 7, 4, 0) 22%, rgba(10, 7, 4, 0) 46%, rgba(10, 7, 4, .82)); }
+#title .logo { font-size: clamp(54px, 10vw, 118px); animation: rise 1.6s .5s both cubic-bezier(.2, .8, .2, 1); }
+#title .tag { color: #f2e7d2; text-shadow: 0 2px 8px #000; animation: rise 1.4s 1.0s both; }
+#title .btn { animation: rise 1.2s 1.4s both; min-width: 200px; } #title #btnHow { background: rgba(20, 14, 8, .55); padding: 8px 24px; font-size: 15px; }
+#title #how { max-height: 40vh; overflow: auto; background: rgba(12, 9, 5, .86); border-radius: 14px; padding: 4px 16px; }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
 
 /* ---------- phone layout: one thumb walks (anywhere on the left half), the other looks round and taps ---------- */
 .touch #stick { left: 92px; top: 70%; right: auto; bottom: auto; width: 112px; height: 112px; margin: -56px 0 0 -56px; pointer-events: none; opacity: .2; transition: opacity .2s; }
@@ -274,6 +282,7 @@ body.chatting #doing { left: auto; transform: none; inset-inline-start: 14px; } 
   #cards { flex-wrap: nowrap; gap: 10px; } .pcard { width: min(230px, 30vw); padding-bottom: 6px; } .pcard img { height: 24vh; }
   .pcard h3 { font-size: 20px; margin: 2px 0 0; } .pcard .role { font-size: 11px; margin-bottom: 2px; } .pcard ul { font-size: 10.5px; line-height: 1.4; padding: 0 8px; }
   .screen { overflow-x: hidden; }
+  #title { justify-content: flex-end; padding-bottom: 20px !important; } #title .tag, #title .credit { display: none; } #title { padding-bottom: 12px !important; gap: 6px !important; } #title .logo { font-size: 46px !important; } #title .btn { padding-block: 6px !important; min-width: 180px; } #title #btnHow { font-size: 13px; padding-block: 4px !important; min-width: 120px; }
   #days { gap: 6px; grid-template-columns: repeat(7, 1fr) !important; } .day { padding: 6px 4px !important; }
   h2 { margin: 0; font-size: 22px; }
 }

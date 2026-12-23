@@ -333,7 +333,7 @@ export class Stations {
   }
 
   bedMess() {
-    const geo = new THREE.PlaneGeometry(1.04, 1.34, 12, 14); geo.rotateX(-Math.PI / 2);
+    const geo = new THREE.PlaneGeometry(1.04, 1.34, 44, 56); geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position, bump = new Float32Array(pos.count);
     for (let i = 0; i < pos.count; i++) bump[i] = (Math.sin(pos.getX(i) * 9 + 1) * Math.cos(pos.getZ(i) * 7) + Math.sin(pos.getX(i) * 17 + pos.getZ(i) * 13) * 0.5) * 0.07 + 0.08;
     const blanket = P.mesh(geo, P.clothMat(0x7f9ecf));
@@ -443,6 +443,7 @@ export class Stations {
     const id = s.use || s.at || '', own = typeof id === 'string' && id[0] === '@';
     if (s.use) {
       if (id === '@bed') return { name: 'makeBed' };
+      if (id === 'mk_counter') return { name: 'pickUp', y: 1.0, f: 0.62, spot: 'mk_counter' };
       if (id === 'counter') return { name: 'chop', veg: s.veg || 'onion' };
       if (id === 'kitchensink') return { name: 'dishes' };
       if (id === 'sink') return { name: 'washFace' };
@@ -459,6 +460,7 @@ export class Stations {
       return null;
     }
     if (s.pick) {
+      if (/^mk_/.test(id)) return { name: 'pickUp', y: { mk_bread: 0.95, mk_fridge: 1.25, mk_chips: 1.0, mk_counter: 1.02, mk_tea: 1.05 }[id] || 1, f: 0.6, spot: id };
       if (s.pick === 'water') return { name: 'fillGlass' };
       if (s.pick === 'gasEmpty') return { name: 'unhookGas' };
       if (s.pick === 'tea') return { name: 'makeTea' };
@@ -477,6 +479,7 @@ export class Stations {
       return null;
     }
     if (s.drop) {
+      if (id === 'mk_counter') return { name: 'pickUp', y: 1.02, f: 0.6, spot: id };
       if (id === 'washer') return { name: 'loadWasher' };
       if (s.drop === 'gasFull') return { name: 'hookGas' };
       if (s.drop === 'veg' && id === 'fridge') return { name: 'fridgePut' };

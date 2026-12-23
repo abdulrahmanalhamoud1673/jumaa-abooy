@@ -8,7 +8,7 @@ import { H } from './world.js';
 import { shawarma } from './props.js';
 import { STAIR, ROOF_Y, stairY } from './roof.js';
 
-const HOLD = { tea: 'tray', coffee: 'tray', cups: 'tray', kunafa: 'tray', mansaf: 'tray', laundry: 'basket', clothes: 'basket', wet: 'basket', water: 'cup', trash: 'bag', talabat: 'bag', veg: 'bag', gasEmpty: 'cyl', gasFull: 'cylFull', slipper: 'side' };
+const HOLD = { tea: 'tray', coffee: 'tray', cups: 'tray', kunafa: 'tray', mansaf: 'tray', laundry: 'basket', clothes: 'basket', wet: 'basket', water: 'cup', trash: 'bag', talabat: 'bag', shopbag: 'bag', labaneh: 'cup',  veg: 'bag', gasEmpty: 'cyl', gasFull: 'cylFull', slipper: 'side' };
 
 export const TRAITS = {
   big: { name: 'سيف', role: 'الأخ الكبير · 16 سنة', walk: 2.1, run: 4.4, drain: 0.15, angerMult: 1.25, noise: 1, small: false,
@@ -247,7 +247,16 @@ export class Player {
     if (this.level === 'roof') { w.collide(c.pos, 0.25); if (lane && c.pos.x > S.x1 - 0.08) this.level = 'stairs'; return; }
     // on the ground: the foot of the stairs leads up
     if (lane && c.pos.x < S.x0 + 0.42 && c.pos.x > S.x0 - 0.4 && this.vx < -0.05) { this.level = 'stairs'; c.pos.z = Math.max(S.z - half, Math.min(S.z + half, c.pos.z)); c.pos.y = stairY(c.pos.x); return; }
-    w.collide(c.pos, 0.25);
+    // through the gate and about the street, when somebody sent you
+    const mk = this.game.market, out = mk && mk.allowed && c.pos.x > 21;
+    w.collide(c.pos, 0.25, out);
+    if (out && c.pos.x > 22.3) {
+      const road = c.pos.x > 22.87 && c.pos.x < 28.58; c.pos.y += ((road ? -0.07 : 0) - c.pos.y) * 0.3;
+      // (face to face with somebody in a doorway: after a moment you squeeze past each other)
+      const R = 0.5 * (1 - Math.min(1, Math.max(0, (this.pressT || 0) - 0.7) * 1.6)); let press = false;
+      for (const q of this.game.city ? [...this.game.city.bodies(), ...(this.game.ball ? this.game.ball.bodies() : [])] : []) { const dx = c.pos.x - q.x, dz = c.pos.z - q.z, d = Math.hypot(dx, dz); if (d < 0.56) press = true; if (d < R && d > 1e-4) { c.pos.x = q.x + dx / d * R; c.pos.z = q.z + dz / d * R; } }
+      this.pressT = press && Math.hypot(this.vx, this.vz) > 0.3 ? (this.pressT || 0) + 1 / 45 : press ? this.pressT || 0 : 0;
+    } else if (c.pos.y < 0 && c.pos.x < 22.3) c.pos.y = 0;
   }
   offRail() { if (this.onRail && !this.carrying) { this.char.reachTo('L', null); this.char.reachTo('R', null); } this.onRail = false; }
 

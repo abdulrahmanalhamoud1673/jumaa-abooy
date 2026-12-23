@@ -100,6 +100,23 @@
         "barker": "Shouting his wares into a loudspeaker like the real vegetable vendors in Amman: loud, sing-song, long drawn-out vowels, rhythmic and cheerful, a little nasal, with pauses between the calls.",
         "talk": "Talking to a customer at the back of his pickup: friendly, quick, a bit cheeky, haggling good-naturedly."
       }
+    },
+    "abed": {
+      "voice": "Iapetus",
+      "profile": "Abu al-Abd, a Jordanian corner-shop owner in his sixties: slow, warm, gravelly, nosy and very funny, knows everybody in the street",
+      "scene": "Behind the counter of his small supermarket in Amman, talking to the neighbour kid.",
+      "styles": {
+        "talk": "Relaxed Jordanian neighbourhood shopkeeper: teasing, affectionate, unhurried, a smile in the voice, a little gravel. Natural speech.",
+        "grumble": "Mock complaint, sighing, dry humour, still friendly."
+      }
+    },
+    "boy": {
+      "voice": "Puck",
+      "profile": "A nine-year-old Jordanian boy playing football in the street: loud, cheeky, out of breath",
+      "scene": "In a residential street in Amman, playing with a ball between two stones.",
+      "styles": {
+        "shout": "A boy shouting across the street to his friends, excited, out of breath, playful."
+      }
     }
   },
   "lines": {
@@ -1214,6 +1231,57 @@
       "اطلع يا صغير… شايف رجليك!" ] },
     "dad.found.sis": { "who": "dad", "style": "sarcastic", "t": [
       "سلمى؟! حتى إنتِ بتتخبّي من أبوكي؟",
-      "اطلعي يا بابا… شايف طرف فستانك!" ] }
+      "اطلعي يا بابا… شايف طرف فستانك!" ] },
+    "abed.hi.big": { "who": "abed", "style": "talk", "t": [
+      "أهلاً سيف! شو… أبوك باعثك، ولا هربان منه؟",
+      "أهلين يا كبير! صوت أبوك واصلني لهون من الصبح." ] },
+    "abed.hi.kid": { "who": "abed", "style": "talk", "t": [
+      "يا هلا بحمودة! شو يا بطل، كبرت ولا الباب صغر؟",
+      "أهلين حمودة! إيدك عن البونبون يا قرد." ] },
+    "abed.hi.sis": { "who": "abed", "style": "talk", "t": [
+      "يا هلا بسلمى! نوّرت الدكانة يا عمو.",
+      "أهلين سلمى! كيف أمك؟ وكيف أعصاب أبوكي؟" ] },
+    "abed.find": { "who": "abed", "style": "talk", "t": [
+      "الخبز جنب الباب، لسا سخن. واللبنة بالثلاجة آخر المحل.",
+      "خذ راحتك يا عمو. الخبز عاليمين واللبنة جوّا بالثلاجة." ] },
+    "abed.wait": { "who": "abed", "style": "grumble", "t": [
+      "شو يا عمو، بتقرا كل العلب؟",
+      "خذ راحتك… الدكانة دكانتك، بس الكهربا علي أنا.",
+      "لا تفتح الثلاجة وتفكّر… فكّر أول، بعدين افتح." ] },
+    "abed.price": { "who": "abed", "style": "talk", "t": [
+      "خبز ولبنة… دينار وخمسة وسبعين. خذ، هاي ربع باقي.",
+      "دينار وثلاث ارباع يا عمو. عدّ الباقي، أبوك بيعدّه." ] },
+    "abed.debt": { "who": "abed", "style": "grumble", "t": [
+      "وقول لأبوك إنه دفتره خلص… بدنا نفتحله دفتر ثاني!",
+      "سلّم على أبوك وقله: خمسة وثلاثين دينار… وأنا مش مستعجل. بس مستعجل." ] },
+    "abed.dad": { "who": "abed", "style": "talk", "t": [
+      "وقول لأبوك يوطّي صوته شوي، الزباين بيفكّروا في حرب.",
+      "الله يعينك عليه يا عمو… رجل طيب، بس صوته أطيب منه." ] },
+    "abed.chips": { "who": "abed", "style": "talk", "t": [
+      "شيبس بالباقي؟ أنا ما شفت إشي… بس أبوك رح يشوف.",
+      "كُل قبل ما توصل الدار… وامسح ثمّك منيح." ] },
+    "abed.bye": { "who": "abed", "style": "talk", "t": [
+      "مع السلامة يا عمو! وانتبه عالشارع.",
+      "الله معك! وسلّم على الوالدة." ] },
+    "dad.shop.change": { "who": "dad", "style": "pleased", "t": [
+      "رجّعت الباقي كامل؟! والله فاجأتني.",
+      "ربع دينار كامل… هيك الأمانة." ] },
+    "dad.shop.chips": { "who": "dad", "style": "yell", "t": [
+      "وين الربع؟! عدّيت الباقي… في ربع ناقص!",
+      "شو هالفتافيت على قميصك؟! شيبس؟! بمصاريّ؟!" ] },
+    "boy.hi": { "who": "boy", "style": "shout", "t": [
+      "تعال العب معنا! ناقصنا واحد!",
+      "وين يا نجم؟! يلا العب!" ] },
+    "boy.pass": { "who": "boy", "style": "shout", "t": [
+      "خذها! شوط!",
+      "إلك إلك! باصيها!",
+      "يلا جول!" ] },
+    "boy.goal": { "who": "boy", "style": "shout", "t": [
+      "جوووووول!",
+      "شو هالجول يا وحش!",
+      "جول! ولا ميسي!" ] },
+    "dad.shop.late": { "who": "dad", "style": "yell", "t": [
+      "وينك؟! الخبز بدّه يوم؟! شو، عم تخبزه إنت؟!",
+      "ولك وين رحت؟! الدكانة قطع الشارع، مش العقبة!" ] }
   }
 }

@@ -20,11 +20,13 @@ import { Vendors } from './vendors.js';
 import { Roof } from './roof.js';
 import { Chat } from './chat.js';
 import { City } from './city.js';
+import { Market } from './market.js';
+import { Football } from './ball.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const NAMES = { gasman: 'أبو علي (الغاز)', vegman: 'أبو أحمد (الخضرة)', rider: 'كابتن طلبات', dad: 'أبوك', mom: 'أمك', big: 'سيف', kid: 'حمودة', sis: 'سلمى', uncle: 'عمك أبو فراس', aunt: 'مرت عمك' };
+const NAMES = { abed: 'أبو العبد', boy: 'ابن الجيران', gasman: 'أبو علي (الغاز)', vegman: 'أبو أحمد (الخضرة)', rider: 'كابتن طلبات', dad: 'أبوك', mom: 'أمك', big: 'سيف', kid: 'حمودة', sis: 'سلمى', uncle: 'عمك أبو فراس', aunt: 'مرت عمك' };
 const SELF = {
   big: { bed: 'bed_big', bedSide: [12.05, 1.6], desk: 'desk_boys', wardrobe: 'wardrobe_boys', pile: [12.5, 3.5], room: 'boys' },
   kid: { bed: 'bed_kid', bedSide: [14.45, 1.6], desk: 'desk_boys', wardrobe: 'wardrobe_boys', pile: [13.9, 3.4], room: 'boys' },
@@ -38,6 +40,13 @@ function vaseMesh(big) {
   body.castShadow = true; g.add(body);
   for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.035 * s, 8, 6), flatMat(i % 2 ? 0xd24b6a : 0xf0c23a)); f.position.set(Math.cos(i * 1.6) * 0.05 * s, (0.4 + (i % 2) * 0.05) * s, Math.sin(i * 1.6) * 0.05 * s); g.add(f); }
   return g;
+}
+
+let pinT = null;
+function pinTex() {
+  if (pinT) return pinT; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 9; g.shadowOffsetY = 3; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(64, 118); g.bezierCurveTo(50, 92, 24, 78, 24, 50); g.arc(64, 50, 40, Math.PI, 0); g.bezierCurveTo(104, 78, 78, 92, 64, 118); g.fill();
+  g.shadowColor = 'transparent'; g.fillStyle = 'rgba(20,14,6,.82)'; g.beginPath(); g.arc(64, 50, 17, 0, 7); g.fill(); pinT = new THREE.CanvasTexture(c); pinT.colorSpace = THREE.SRGBColorSpace; return pinT;
 }
 
 export class Game {
@@ -63,6 +72,8 @@ export class Game {
     this.roof = new Roof(this);
     this.chat = new Chat(this);
     this.city = new City(this);
+    this.market = new Market(this);
+    this.ball = new Football(this);
     for (const k of ['big', 'kid', 'sis']) if (this.chars[k]) this.chars[k].outfit = new Outfit(this.chars[k]);
     // doors are heard only from nearby: the whole family walks through them all day
     this.world.onDoor = (d, opening, who) => {
@@ -115,7 +126,7 @@ export class Game {
     for (const d of w.doors) d.locked = false;
     // clear the floor
     this.clearProps();
-    this.messes = []; this.pickups = []; this.projectiles = []; this.mishaps.reset(); this.street.reset(seg); this.delivery.reset(); this.vendors.reset(seg); this.roof.reset(seg); this.chat.reset(seg); this.city.reset(seg);
+    this.messes = []; this.pickups = []; this.projectiles = []; this.mishaps.reset(); this.street.reset(seg); this.delivery.reset(); this.vendors.reset(seg); this.roof.reset(seg); this.chat.reset(seg); this.city.reset(seg); this.market.reset(); this.ball.reset();
     this.vases = w.fragile.map((f) => { const m = vaseMesh(f.big); m.position.set(f.x, f.y, f.z); this.props.add(m); return { ...f, mesh: m, broken: false }; });
     if (p.carrying) { this.scene.remove(p.carrying.mesh); p.carrying = null; }
     p.state = 'free'; p.act = null; p.pose = null; p.phoneOut = false; p.sneaking = false; p.hide = null; p.camOverride = null; p.char.lying = 0; p.char.visible = true; p.char.pos.y = 0; p.level = 'ground'; p.char.overlay(null);
@@ -383,7 +394,7 @@ export class Game {
   }
 
   // ---------- jobs ----------
-  locked(t) { return t.needs && t.needs.some((id) => { const n = this.tasks.find((k) => k.id === id); return n && !n.done; }); }
+  locked(t) { return t.after === 'paid' && !(this.market && this.market.paid) || t.needs && t.needs.some((id) => { const n = this.tasks.find((k) => k.id === id); return n && !n.done; }); }
   step(t) { return t.done ? null : t.steps[t.i]; }
   stepBegin(t) {
     const s = this.step(t); if (!s) return;
@@ -409,6 +420,7 @@ export class Game {
     if (t.id === 'door' && this.flags.guests) this.guestsArrive();
   }
   canCommand() {
+    if (this.market && (this.market.outside || this.tasks.some((t) => t.id === 'shop' && !t.done && t.i > 0))) return false;      // (he sent you out: he does not shout after you)
     const max = this.seg.dad.maxCmds || 1;
     return this.tasks.filter((t) => t.kind === 'cmd' && !t.done).length < max && this.dad.state === 'routine' && this.player.state !== 'lecture' && !this.flags.guests && !this.dad.rage && !this.over;
   }
@@ -685,7 +697,7 @@ export class Game {
       const s = this.step(t); if (!s || this.locked(t)) continue;
       const key = t.id + ':' + t.i;
       const fx = s.use || s.pick || s.drop ? this.stations.fxFor(t, s) : null, fxSecs = fx && FX_SECS[fx.name] || 0;
-      if (s.use) { const sp = this.spot(s.use); if (near(sp, 1.3) && (t.id !== 'veg' || this.vendors.waiting)) add(1, dist(sp), { key, fx, label: s.label || t.title, secs: Math.max(s.secs, fxSecs), act: s.act, noise: s.noise || t.noise, face: sp, run: () => { this.afterUse(t, s); if (t.id === 'veg') this.vendors.vegOrder(); this.advance(t); } }); } else if (s.pick && !p.carrying) {
+      if (s.use) { const sp = this.spot(s.use); if (near(sp, 1.3) && (t.id !== 'veg' || this.vendors.waiting)) add(1, dist(sp), { key, fx, label: s.label || t.title, secs: Math.max(s.secs, fxSecs), act: s.act, noise: s.noise || t.noise, face: sp, run: () => { this.afterUse(t, s); if (s.use === 'mk_counter') this.market.pay(); if (t.id === 'veg') this.vendors.vegOrder(); this.advance(t); } }); } else if (s.pick && !p.carrying) {
         const sp = this.spot(s.at);
         // (an order is only there to take once the captain is at the gate, or has hung it on it)
         const truckOk = s.pick === 'gasFull' ? this.vendors.gasReady : s.pick === 'veg' ? this.vendors.vegReady : true;      // (the gas man has put it down at the gate / the bag is ready)
@@ -694,13 +706,14 @@ export class Game {
           if (s.prop) { this.props.remove(s.prop); s.prop = null; }
           if (s.pick === 'talabat') { if (this.delivery.hung) this.delivery.takeHung(); else this.delivery.delivered(); }
           if (s.pick === 'gasFull' || s.pick === 'veg') this.vendors.handed();
+          if (s.pick === 'chips') { this.market.chips = true; this.market.say('abed.chips'); }
           if (s.pick === 'kunafa') this.later(0.4, () => this.mom.say('mom.kunafa', { loud: true }));
           this.carry(s.pick); this.advance(t);
         } });
       } else if (s.drop && p.carrying && p.carrying.item === s.drop) {
         const sp = this.spot(s.at);
         if (near(sp, 1.35)) add(0, dist(sp), { key, fx, label: s.label || `حط ${ITEMS[s.drop]}`, secs: Math.max(s.secs || 1, fxSecs), face: sp, run: () => {
-          this.uncarry(); if (['kunafa', 'cups', 'mansaf', 'laban', 'remote'].includes(s.drop)) this.placeProp(s.drop, sp, s.at);
+          this.uncarry(); if (s.at === 'mk_counter') this.market.placed(s.drop, makeItem(s.drop)); if (['kunafa', 'cups', 'mansaf', 'laban', 'remote'].includes(s.drop)) this.placeProp(s.drop, sp, s.at);
           if (s.drop === 'gasFull') this.later(1.2, () => { if (!this.dad.away) this.dad.say('dad.gas.done', { loud: true, far: true }); });
           if (s.drop === 'veg') this.later(0.6, () => this.mom.say('mom.veg.thanks', { loud: true, far: true }));
           this.advance(t);
@@ -854,6 +867,8 @@ export class Game {
     this.vendors.update(dt);
     this.roof.update(dt);
     this.city.update(dt);
+    this.market.update(dt);
+    this.ball.update(dt);
     this.chat.update(dt);
     if (this.stay && this.stay.task) { const st = this.stay; this.stations.stayTick(st.step, st.task.prog / (st.step.secs || 1), dt); }
     this.stations.update(dt, this.app.renderer.domElement.height, this.camera.fov);
@@ -924,7 +939,7 @@ export class Game {
   }
   check(name) {
     const h = this.world.devices.heater;
-    return name === 'noWaste' ? this.wasteCount() === 0 : name === 'heaterOn' ? h.on : name === 'heaterOff' ? !h.on : false;
+    return name === 'noWaste' ? this.wasteCount() === 0 : name === 'heaterOn' ? h.on : name === 'heaterOff' ? !h.on : name === 'goals3' ? this.ball.goals >= 3 : false;
   }
 
   updateWorldBits(dt) {
@@ -939,8 +954,9 @@ export class Game {
     let n = 0;
     const mark = (x, y, z, color, size = 1) => {
       let m = this.markerPool[n];
-      if (!m) { m = new THREE.Mesh(new THREE.OctahedronGeometry(0.11), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthTest: false })); m.renderOrder = 10; this.markers.add(m); this.markerPool.push(m); }
-      m.visible = true; m.material.color.setHex(color); m.scale.setScalar(size); m.position.set(x, y + Math.sin(this.now * 3 + n) * 0.06, z); m.rotation.y = this.now * 2; n++;
+      if (!m) { m = new THREE.Sprite(new THREE.SpriteMaterial({ map: pinTex(), transparent: true, depthTest: false, sizeAttenuation: false, fog: false })); m.center.set(0.5, 0.06); m.renderOrder = 10; this.markers.add(m); this.markerPool.push(m); }
+      // (a pin of the same size on the screen near or far, thinner the nearer you are; undone by the eye's exposure so its colour is its colour)
+      const d = Math.hypot(this.camera.position.x - x, this.camera.position.z - z), look = this.app.look; m.visible = true; m.material.color.setHex(color).multiplyScalar(1.25 / ((look && look.exp) || 1)); m.material.opacity = Math.min(1, Math.max(0, (d - 0.9) / 1.2)) * (d > 14 ? 0.8 : 1); const k = 0.062 * (0.75 + 0.25 * size) * (d > 9 ? 0.8 : 1); m.scale.set(k, k, 1); m.position.set(x, y + Math.sin(this.now * 3 + n) * 0.05 - 0.05, z); n++;
     };
     for (const t of this.tasks) {
       const s = this.step(t); if (!s || this.locked(t)) continue;
@@ -950,6 +966,8 @@ export class Game {
       else if (s.drop && !(p.carrying && p.carrying.item === s.drop)) o = null;
       else o = this.spot(s.use || s.at || s.stay || s.goto);
       if (s.check === 'heaterOn' || s.check === 'heaterOff') o = w.devices.heater;
+      if (typeof s.at === 'string' && s.at.startsWith('mk_') && !this.market.outside || /^mk_/.test(s.use || '') && !this.market.outside) { o = w.spots.mk_gate; y = 2.4; }      // (first out of the gate)
+      if (s.check === 'goals3') { o = this.market.outside ? { x: 24.6, z: 21.6 } : this.market.errand ? w.spots.mk_gate : null; y = 1.6; }
       if (o) mark(o.x, y, o.z, color);
     }
     // whatever is left on and will cost you gets a marker on its switch: all of them while switching things off is a job, the near ones otherwise

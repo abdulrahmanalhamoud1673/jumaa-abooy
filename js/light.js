@@ -1,0 +1,277 @@
+// Indirect light, the part a renderer usually fakes: sky and sun that came in at the window and bounced round the room.
+// tools/bake.js works it out once, on the PC, and saves it; here it is read back and every standard material uses it:
+//   - each room (and the lane outside) has a grid of light probes; a pixel reads only the grid of the room it is in, so
+//     daylight never seeps through a wall, and in a doorway the two rooms blend (giMap says which room a spot is in);
+//   - a distance field of the house (giSdf) darkens corners, the floor under a sofa, the wall behind a wardrobe, and
+//     lets the ceiling lamps throw soft shadows;
+//   - each room has a picture of itself (giSpec) for what shines: tiles show the window, the fridge shows the room.
+// None of it is heavier than the studio environment map it replaces, so phones get it too.
+import * as THREE from 'three';
+import { BASE } from './assets.js';
+
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+export const TODS = ['morning', 'day', 'evening', 'night'];
+export const SPEC = { size: 128, mips: 5, sizes: [128, 64, 32, 16, 16] };
+export const SDF = { min: V3(-0.32, -0.08, -0.32), n: [283, 43, 158], cell: 0.08, max: 1.0 };
+export const MAP = { x0: -1, z0: -1, w: 960, h: 560, cell: 0.025 };       // which room each spot of the plan is in
+export const OUT = { min: V3(-4, 0.3, -20), max: V3(33.5, 9.3, 44), n: V3(26, 6, 43) };
+const NR = 10, OUTDOOR = 8;
+export const SHOPR = 9, SHOPB = [31.5, 39.62, -15.97, -3.23, 3.3];        // Abu al-Abd's, across the lane
+
+// the grids: one per room, then the street
+export function regions(ROOMS, H) {
+  const list = [];
+  for (const [id, r] of Object.entries(ROOMS)) {
+    if (r.outdoor) continue;
+    const inset = 0.24, min = V3(r.x0 + inset, 0.22, r.z0 + inset), max = V3(r.x1 - inset, H - 0.22, r.z1 - inset), n = V3(Math.max(3, Math.round((max.x - min.x) / 0.62) + 1), 4, Math.max(3, Math.round((max.z - min.z) / 0.62) + 1));
+    list.push({ id, min, max, n, box: new THREE.Box3(V3(r.x0 + 0.08, 0, r.z0 + 0.08), V3(r.x1 - 0.08, H, r.z1 - 0.08)), eye: V3((r.x0 + r.x1) / 2, 1.45, (r.z0 + r.z1) / 2) });
+  }
+  list.push({ id: 'out', min: OUT.min, max: OUT.max, n: OUT.n, box: new THREE.Box3(V3(-60, -0.1, -80), V3(80, 60, 80)), eye: V3(25.6, 2.2, 5) });
+  list.push({ id: 'shop', min: V3(31.9, 0.25, -15.3), max: V3(38.7, 3.0, -3.7), n: V3(11, 4, 18), box: new THREE.Box3(V3(31.55, 0, -15.95), V3(39.62, 3.3, -3.25)), eye: V3(34.6, 1.6, -8.6) });
+  let x = 0; for (const r of list) { r.at = x; x += r.n.x; }
+  list.size = V3(x, Math.max(...list.map((r) => r.n.y)), Math.max(...list.map((r) => r.n.z)));
+  return list;
+}
+
+const blank3 = () => { const t = new THREE.Data3DTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, 1); t.needsUpdate = true; return t; };
+const blank2 = () => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); t.needsUpdate = true; return t; };
+export const U = {
+  giA: { value: blank3() }, giMap: { value: blank2() }, giSdf: { value: blank3() }, giSpec: { value: blank2() },
+  giMin: { value: Array.from({ length: NR }, () => new THREE.Vector4()) }, giMax: { value: Array.from({ length: NR }, () => new THREE.Vector4()) }, giN: { value: Array.from({ length: NR }, () => V3(1, 1, 1)) },
+  giB0: { value: Array.from({ length: NR }, () => V3()) }, giB1: { value: Array.from({ length: NR }, () => V3()) }, giEye: { value: Array.from({ length: NR }, () => V3()) },
+  giLamp: { value: new Float32Array(NR) }, giDim: { value: V3(1, 1, 1) }, giK: { value: 0 }, giSpecK: { value: 0 }, giSpecDim: { value: new THREE.Vector2(1, 1) }, giSky: { value: [V3(), V3()] }, giFill: { value: Array.from({ length: NR }, () => new THREE.Vector4(0, 0, 0, 1)) }, giTime: { value: 0 },
+};
+
+const mipRow = []; { let y = 0; for (const s of SPEC.sizes) { mipRow.push(y); y += s + 2; } mipRow.push(y); }
+export const SPEC_W = NR * (SPEC.size + 2), SPEC_H = mipRow[SPEC.mips];
+export { mipRow };
+
+const PARS = /* glsl */`
+#define GI_NR ${NR}
+uniform highp sampler3D giA; uniform highp sampler3D giSdf; uniform sampler2D giMap; uniform sampler2D giSpec;
+uniform vec4 giMin[GI_NR]; uniform vec4 giMax[GI_NR]; uniform vec3 giN[GI_NR]; uniform vec3 giB0[GI_NR]; uniform vec3 giB1[GI_NR]; uniform vec3 giEye[GI_NR];
+uniform float giLamp[GI_NR]; uniform vec3 giDim; uniform float giK; uniform float giSpecK; uniform vec2 giSpecDim; uniform vec3 giSky[2]; uniform vec4 giFill[GI_NR];
+struct GiSH { vec3 a; vec3 x; vec3 y; vec3 z; };
+void giFetch( int r, vec3 p, float sec, float w, inout GiSH s ) {
+  vec3 N = giN[ r ];
+  vec3 g = clamp( ( p - giMin[ r ].xyz ) / ( giMax[ r ].xyz - giMin[ r ].xyz ), 0.0, 1.0 ) * ( N - 1.0 ) + 0.5;
+  g.x += giMin[ r ].w; g.z += sec * giDim.z;
+  vec3 k = vec3( 1.0 / giDim.x, 1.0 / giDim.y, 1.0 / ( giDim.z * 6.0 ) ), dz = vec3( 0.0, 0.0, giDim.z * k.z );
+  g *= k;
+  vec4 t0 = textureLod( giA, g, 0.0 ), t1 = textureLod( giA, g + dz, 0.0 ), t2 = textureLod( giA, g + dz * 2.0, 0.0 );
+  s.a += w * t0.rgb; s.x += w * vec3( t0.a, t1.rg ); s.y += w * vec3( t1.ba, t2.r ); s.z += w * t2.gba;
+}
+void giRoom( int r, vec3 p, float w, inout GiSH s ) {
+  if ( r == ${OUTDOOR} ) {        // past the edge of the street's grid: open sky over sunlit ground
+    vec3 q = max( giMin[ r ].xyz - p, p - giMax[ r ].xyz ); float far = smoothstep( 0.0, 9.0, max( q.x, q.z ) );
+    if ( far > 0.0 ) { s.a += w * far * ( giSky[ 0 ] + giSky[ 1 ] ) * 0.5; s.y += w * far * ( giSky[ 0 ] - giSky[ 1 ] ) * 0.75; w *= 1.0 - far; }
+    if ( w <= 0.001 ) return;
+  }
+  // daylight a room has is lifted (an eye does that, a screen cannot), its far corners a little more
+  float k = giFill[ r ].w; giFetch( r, p, 0.0, w * k * ( r == 8 ? 1.0 : 0.72 ), s ); if ( r != 8 ) s.a += w * giFill[ r ].rgb * 0.34;
+  if ( giLamp[ r ] > 0.001 ) giFetch( r, p, 3.0, w * giLamp[ r ], s );
+}
+float giEval( float R0, vec3 L1, vec3 n ) {        // light from the brighter side, without going negative on the darker one
+  vec3 R1 = 0.5 * L1; float l = length( R1 ); if ( R0 < 1e-5 ) return 0.0; l = min( l, R0 * 0.98 ); if ( l < 1e-5 ) return R0;
+  float q = 0.5 * ( 1.0 + dot( n, normalize( R1 ) ) ), p = 1.0 + 2.0 * l / R0, a = ( 1.0 - l / R0 ) / ( 1.0 + l / R0 );
+  return R0 * ( a + ( 1.0 - a ) * ( p + 1.0 ) * pow( max( q, 1e-4 ), p ) );
+}
+vec3 giWorld( vec3 viewP ) { return ( ( vec4( viewP, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz; }
+float giDist( vec3 p ) {
+  vec3 u = ( p - vec3( ${SDF.min.x.toFixed(2)}, ${SDF.min.y.toFixed(2)}, ${SDF.min.z.toFixed(2)} ) ) / vec3( ${SDF.n.map((n) => (n * SDF.cell).toFixed(3)).join(', ')} );
+  if ( any( lessThan( u, vec3( 0.0 ) ) ) || any( greaterThan( u, vec3( 1.0 ) ) ) ) return 1.0;
+  return textureLod( giSdf, u, 0.0 ).r;
+}
+float giOcclusion( vec3 p, vec3 n ) {
+  if ( p.x < -0.2 || p.x > 22.2 || p.y > 3.2 || p.z < -0.2 || p.z > 12.2 ) return 1.0;
+  float o = 0.0;
+  // (the field is coarse: a flat wall must not count as shading itself, hence the slack)
+  o += max( 0.0, 0.11 - giDist( p + n * 0.17 ) ) * 1.7; o += max( 0.0, 0.27 - giDist( p + n * 0.34 ) ) * 0.95; o += max( 0.0, 0.52 - giDist( p + n * 0.6 ) ) * 0.42; o += max( 0.0, 0.82 - giDist( p + n * 0.9 ) ) * 0.2;
+  return exp( -2.4 * o );
+}
+// how much of a lamp reaches p: walk towards it through the distance field
+float giLampShadow( vec3 p, vec3 l, vec3 n ) {
+  if ( p.x < -0.2 || p.x > 22.2 || p.y > 3.0 || p.z < -0.2 || p.z > 12.2 ) return 1.0;
+  // (starting clear of the surface itself, which the coarse field cannot tell from something standing on it; the lamp is a
+  // wide frosted bowl, so what it throws is wide and soft too)
+  p += n * 0.09; vec3 d = l - p; float L = length( d ), s = 1.0; d /= L; float end = L - 0.45, up = max( dot( d, n ), 0.02 ), t = clamp( 0.2 / up, 0.2, end * 0.75 );
+  for ( int i = 0; i < GI_STEPS; i ++ ) {
+    if ( t >= end ) break; float h = giDist( p + d * t ), w = 0.07 + 0.34 * t * ( 1.0 - t / L );
+    s = min( s, ( h + 0.05 ) / min( w, ( 0.09 + t * up ) * 0.6 ) );
+    if ( s < 0.04 ) break; t += clamp( h * 0.55, 0.09, 0.45 );
+  }
+  s = clamp( s, 0.0, 1.0 ); return mix( mix( 0.62, 0.16, smoothstep( 0.35, 0.9, n.y ) ), 1.0, s * s * ( 3.0 - 2.0 * s ) );      // (walls and ceilings only hint at it: there the coarse field shows)
+}
+void giWhere( vec3 p, vec3 n, out int a, out int b, out float w ) {
+  a = ${OUTDOOR}; b = ${OUTDOOR}; w = 0.0;
+  vec3 q = p + n * 0.06;
+  if ( q.x > 31.2 && q.x < 39.7 && q.z > -16.0 && q.z < -3.2 && q.y < 3.32 && q.y > -0.05 ) { b = 9; w = smoothstep( 31.2, 32.0, q.x ); if ( w > 0.98 ) { a = 9; w = 0.0; } return; }
+  if ( q.y > 3.0 ) return;
+  vec2 u = ( q.xz - vec2( ${MAP.x0.toFixed(1)}, ${MAP.z0.toFixed(1)} ) ) / vec2( ${(MAP.w * MAP.cell).toFixed(2)}, ${(MAP.h * MAP.cell).toFixed(2)} );
+  if ( u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0 ) return;
+  vec4 m = texture2D( giMap, u ) * 255.0; a = int( m.r + 0.5 ); b = int( m.g + 0.5 ); w = q.y < 2.12 || abs( n.y ) > 0.7 ? m.b / 255.0 : 0.0;
+}
+vec2 giOct( vec3 d ) { d /= abs( d.x ) + abs( d.y ) + abs( d.z ); vec2 e = d.y >= 0.0 ? d.xz : ( 1.0 - abs( d.zx ) ) * vec2( d.x >= 0.0 ? 1.0 : -1.0, d.z >= 0.0 ? 1.0 : -1.0 ); return e * 0.5 + 0.5; }
+vec3 giSpecTap( int layer, vec2 uv, float mip, float lamp ) {
+  float S = mip < 0.5 ? ${SPEC.sizes[0]}.0 : mip < 1.5 ? ${SPEC.sizes[1]}.0 : mip < 2.5 ? ${SPEC.sizes[2]}.0 : 16.0;
+  float Y = mip < 0.5 ? ${mipRow[0]}.0 : mip < 1.5 ? ${mipRow[1]}.0 : mip < 2.5 ? ${mipRow[2]}.0 : mip < 3.5 ? ${mipRow[3]}.0 : ${mipRow[4]}.0;
+  vec2 px = vec2( float( layer ) * ${(SPEC.size + 2).toFixed(1)} + 1.0, Y + 1.0 ) + uv * S;
+  vec3 c = texture2D( giSpec, vec2( px.x, px.y ) / giSpecDim ).rgb * giFill[ layer ].w;
+  if ( lamp > 0.001 ) c += lamp * texture2D( giSpec, vec2( px.x, px.y + ${SPEC_H.toFixed(1)} ) / giSpecDim ).rgb;
+  return c;
+}
+vec3 giRadiance( int r, vec3 p, vec3 dir, float rough ) {
+  if ( r != ${OUTDOOR} ) {        // the room is a box round the place its picture was taken from: aim at where the ray meets it
+    vec3 inv = 1.0 / ( dir + step( abs( dir ), vec3( 1e-5 ) ) * 1e-4 ), t1 = ( giB0[ r ] - p ) * inv, t2 = ( giB1[ r ] - p ) * inv, tm = max( t1, t2 );
+    float t = max( 0.0, min( tm.x, min( tm.y, tm.z ) ) ); dir = normalize( p + dir * t - giEye[ r ] );
+  }
+  vec2 uv = giOct( dir ); float l = clamp( sqrt( rough ) * 1.25 - 0.12, 0.0, 1.0 ) * ${(SPEC.mips - 1).toFixed(1)}, f = floor( l ), lamp = giLamp[ r ];
+  return mix( giSpecTap( r, uv, f, lamp ), giSpecTap( r, uv, min( f + 1.0, ${(SPEC.mips - 1).toFixed(1)} ), lamp ), l - f );
+}
+`;
+const MAIN = /* glsl */`
+#if defined( RE_IndirectDiffuse ) && defined( STANDARD )
+  if ( giK > 0.0 ) {
+    vec3 giP = giWorld( geometryPosition ), giNv = normalize( ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz );
+    #ifdef DOUBLE_SIDED
+    vec3 giNg = giNv;
+    #else
+    vec3 giNg = normalize( ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
+    #endif
+    int giRa, giRb; float giW; giWhere( giP, giNg, giRa, giRb, giW );
+    GiSH giS = GiSH( vec3( 0.0 ), vec3( 0.0 ), vec3( 0.0 ), vec3( 0.0 ) );
+    vec3 giQ = giP + giNg * 0.12;
+    giRoom( giRa, giQ, 1.0 - giW, giS ); if ( giW > 0.003 ) giRoom( giRb, giQ, giW, giS );
+    vec3 giE = max( vec3( giEval( giS.a.r, vec3( giS.x.r, giS.y.r, giS.z.r ), giNv ), giEval( giS.a.g, vec3( giS.x.g, giS.y.g, giS.z.g ), giNv ), giEval( giS.a.b, vec3( giS.x.b, giS.y.b, giS.z.b ), giNv ) ), 0.0 );
+    float giO = giOcclusion( giP, giNg );
+    // light in a corner has bounced off the corner: keep a little of the surface's own colour in the dark
+    vec3 giOc = mix( vec3( giO ), vec3( 1.0 ), diffuseColor.rgb * 0.35 * ( 1.0 - giO ) );
+    iblIrradiance += giE * giOc * PI * giK;
+    #ifdef RE_IndirectSpecular
+    vec3 giV = normalize( ( vec4( geometryViewDir, 0.0 ) * viewMatrix ).xyz ), giRf = reflect( -giV, giNv );
+    float giSO = clamp( pow( clamp( dot( giNv, giV ), 0.0, 1.0 ) + giO, exp2( -16.0 * material.roughness - 1.0 ) ) - 1.0 + giO, 0.0, 1.0 );
+    radiance += giRadiance( giRa, giP, normalize( mix( giRf, giNv, material.roughness * material.roughness * 0.6 ) ), material.roughness ) * giSO * giSpecK;
+    #ifdef USE_CLEARCOAT
+    clearcoatRadiance += giRadiance( giRa, giP, reflect( -giV, giNg ), material.clearcoatRoughness ) * giSO * giSpecK;
+    #endif
+    #endif
+  }
+#endif
+`;
+
+// Every standard material goes through here (the ones with a shader patch of their own call it first: outfit.js, city.js).
+export function patch(sh) { for (const k of Object.keys(U)) sh.uniforms[k] = U[k]; }
+export let steps = 10;
+let installed = false;
+export function install(low) {
+  if (installed) return; installed = true;
+  const C = THREE.ShaderChunk; steps = low ? 6 : 16;
+  C.lights_pars_begin += `\n#ifdef STANDARD\n#define GI_STEPS ${steps}\n${PARS}\n#endif\n`;
+  C.lights_fragment_begin = C.lights_fragment_begin.replaceAll("directLight.visible && receiveShadow", "directLight.visible");      // (everything stands in the shade of the walls, people too)
+  C.lights_fragment_maps += MAIN;
+  // The lamps in one plain loop (written out light by light, this takes Windows' shader compiler half a minute), and the
+  // walk through the distance field only for those that reach this far.
+  const b = C.lights_fragment_begin, p0 = b.indexOf('PointLight pointLight;'), p1 = b.indexOf('#pragma unroll_loop_end', p0) + '#pragma unroll_loop_end'.length;
+  C.lights_fragment_begin = b.slice(0, p0) + `PointLight pointLight;
+	#ifdef STANDARD
+	vec3 giLp = giWorld( geometryPosition ), giLn = normalize( ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz );
+	#endif
+	for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
+		pointLight = pointLights[ i ];
+		getPointLightInfo( pointLight, geometryPosition, directLight );
+		if ( ! directLight.visible || dot( geometryNormal, directLight.direction ) <= 0.0 || directLight.color.r + directLight.color.g + directLight.color.b < 0.002 ) continue;
+		#ifdef STANDARD
+		if ( giK > 0.0 && pointLight.distance > 7.5 ) directLight.color *= giLampShadow( giLp, giWorld( - pointLight.position ), giLn );
+		#endif
+		RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+	}` + b.slice(p1);
+  THREE.MeshStandardMaterial.prototype.onBeforeCompile = function (sh) { patch(sh); };
+}
+
+// ---------- reading the baked files ----------
+async function inflate(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error(url);
+  return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+}
+const half = THREE.DataUtils.toHalfFloat;
+export class GI {
+  constructor(world, ROOMS, H) {
+    this.w = world; this.R = regions(ROOMS, H); this.ready = false; this.tod = null; this.data = {}; this.spec = {};
+    this.R.forEach((r, i) => { U.giMin.value[i].set(r.min.x, r.min.y, r.min.z, r.at); U.giMax.value[i].set(r.max.x, r.max.y, r.max.z, 0); U.giN.value[i].copy(r.n); U.giB0.value[i].copy(r.box.min); U.giB1.value[i].copy(r.box.max); U.giEye.value[i].copy(r.eye); });
+    U.giDim.value.copy(this.R.size);
+    this.plan(ROOMS);
+    this.want = new Float32Array(NR);
+  }
+  get sec() { const s = this.R.size; return s.x * s.y * s.z; }       // texels in one section of the atlas
+  // the plan of the house: the room each spot belongs to, and through a doorway how far into the next one
+  plan(ROOMS) {
+    const d = new Uint8Array(MAP.w * MAP.h * 4), ids = this.R.map((r) => r.id), at = (x, z) => { for (const [id, r] of Object.entries(ROOMS)) if (!r.outdoor && x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) return ids.indexOf(id); return OUTDOOR; };
+    for (let j = 0; j < MAP.h; j++) for (let i = 0; i < MAP.w; i++) { const x = MAP.x0 + (i + 0.5) * MAP.cell, z = MAP.z0 + (j + 0.5) * MAP.cell, o = (j * MAP.w + i) * 4; d[o] = d[o + 1] = at(x, z); d[o + 3] = 255; }
+    const D = 0.7;
+    for (const g of this.w.openings || []) {
+      const n = Math.ceil(D / MAP.cell), a0 = Math.round((g.a - (g.alongX ? MAP.x0 : MAP.z0)) / MAP.cell), a1 = Math.round((g.b - (g.alongX ? MAP.x0 : MAP.z0)) / MAP.cell), c = (g.at - (g.alongX ? MAP.z0 : MAP.x0)) / MAP.cell;
+      for (let u = a0; u < a1; u++) for (let k = -n; k < n; k++) {
+        const v = Math.floor(c) + k, i = g.alongX ? u : v, j = g.alongX ? v : u; if (i < 0 || j < 0 || i >= MAP.w || j >= MAP.h) continue;
+        const s = (v + 0.5 - c) * MAP.cell, x = g.alongX ? MAP.x0 + (u + 0.5) * MAP.cell : g.at, z = g.alongX ? g.at : MAP.z0 + (u + 0.5) * MAP.cell, e = s > 0 ? -0.2 : 0.2;
+        const other = g.alongX ? at(x, z + e) : at(x + e, z), t = Math.max(0, 1 - Math.abs(s) / D), o = (j * MAP.w + i) * 4;
+        d[o + 1] = other; d[o + 2] = Math.round(127.5 * t * t * (3 - 2 * t));
+      }
+    }
+    const t = new THREE.DataTexture(d, MAP.w, MAP.h); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; U.giMap.value = t; this.planData = d;
+  }
+  async load() {
+    const [sdf, lamp, lampS, ...rest] = await Promise.all([inflate(BASE + 'assets/gi/sdf.bin'), inflate(BASE + 'assets/gi/lamp.bin'), inflate(BASE + 'assets/gi/lamp_s.bin'), ...TODS.flatMap((t) => [inflate(BASE + `assets/gi/${t}.bin`), inflate(BASE + `assets/gi/${t}_s.bin`)])]);
+    this.setSdf(new Uint8Array(sdf));
+    this.data.lamp = new Uint16Array(lamp); this.spec.lamp = new Uint8Array(lampS);
+    TODS.forEach((t, i) => { this.data[t] = new Uint16Array(rest[i * 2]); this.spec[t] = new Uint8Array(rest[i * 2 + 1]); });
+    if (TODS.some((t) => this.data[t].length !== this.sec * 12) || this.data.lamp.length !== this.sec * 12 || this.spec.lamp.length !== SPEC_W * SPEC_H * 4) throw new Error('baked for another plan');
+    this.ready = true;
+  }
+  setSdf(u8) { const t = new THREE.Data3DTexture(u8, ...SDF.n); t.format = THREE.RedFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; U.giSdf.value = t; this.sdf = u8; }
+  // RGBE bytes -> half floats (they filter smoothly)
+  decode(u8, out, o) { for (let i = 0; i < u8.length; i += 4) { const e = u8[i + 3] ? 2 ** (u8[i + 3] - 136) : 0; out[o + i] = half(u8[i] * e); out[o + i + 1] = half(u8[i + 1] * e); out[o + i + 2] = half(u8[i + 2] * e); out[o + i + 3] = 15360; } }
+  // the open sky above and the lit ground below, for what stands outside the grids
+  open(T) { const s = new THREE.Vector3(...T.sun).normalize(), v = (c) => V3(c.r, c.g, c.b), up = v(T.hor).lerp(v(T.top), 0.55), g = v(T.sunC).multiplyScalar(T.sunI * Math.max(0.1, s.y) * 0.3 / Math.PI).add(up.clone().multiplyScalar(0.25)); U.giSky.value = [up, g]; }
+  setTime(tod) {
+    if (!this.ready || this.tod === tod) return; this.tod = tod;
+    const S = this.R.size, n = this.sec * 4 * 3;
+    if (!this.atlas) {
+      this.atlas = new Uint16Array(n * 2); this.atlas.set(this.data.lamp, n);
+      const t = this.tex = new THREE.Data3DTexture(this.atlas, S.x, S.y, S.z * 6); t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; U.giA.value = t;
+      this.specA = new Uint16Array(SPEC_W * SPEC_H * 4 * 2); this.decode(this.spec.lamp, this.specA, SPEC_W * SPEC_H * 4);
+      const s = this.stex = new THREE.DataTexture(this.specA, SPEC_W, SPEC_H * 2, THREE.RGBAFormat, THREE.HalfFloatType); s.minFilter = s.magFilter = THREE.LinearFilter; U.giSpec.value = s; U.giSpecDim.value.set(SPEC_W, SPEC_H * 2);
+    }
+    this.atlas.set(this.data[tod], 0); this.tex.needsUpdate = true;
+    this.decode(this.spec[tod], this.specA, 0); this.stex.needsUpdate = true;
+    this.level = null; const f = THREE.DataUtils.fromHalfFloat;
+    // a spot in the street that something was standing on when the light was measured: taken from the ones round it
+    { const r = this.R[OUTDOOR], H = THREE.DataUtils.toHalfFloat, at = (x, y, z, k) => (((k * S.z + z) * S.y + y) * S.x + r.at + x) * 4, L = (x, y, z) => { const o = at(x, y, z, 0); return 0.3 * f(this.atlas[o]) + 0.59 * f(this.atlas[o + 1]) + 0.11 * f(this.atlas[o + 2]); };
+      const bad = []; for (let y = 0; y < Math.min(2, r.n.y); y++) for (let z = 1; z < r.n.z - 1; z++) for (let x = 1; x < r.n.x - 1; x++) { const N = [[x - 1, z], [x + 1, z], [x, z - 1], [x, z + 1]], v = N.map(([a, b]) => L(a, y, b)).sort((a, b) => a - b); if (L(x, y, z) < 0.3 * v[1]) bad.push([x, y, z, N.filter(([a, b]) => L(a, y, b) >= v[1])]); }
+      for (const [x, y, z, N] of bad) for (let k = 0; k < 3; k++) for (let c = 0; c < 4; c++) this.atlas[at(x, y, z, k) + c] = H(N.reduce((s, [a, b]) => s + f(this.atlas[at(a, y, b, k) + c]), 0) / N.length); }
+    this.R.forEach((r, i) => {
+      const c = [0, 0, 0]; let n2 = 0, lg = 0; for (let z = 0; z < r.n.z; z++) for (let y = 0; y < r.n.y; y++) for (let x = 0; x < r.n.x; x++) { const o = ((z * S.y + y) * S.x + r.at + x) * 4; for (let k = 0; k < 3; k++) c[k] += f(this.atlas[o + k]); lg += Math.log(1e-4 + 0.3 * f(this.atlas[o]) + 0.59 * f(this.atlas[o + 1]) + 0.11 * f(this.atlas[o + 2])); n2++; }
+      const a = Math.exp(lg / n2),      // (the middling corner of the room, not the blaze at its window)
+        dark = tod === 'night' ? 0.012 : tod === 'evening' ? 0.15 : 0.27, g = i >= OUTDOOR ? 1 : Math.min(40, Math.max(1, Math.pow(dark / Math.max(a, 1e-5), 0.75)));
+      const m = (c[0] + c[1] + c[2]) / 3; U.giFill.value[i].set(...c.map((v) => (v * 0.55 + m * 0.45) / n2 * g), g);      // (the eye takes most of the yellow out of a yellow room)
+    });
+    U.giK.value = 1; U.giSpecK.value = 1;
+  }
+  // the ceiling lamps that are on fill their own room with what they bounce
+  update(dt, w) {
+    U.giTime.value += dt;
+    const L = U.giLamp.value;
+    this.R.forEach((r, i) => { const d = w.devices['light_' + r.id], to = i === OUTDOOR ? 0 : d && d.on ? 1 : 0; L[i] += (to - L[i]) * Math.min(1, dt * 9); });
+  }
+  // how bright it is where the camera stands (for the eye to get used to)
+  brightness(p) {
+    if (!this.ready || !this.atlas) return 0.5;
+    let r = OUTDOOR; if (p.x > 31.5 && p.x < 39.6 && p.z > -16 && p.z < -3.2 && p.y < 3.3) r = SHOPR; else if (p.y < 3) { const i = Math.floor((p.x - MAP.x0) / MAP.cell), j = Math.floor((p.z - MAP.z0) / MAP.cell); if (i >= 0 && j >= 0 && i < MAP.w && j < MAP.h) r = this.planData[(j * MAP.w + i) * 4]; }
+    const f = THREE.DataUtils.fromHalfFloat, S = this.R.size, g = this.R[r];
+    if (!this.level) this.level = {}; const key = r + (r === OUTDOOR ? '' : '|' + Math.round(U.giLamp.value[r] * 4));
+    if (this.level[key] == null) {
+      const s = []; let c = 0; const add = (sec, k) => { c = 0; for (let z = 0; z < g.n.z; z++) for (let y = 0; y < Math.min(3, g.n.y); y++) for (let x = 0; x < g.n.x; x++) { const o = ((sec * S.z + z) * S.y * S.x + y * S.x + g.at + x) * 4; s[c] = (s[c] || 0) + k * (0.3 * f(this.atlas[o]) + 0.59 * f(this.atlas[o + 1]) + 0.11 * f(this.atlas[o + 2])); c++; } };
+      add(0, U.giFill.value[r].w); if (U.giLamp.value[r] > 0.02) add(3, U.giLamp.value[r]); this.level[key] = Math.exp(s.reduce((a, v) => a + Math.log(1e-4 + v), 0) / s.length);
+    }
+    return this.level[key];
+  }
+}
