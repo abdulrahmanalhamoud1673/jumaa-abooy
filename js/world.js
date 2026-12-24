@@ -10,6 +10,7 @@ import { makeCar, carsTime } from './cars.js';
 import { buildRoof } from './roof.js';
 import { buildCity, cityTime } from './city.js';
 import { Sky, SKIES } from './sky.js';
+import { Details, carpetMesh, fluffy } from './details.js';
 import { leaves as plantMats, crown, limb } from './plants.js';
 import { SunLight } from 'three/addons/lights/SunLight.js';
 
@@ -61,36 +62,6 @@ function textTexture(draw, w = 512, h = 512) {
   return t;
 }
 
-function rugTexture(base, accent, w = 512, h = 768) {
-  return textTexture((g) => {
-    g.fillStyle = base; g.fillRect(0, 0, w, h);
-    const border = (inset, color, lw) => { g.strokeStyle = color; g.lineWidth = lw; g.strokeRect(inset, inset, w - inset * 2, h - inset * 2); };
-    border(10, '#e8d9b0', 14); border(34, accent, 22); border(58, '#e8d9b0', 5);
-    g.fillStyle = '#e8d9b0';
-    for (let i = 0; i < 26; i++) {       // little diamonds round the border
-      const t = i / 26;
-      for (const [x, y] of [[40 + t * (w - 80), 34], [40 + t * (w - 80), h - 34], [34, 40 + t * (h - 80)], [w - 34, 40 + t * (h - 80)]]) {
-        g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 5, y); g.lineTo(x, y + 6); g.lineTo(x - 5, y); g.fill();
-      }
-    }
-    g.translate(w / 2, h / 2);
-    for (let r = 5; r >= 1; r--) {        // central medallion
-      g.fillStyle = r % 2 ? accent : '#e8d9b0';
-      g.beginPath();
-      for (let i = 0; i < 16; i++) {
-        const a = i / 16 * Math.PI * 2, rad = (i % 2 ? 0.78 : 1) * r * 34;
-        g.lineTo(Math.cos(a) * rad * 0.8, Math.sin(a) * rad * 1.25);
-      }
-      g.fill();
-    }
-    g.fillStyle = base;
-    for (const [x, y] of [[-150, -260], [150, -260], [-150, 260], [150, 260]]) {
-      g.beginPath(); g.arc(x, y, 36, 0, 7); g.fill();
-      g.strokeStyle = '#e8d9b0'; g.lineWidth = 4; g.stroke();
-    }
-  }, w, h);
-}
-
 function frameTexture(text, bg, fg, font = 'bold 120px "Amiri","Traditional Arabic","Segoe UI",serif') {
   return textTexture((g, w, h) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
@@ -118,7 +89,7 @@ export class World {
     this.fragile = [];
     this.windows = [];
     this.rooms = ROOMS;
-    this.wardrobes = {};
+    this.wardrobes = {}; this.mirrors = [];
     this.points = [];             // every point light, for cullLights          // id -> { set(0..1), bay, inside, shelfY, railY }
     this.onDoor = null;           // (door) => sound
     this.M = this.materials();
@@ -138,7 +109,7 @@ export class World {
       skirt: texMat('marble', { size: 0.7, rough: 0.35, color: 0xe8dcc8 }), skirtMarble: texMat('marble', { size: 0.8, rough: 0.35 }),
       cornice: flatMat(0xf6f3ec, { rough: 0.9 }),
       ceiling: flatMat(0xf4f1ea, { rough: 0.95 }),
-      tiles: texMat('tiles', { size: 2.0, rough: 0.55 }),
+      tiles: texMat('tiles', { size: 2.0, rough: 0.9, normal: 0.6 }),
       marble: texMat('marble', { size: 2.4, rough: 0.35 }),
       checker: texMat('checker', { size: 1.6, rough: 0.6 }),
       bathfloor: texMat('bathfloor', { size: 1.4, rough: 0.5 }),
@@ -147,7 +118,7 @@ export class World {
       stone: texMat('stone', { size: 2.2 }),
       oak: texMat('oak', { size: 1.2, rough: 0.6 }),
       walnut: texMat('walnut', { size: 1.2, rough: 0.55 }),
-      jacquard: texMat('jacquard', { size: 0.9 }),
+      jacquard: texMat('jacquard', { size: 0.9, color: 0xb9969a }),
       jacquardGold: texMat('jacquard', { size: 0.9, color: 0xd8b25a }),
       plaid: texMat('plaid', { size: 0.8, color: 0xc24b4b }),
       sheet: texMat('sheet', { size: 0.9, color: 0xdfe6ee }),
@@ -259,6 +230,11 @@ export class World {
     };
   }
   live(mesh) { this.group.add(mesh); return mesh; }
+  // a looking-glass (js/mirror.js brings it to life when you stand at it); its face is +Z
+  mirror(room, w, h, x, y, z, ry = 0, geo = null, parent = null) {
+    const m = new THREE.Mesh(geo || new THREE.PlaneGeometry(w, h), this.M.mirror); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true;
+    Object.assign(m.userData, { w, h, room: ROOMS[room], plain: this.M.mirror }); (parent || this.group).add(m); this.mirrors.push(m); return m;
+  }
 
   // A wall from (ax,az) to (bx,bz), axis aligned, with door / window gaps: {a, b, kind:'door'|'arch'|'window'|'small'}
   wall(ax, az, bx, bz, gaps = [], { mat = this.M.wall, outer = false, h = H, t = WT } = {}) {
@@ -332,7 +308,7 @@ export class World {
     if (alongX) this.rbox(this.M.marble, len + 0.1, 0.03, 0.2, 0.012, mid, y0 - 0.005, fixed + inn * 0.06);
     else this.rbox(this.M.marble, 0.2, 0.03, len + 0.1, 0.012, fixed + inn * 0.06, y0 - 0.005, mid);
     if (g.curtain !== false && g.kind !== 'small') {
-      const cm = g.gold ? this.M.curtainGold : this.M.curtain, cw = Math.min(0.62, len * 0.34), off = fixed + inn * 0.15, G = this.M.gold, rl = len + 0.6;
+      const cm = g.gold ? this.M.curtainGold : this.curtainFor(alongX ? mid : fixed + (g.inside || 1) * 0.3, alongX ? fixed + (g.inside || 1) * 0.3 : mid), cw = Math.min(0.62, len * 0.34), off = fixed + inn * 0.15, G = this.M.gold, rl = len + 0.6;
       for (const [u, dir] of [[a + cw / 2 - 0.12, 1], [b - cw / 2 + 0.12, -1]]) {
         this.drape(cm, alongX, u, off, cw, dir);
         const tu = u - dir * cw * 0.25;                 // the tie-back sits where the cloth is gathered
@@ -341,6 +317,12 @@ export class World {
       if (alongX) { this.cyl(G, 0.016, 0.016, rl, mid, 2.5, off, 8, 0, Math.PI / 2); for (const e of [-1, 1]) this.sph(G, 0.038, mid + e * rl / 2, 2.5, off); }
       else { this.cyl(G, 0.016, 0.016, rl, off, 2.5, mid, 8, Math.PI / 2, 0); for (const e of [-1, 1]) this.sph(G, 0.038, off, 2.5, mid + e * rl / 2); }
     }
+  }
+  // each bedroom has its own cloth
+curtainFor(x, z) {
+    const r = Object.entries(ROOMS).find(([, q]) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1), k = r && r[0];
+    const m = k === 'living' ? texMat('jacquard', { size: 0.6, color: 0xc9a79a }) : k === 'boys' ? texMat('sheet', { size: 0.6, color: 0x8fa9cf }) : k === 'sis' ? flatMat(0xe3a9bb, { rough: 0.95 }) : k === 'parents' ? flatMat(0xbfa37a, { rough: 0.8 }) : this.M.curtain;
+    m.side = THREE.DoubleSide; return m;
   }
   // One curtain panel: pleated, caught by a tie-back so it sweeps toward its outer edge.
   drape(mat, alongX, u, off, w, dir) {
@@ -507,6 +489,7 @@ export class World {
     this.devices.light_hall.set = (on) => { hallSet(on); hall2.intensity = hall3.intensity = on ? 14 : 0; };
 
     this.parents(); this.bathroom(); this.sisRoom(); this.boysRoom(); this.hallway(); this.salon(); this.living(); this.kitchen(); this.yard();
+    this.details = new Details(this);
   }
 
   // ---------- furniture (rounded, upholstered, with the small things that make a room lived-in) ----------
@@ -540,14 +523,14 @@ export class World {
     const door = (mirror, hs) => {
       const out = [[M.oak, uvRound(dw - 0.025, 1.92, 0.025, 0.008, M.oak.userData.uvSize || 1).translate(0, 1.07, 0)],
         [M.gold, new THREE.CylinderGeometry(0.008, 0.008, 0.26, 8).translate(hs * (dw / 2 - 0.05), 1.05, 0.032)]];
-      if (mirror) out.push([M.mirror, new THREE.BoxGeometry(dw - 0.14, 1.5, 0.006).translate(0, 1.12, 0.015)]);
-      else out.push([wood, uvRound(dw - 0.14, 0.95, 0.012, 0.004, size).translate(0, 1.48, 0.014)], [wood, uvRound(dw - 0.14, 0.62, 0.012, 0.004, size).translate(0, 0.56, 0.014)]);
+      if (!mirror) out.push([wood, uvRound(dw - 0.14, 0.95, 0.012, 0.004, size).translate(0, 1.48, 0.014)], [wood, uvRound(dw - 0.14, 0.62, 0.012, 0.004, size).translate(0, 0.56, 0.014)]);
       return out;
     };
     const leaf = new THREE.Group();
     for (let i = 0; i < n; i++) {
       const lx = -w / 2 + (i + 0.5) * dw, mirror = n > 2 && i === 1;
-      if (i !== live) { for (const [m, g] of door(mirror, i % 2 ? -1 : 1)) P.geo(m, g, lx, 0, 0.288); continue; }
+      if (i !== live) { for (const [m, g] of door(mirror, i % 2 ? -1 : 1)) P.geo(m, g, lx, 0, 0.288); if (mirror) { const [x, z] = P.world(lx, 0.307); this.mirror(room, dw - 0.14, 1.5, x, 1.12, z, P.ry); } continue; }
+      if (mirror) this.mirror(room, dw - 0.14, 1.5, -dw / 2, 1.12, 0.019, 0, null, leaf);
       // this one swings: hinged on its far edge, handle towards the middle
       const byMat = new Map();
       for (const [m, g] of door(mirror, -1)) { g.translate(-dw / 2, 0, 0); if (!byMat.has(m)) byMat.set(m, []); byMat.get(m).push(plain(g)); }
@@ -592,10 +575,10 @@ export class World {
     D.rbox(M.walnut, 1.1, 0.74, 0.45, 0.015, 0, 0.43, 0).rbox(M.walnut, 1.14, 0.03, 0.48, 0.01, 0, 0.815, 0).solid(-0.55, -0.23, 0.55, 0.23, 0.8);
     this.legs(D, M.dark, 0.5, 0.18, 0.06, 0.022);
     for (let r = 0; r < 3; r++) for (const sx of [-1, 1]) D.rbox(M.oak, 0.5, 0.2, 0.02, 0.006, sx * 0.265, 0.2 + r * 0.23, 0.228).sph(M.gold, 0.014, sx * 0.265, 0.2 + r * 0.23, 0.245);
-    D.rbox(M.gold, 0.74, 0.98, 0.03, 0.06, 0, 1.52, -0.2).box(M.mirror, 0.66, 0.9, 0.012, 0, 1.52, -0.182);
+    D.rbox(M.gold, 0.74, 0.98, 0.03, 0.06, 0, 1.52, -0.2); { const [x, z] = D.world(0, -0.176); this.mirror('parents', 0.66, 0.9, x, 1.52, z, D.ry); }
     D.lathe(M.pane, [[0, 0], [0.025, 0], [0.03, 0.07], [0.012, 0.09], [0.012, 0.11]], -0.35, 0.83, 0.02, 10).lathe(flatMat(0xc45a7a, { rough: 0.3 }), [[0, 0], [0.03, 0], [0.02, 0.05], [0.01, 0.08]], -0.22, 0.83, 0.08, 10).rbox(M.dark, 0.2, 0.025, 0.05, 0.01, 0.25, 0.845, 0.05);
     this.ac('ac_parents', 'parents', 3.7, 0, true, 1);
-    const rug = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.1), new THREE.MeshStandardMaterial({ map: rugTexture('#7a1f24', '#1e3a5f'), roughness: 0.95 }));
+    const rug = carpetMesh(1.4, 2.1, { ground: '#6a2a24', second: '#22303c', gold: '#b98a4a' }, this.low);
     rug.rotation.x = -Math.PI / 2; rug.rotation.z = Math.PI / 2; rug.position.set(2.9, 0.006, 3.2); rug.receiveShadow = true; this.live(rug);
     this.hides.push({ id: 'hide_bed_parents', x: 2.55, z: 1.6, face: -Math.PI / 2, kind: 'bed', room: 'parents', inside: [1.6, 1.5], kidOnly: true, label: 'تخبّى تحت التخت' });
     this.frame('ما شاء الله', 1.2, 4.5 - WT / 2 - 0.01, true, -1, 1.75, '#f4ead2', '#6b4a12', 0.7, 0.5);
@@ -625,8 +608,8 @@ export class World {
     S.rbox(M.white, 0.66, 0.78, 0.45, 0.02, 0, 0.42, 0).rbox(M.marble, 0.7, 0.03, 0.48, 0.01, 0, 0.825, 0).solid(-0.3, -0.23, 0.3, 0.23, 0.85);
     for (const sx of [-1, 1]) S.rbox(flatMat(0xe9ecee, { rough: 0.4 }), 0.3, 0.62, 0.02, 0.006, sx * 0.16, 0.42, 0.228).cyl(M.steel, 0.006, 0.006, 0.14, sx * 0.04, 0.5, 0.245, 6);
     S.lathe(M.porcelain, [[0, 0.03], [0.05, 0.03], [0.17, 0.09], [0.21, 0.13], [0.2, 0.135], [0.16, 0.1], [0.05, 0.045], [0, 0.045]], 0, 0.84, 0.03, 24)
-      .rbox(M.white, 0.56, 0.72, 0.03, 0.04, 0, 1.55, -0.2).box(M.mirror, 0.5, 0.66, 0.012, 0, 1.55, -0.182)
-      .box(M.pane, 0.5, 0.01, 0.1, 0, 1.12, -0.16).lathe(M.pane, [[0, 0], [0.03, 0], [0.034, 0.09], [0.031, 0.09]], -0.17, 1.125, -0.16, 12).rbox(flatMat(0xf2e9c8, { rough: 0.5 }), 0.08, 0.025, 0.05, 0.01, 0.15, 1.14, -0.16).spot('sink', 0, 0.6, 'bath', { label: 'المغسلة' });
+      .rbox(M.white, 0.56, 0.72, 0.03, 0.04, 0, 1.55, -0.2)
+      .box(M.pane, 0.5, 0.01, 0.1, 0, 1.12, -0.16).lathe(M.pane, [[0, 0], [0.03, 0], [0.034, 0.09], [0.031, 0.09]], -0.17, 1.125, -0.16, 12).rbox(flatMat(0xf2e9c8, { rough: 0.5 }), 0.08, 0.025, 0.05, 0.01, 0.15, 1.14, -0.16).spot('sink', 0, 0.6, 'bath', { label: 'المغسلة' }); { const [x, z] = S.world(0, -0.176); this.mirror('bath', 0.5, 0.66, x, 1.55, z, S.ry); }
     for (const [dx, c] of [[-0.01, 0xd33a2c], [0.008, 0x2f6fd0], [0.0, 0x3f8f5a]]) S.cyl(flatMat(c), 0.004, 0.004, 0.15, -0.17 + dx, 1.2, -0.16 + dx, 5);
     this.tube(M.steel, [[4.7, 0.84, 3.2], [4.7, 1.02, 3.2], [4.74, 1.05, 3.2], [4.79, 1.0, 3.2]], 0.011); this.sph(M.steel, 0.016, 4.7, 0.9, 3.27);
     // toilet: pedestal bowl with the lid down, cistern and its button; brush and paper within reach
@@ -667,7 +650,7 @@ export class World {
     this.bed(7.68, 1.4, 0, { sheet: M.sheetPink, id: 'bed_sis', room: 'sis' });
     this.desk(10.12, 1.5, -1, 'desk_sis', 'sis', M.oak);
     this.wardrobe(10.13, 3.55, -1, { w: 1.2, id: 'wardrobe_sis', room: 'sis', mat: M.oak });
-    const rug = new THREE.Mesh(new THREE.CircleGeometry(0.8, 28), new THREE.MeshStandardMaterial({ color: 0xe9a9c4, roughness: 1 }));
+    const rug = fluffy(0.85, '#e3a3bd', '#f3dfe4');
     rug.rotation.x = -Math.PI / 2; rug.position.set(8.9, 0.006, 2.6); rug.receiveShadow = true; this.live(rug);
     this.shelf(7.24, 3.85, 1, M.oak, 'bear');
     this.hides.push({ id: 'hide_bed_sis', x: 8.5, z: 1.6, face: -Math.PI / 2, kind: 'bed', room: 'sis', inside: [7.7, 1.5], kidOnly: true, label: 'تخبّى تحت التخت' });
@@ -723,7 +706,7 @@ export class World {
     for (const [a, e] of [[0, 1.57], [0, 0.46], [1.26, 0.46], [2.51, 0.46], [3.77, 0.46], [5.03, 0.46], [0.63, -0.46], [1.88, -0.46], [3.14, -0.46], [4.4, -0.46], [5.65, -0.46]]) this.sph(M.dark, 0.05, 10.85 + Math.cos(a) * Math.cos(e) * 0.065, 0.11 + Math.sin(e) * 0.065, 2.75 + Math.sin(a) * Math.cos(e) * 0.065);
     this.shelf(10.75, 3.3, 1, M.walnut, 'cup');
     this.frame('⚽', 16 - WT / 2 - 0.01, 3.7, false, -1, 1.6, '#12355b', '#ffffff', 0.6, 0.8, 'bold 220px "Segoe UI Emoji","Segoe UI"');
-    const rug = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.3), new THREE.MeshStandardMaterial({ map: rugTexture('#1f3d63', '#8a2b2b'), roughness: 0.95 }));
+    const rug = carpetMesh(1.6, 2.3, { ground: '#22405e', second: '#6e2a26', gold: '#c0904a' }, this.low);
     rug.rotation.x = -Math.PI / 2; rug.position.set(13.3, 0.006, 2.7); rug.receiveShadow = true; this.live(rug);
     this.hides.push({ id: 'hide_bed_big', x: 12.0, z: 1.6, face: Math.PI / 2, kind: 'bed', room: 'boys', inside: [11.2, 1.5], kidOnly: true, label: 'تخبّى تحت التخت' });
     this.hides.push({ id: 'hide_blanket', x: 14.55, z: 1.5, face: -Math.PI / 2, kind: 'blanket', room: 'boys', inside: [15.3, 1.5], label: 'اعمل حالك نايم' });
@@ -776,7 +759,7 @@ export class World {
     }) }));
     face.position.set(12.9, 2.1, 6.5 - WT / 2 - 0.039); face.rotation.y = Math.PI; this.live(face);
     this.cyl(M.walnut, 0.19, 0.19, 0.035, 12.9, 2.1, 6.5 - WT / 2 - 0.018, 28, Math.PI / 2);
-    const runner = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 7), new THREE.MeshStandardMaterial({ map: rugTexture('#6d1d22', '#2a2f55', 256, 1024), roughness: 0.95 }));
+    const runner = carpetMesh(1.1, 7, { ground: '#6d1d22', second: '#1c2740', w: 384, h: 2048, medallion: false }, this.low);
     runner.rotation.x = -Math.PI / 2; runner.rotation.z = Math.PI / 2; runner.position.set(8.5, 0.006, 5.5); runner.receiveShadow = true; this.live(runner);
     this.spots.maindoor = { id: 'maindoor', x: 15.4, z: 5.5, face: Math.PI / 2, room: 'hall', label: 'باب الدار' };
   }
@@ -827,7 +810,7 @@ export class World {
     for (const sx of [-1, 1]) B.rbox(M.oak, 0.8, 0.68, 0.02, 0.008, sx * 0.42, 0.4, 0.213).sph(M.gold, 0.016, sx * 0.08, 0.45, 0.232);
     for (let i = 0; i < 6; i++) B.lathe(M.porcelain, [[0, 0], [0.014, 0], [0.023, 0.036], [0.0215, 0.036], [0.012, 0.003], [0, 0.003]], -0.62 + i * 0.25, 0.835 + (i % 2 ? 0.37 : 0), 0.05, 10);
     for (let i = 0; i < 3; i++) B.lathe(M.porcelain, [[0, 0], [0.05, 0], [0.1, 0.016], [0.103, 0.018], [0.05, 0.006], [0, 0.006]], -0.5 + i * 0.5, 1.607, 0.0, 16).lathe(M.gold, [[0, 0], [0.04, 0], [0.045, 0.01], [0.028, 0.06], [0.024, 0.085], [0.038, 0.12], [0.03, 0.115], [0, 0.1]], -0.7 + i * 0.55, 1.205, -0.05, 12);
-    const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.6), new THREE.MeshStandardMaterial({ map: rugTexture('#7b1e22', '#172f4f'), roughness: 0.95 }));
+    const rug = carpetMesh(2.6, 3.6, { ground: '#741a20', second: '#152743', w: 1024, h: 1418 }, this.low);
     rug.rotation.x = -Math.PI / 2; rug.position.set(2.5, 0.006, 9.3); rug.receiveShadow = true; this.live(rug);
     this.ac('ac_salon', 'salon', 5, 8.2, false, -1);
     this.fragile.push({ id: 'vase_salon', x: 4.55, z: 11.5, y: 0, room: 'salon', big: true });
@@ -861,7 +844,7 @@ export class World {
     this.lowTable(T, M.oak, 1.1, 0.6, 0.425);
     T.rbox(M.gold, 0.24, 0.085, 0.13, 0.02, 0.32, 0.47, -0.1).rbox(M.white, 0.09, 0.05, 0.02, 0.008, 0.32, 0.53, -0.1).lathe(M.pane, [[0, 0], [0.07, 0], [0.09, 0.03], [0.07, 0.006], [0, 0.006]], -0.3, 0.428, 0.1, 14).solid(-0.55, -0.3, 0.55, 0.3, 0.43);
     this.spots.coffeetable = { id: 'coffeetable', x: 8.0, z: 10.45, face: Math.PI, room: 'living', label: 'طاولة القعدة' };
-    const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.4), new THREE.MeshStandardMaterial({ map: rugTexture('#274064', '#8c2f2a'), roughness: 0.95 }));
+    const rug = carpetMesh(2.4, 3.4, { ground: '#7d2a22', second: '#1d3350', ivory: '#ead9b4', w: 1024, h: 1450 }, this.low);
     rug.rotation.x = -Math.PI / 2; rug.rotation.z = Math.PI / 2; rug.position.set(8.0, 0.006, 9.6); rug.receiveShadow = true; this.live(rug);
     this.ac('ac_living', 'living', 9.6, 12, true, -1);
     // the kerosene heater every Jordanian living room has: drum, wire guard, carry handle

@@ -100,7 +100,11 @@ float giLampShadow( vec3 p, vec3 l, vec3 n ) {
     s = min( s, ( h + 0.05 ) / min( w, ( 0.09 + t * up ) * 0.6 ) );
     if ( s < 0.04 ) break; t += clamp( h * 0.55, 0.09, 0.45 );
   }
-  s = clamp( s, 0.0, 1.0 ); return mix( mix( 0.62, 0.16, smoothstep( 0.35, 0.9, n.y ) ), 1.0, s * s * ( 3.0 - 2.0 * s ) );      // (walls and ceilings only hint at it: there the coarse field shows)
+  s = clamp( s, 0.0, 1.0 ); s = s * s * ( 3.0 - 2.0 * s );
+  // a lamp in the next room comes in by the door or not at all
+  vec2 ms = vec2( ${(MAP.w * MAP.cell).toFixed(2)}, ${(MAP.h * MAP.cell).toFixed(2)} ), mo = vec2( ${MAP.x0.toFixed(1)}, ${MAP.z0.toFixed(1)} );
+  if ( abs( texture2D( giMap, ( l.xz - mo ) / ms ).r - texture2D( giMap, ( p.xz - mo ) / ms ).r ) > 0.002 ) return s * smoothstep( 0.6, 0.95, t / end );      // (a walk that ran out of steps never got there)
+  return mix( mix( 0.72, 0.16, smoothstep( 0.35, 0.9, n.y ) ), 1.0, s );      // (walls and ceilings only hint at it: there the coarse field shows)
 }
 void giWhere( vec3 p, vec3 n, out int a, out int b, out float w ) {
   a = ${OUTDOOR}; b = ${OUTDOOR}; w = 0.0;
@@ -143,6 +147,7 @@ const MAIN = /* glsl */`
     vec3 giQ = giP + giNg * 0.12;
     giRoom( giRa, giQ, 1.0 - giW, giS ); if ( giW > 0.003 ) giRoom( giRb, giQ, giW, giS );
     vec3 giE = max( vec3( giEval( giS.a.r, vec3( giS.x.r, giS.y.r, giS.z.r ), giNv ), giEval( giS.a.g, vec3( giS.x.g, giS.y.g, giS.z.g ), giNv ), giEval( giS.a.b, vec3( giS.x.b, giS.y.b, giS.z.b ), giNv ) ), 0.0 );
+    if ( giRa < 8 ) giE = mix( giE, max( giS.a, vec3( 0.0 ) ), 0.42 );        // (paint and people scatter more than the bake knows: no wall goes brown while its neighbour is cream)
     float giO = giOcclusion( giP, giNg );
     // light in a corner has bounced off the corner: keep a little of the surface's own colour in the dark
     vec3 giOc = mix( vec3( giO ), vec3( 1.0 ), diffuseColor.rgb * 0.35 * ( 1.0 - giO ) );
@@ -181,7 +186,7 @@ export function install(low) {
 		getPointLightInfo( pointLight, geometryPosition, directLight );
 		if ( ! directLight.visible || dot( geometryNormal, directLight.direction ) <= 0.0 || directLight.color.r + directLight.color.g + directLight.color.b < 0.002 ) continue;
 		#ifdef STANDARD
-		if ( giK > 0.0 && pointLight.distance > 7.5 ) directLight.color *= giLampShadow( giLp, giWorld( - pointLight.position ), giLn );
+		if ( giK > 0.0 && pointLight.distance > 7.5 ) directLight.color *= giLampShadow( giLp, giWorld( pointLight.position ), giLn );
 		#endif
 		RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
 	}` + b.slice(p1);

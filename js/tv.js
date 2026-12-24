@@ -79,7 +79,7 @@ export class Tv {
     g.restore();
     dev.tex.needsUpdate = true;
     dev.glow.color.setHex(this.prog === 'series' ? 0xffc890 : this.prog === 'match' ? 0xb9f5c4 : 0x9db8ff);
-    dev.glow.intensity = 4.2 + Math.sin(this.t * 7) * 0.5 + (this.flip > 0 ? 2 : 0);
+    dev.glow.intensity = (4.2 + Math.sin(this.t * 7) * 0.5 + (this.flip > 0 ? 2 : 0)) * ({ night: 1, evening: 0.4 }[window.app.world.tod] || 0.02);      // (by day a screen lights nothing)
   }
 
   snow(g) {

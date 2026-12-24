@@ -87,27 +87,34 @@ function menuScene(on, fly) {
   if (fly) app.title.start();
 }
 
-function portrait(key) {
-  const c = app.chars[key], w = 300, h = 330;
-  const rt = new THREE.WebGLRenderTarget(w, h, { colorSpace: THREE.SRGBColorSpace });
-  const s = new THREE.Scene(); s.background = new THREE.Color(0x2c2218); s.environment = studio; s.environmentIntensity = 0.5;
+// people photographed in a studio of their own: for the pick screen, and for the frames on the walls
+function shoot(cast, eye, at, fov, w, h, bg = 0x2c2218) {
+  const rt = new THREE.WebGLRenderTarget(w, h, { colorSpace: THREE.SRGBColorSpace, samples: 4 });
+  const s = new THREE.Scene(); s.background = new THREE.Color(bg); s.environment = studio; s.environmentIntensity = 0.5;
   s.add(new THREE.HemisphereLight(0xffffff, 0x6b5a45, 1.2));
   const l = new THREE.DirectionalLight(0xffe6c4, 3); l.position.set(1.5, 2.5, 3); s.add(l);
-  const parent = c.root.parent;
-  c.place(0, 0, 0.25); c.root.rotation.y = 0.25; c.play('m_idle_neutral_01'); c.update(0.4);
-  s.add(c.root);
-  const cam = new THREE.PerspectiveCamera(24, w / h, 0.1, 20), top = c.height;
-  cam.position.set(0.25, top - 0.22, 2.25); cam.lookAt(0, top - 0.28, 0);
+  const home = cast.map(([key, x, z, ry, clip]) => {
+    const c = app.chars[key], p = c.root.parent, v = c.root.visible; c.place(x, z, ry); c.root.rotation.y = ry; c.root.visible = true; c.play(clip || (key === 'mom' ? 'f_idle_neutral_01' : 'm_idle_neutral_01')); c.update(0.4); s.add(c.root); return [c, p, v];
+  });
+  const cam = new THREE.PerspectiveCamera(fov, w / h, 0.1, 20); cam.position.set(...eye); cam.lookAt(...at);
   const gk = LIGHT.giK.value; LIGHT.giK.value = 0; renderer.toneMappingExposure = 1;
   renderer.setRenderTarget(rt); renderer.render(s, cam); LIGHT.giK.value = gk;
   const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px);
   renderer.setRenderTarget(null); rt.dispose();
-  if (parent) parent.add(c.root); else scene.add(c.root);
+  for (const [c, p, v] of home) { (p || scene).add(c.root); c.root.visible = v; }
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const g = cv.getContext('2d'), img = g.createImageData(w, h);
   for (let y = 0; y < h; y++) img.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
   g.putImageData(img, 0, 0);
-  return cv.toDataURL('image/jpeg', 0.85);
+  return cv;
+}
+function portrait(key) { const top = app.chars[key].height; return shoot([[key, 0, 0, 0.25]], [0.25, top - 0.22, 2.25], [0, top - 0.28, 0], 24, 300, 330).toDataURL('image/jpeg', 0.85); }
+// the pictures on the walls are of them
+function album() {
+  const d = app.world.details, T = (k) => app.chars[k].height;
+  d.photo('family', shoot([['dad', -0.28, 0, 0.12], ['mom', 0.32, 0, -0.12], ['big', -0.92, -0.18, 0.2], ['sis', 0.92, -0.12, -0.25], ['kid', 0.02, 0.5, 0]], [0, 1.45, 4.3], [0, 1.12, 0], 30, 640, 460, 0x6b5a44));
+  for (const [k, bg] of [['dad', 0x54606a], ['mom', 0x7a6250], ['big', 0x4a5e78], ['kid', 0x6f7f55], ['sis', 0x8a6472]]) { const t = T(k); d.photo('p_' + k, shoot([[k, 0, 0, 0.2]], [0.1, t - 0.12, 2.3], [0, t - 0.2, 0], 19, 200, 250, bg)); }
+  d.photo('wedding', shoot([['dad', -0.24, 0, 0.3], ['mom', 0.26, 0.04, -0.3]], [0, 1.45, 3.6], [0, 1.2, 0], 25, 300, 390, 0x8a7658), 0.85);
 }
 
 async function boot() {
@@ -129,6 +136,7 @@ async function boot() {
   const portraits = {};
   for (const k of Object.keys(TRAITS)) portraits[k] = portrait(k);
   ui.dadFace(portrait('dad'));
+  album();
   if (low) app.setLow(true, false);       // a phone starts light without that becoming the saved choice for this address
   $('optLow').checked = low;
   if (touchDevice) { input.touch = true; ui.bindTouch(); }
@@ -198,6 +206,7 @@ function frame(dt) {
   setListener(camera.position, V.x, V.z);
   if (w.gi && w.gi.ready) w.gi.update(dt, w);
   w.sky.update(dt, camera);
+  { const seg = app.mode === 'play' && g.seg; w.details.update(dt, seg && seg.clock ? seg.clock[0] + (seg.clock[1] - seg.clock[0]) * Math.min(1, g.segT / seg.time) : new Date().getHours() * 60 + new Date().getMinutes()); }
   app.look.render(dt, camera);
   // the gate camera: the same scene again, small, inside its frame in the corner
   const st = g && g.street;

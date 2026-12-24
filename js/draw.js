@@ -2,6 +2,7 @@
 // the sun's shafts through the windows, a glow round what is brighter than the eye can hold, then the grade. On a phone:
 // straight to the screen with the same exposure. The eye takes a moment to get used to indoors and out.
 import * as THREE from 'three';
+import { Mirrors } from './mirror.js';
 
 const quadG = new THREE.BufferGeometry(); quadG.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); quadG.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
 const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
@@ -89,14 +90,24 @@ void main() {
   gl_FragColor.rgb += ( ign( gl_FragCoord.xy + fract( uT ) * 61.0 ) - 0.5 ) / 160.0;
 }`;
 
+// The phone has no second pass, so the same grade rides at the end of each surface's own shading: three calls this one
+// for CustomToneMapping. Its colours then match the computer's.
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', /* glsl */`
+vec3 CustomToneMapping( vec3 color ) {
+  vec3 c = AgXToneMapping( color ); float y = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+  c = max( mix( vec3( y ), c, 1.2 ), 0.0 ); c = pow( c, vec3( 1.24 ) ) * 1.10;
+  c += mix( vec3( -0.004, 0.0015, 0.006 ), vec3( 0.012, 0.003, -0.010 ), smoothstep( 0.02, 0.6, y ) );
+  return clamp( c, 0.0, 1.0 );
+}`);
+
 export class Draw {
   constructor(app, low) {
     this.app = app; this.r = app.renderer; this.low = low; this.exp = null; this.w = this.h = 0;
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new THREE.Mesh(quadG); this.quad.frustumCulled = false; this.scene.add(this.quad);
-    this.quality = 2; this.ft = 12; this.hold = 4000; this.setLow(low);
+    this.mir = new Mirrors(app); this.quality = 2; this.ft = 12; this.hold = 4000; this.setLow(low);
     const c = this.r.domElement; this.size(c.width, c.height);
   }
-  setLow(v) { this.low = v; this.r.toneMapping = v ? THREE.AgXToneMapping : THREE.NoToneMapping; this.r.shadowMap.autoUpdate = !v; this.r.shadowMap.needsUpdate = true; if (this.w) { const w = this.w, h = this.h; this.w = 0; this.size(w, h); } }
+  setLow(v) { this.low = v; this.r.toneMapping = v ? THREE.CustomToneMapping : THREE.NoToneMapping; this.r.shadowMap.autoUpdate = !v; this.r.shadowMap.needsUpdate = true; if (this.w) { const w = this.w, h = this.h; this.w = 0; this.size(w, h); } }
   size(w, h) {
     if (this.low || !w || (w === this.w && h === this.h)) { this.w = w; this.h = h; return; }
     this.w = w; this.h = h; this.free();
@@ -149,7 +160,8 @@ export class Draw {
     const r = this.r, w = this.app.world, sc = this.app.scene, e = this.eye(dt, cam);
     if (w.shadowDue) { w.shadowDue = false; if (this.low) r.shadowMap.needsUpdate = true; else this.sunMap(); this.exp = null; this.eye(0, cam); }
     if (!this.low) { const c = w.sun.shadow.camera, near = cam.position.y < 3 && cam.position.x > -1 && cam.position.x < 16.5; c.far += ((near ? 20 : 80) - c.far) * (dt > 0 ? Math.min(1, dt * 3) : 1); }      // (indoors the shadow map is kept for the room)
-    if (this.low || !this.T) { r.toneMappingExposure = this.exp * 1.12; r.setRenderTarget(null); r.render(sc, cam); return; }
+    r.toneMappingExposure = this.exp; if (this.app.mode === 'play') this.mir.frame(cam);
+    if (this.low || !this.T) { r.setRenderTarget(null); r.render(sc, cam); return; }
     const T = this.T, M = this.M, D = this.D, ty = Math.tan(cam.fov * Math.PI / 360), Q = this.quality;
     r.setRenderTarget(T.main); r.clear(); r.render(sc, cam);
     D.uProj.value.set(ty * cam.aspect, ty, 0, 0); D.uNF.value.set(cam.near, cam.far); this.t = (this.t || 0) + dt;
@@ -167,5 +179,5 @@ export class Draw {
     this.run(M.fin, null);
   }
   // the little gate camera
-  plain(cam) { const r = this.r, k = r.toneMapping; r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = this.exp * 1.1; r.setRenderTarget(null); r.render(this.app.scene, cam); r.toneMapping = k; }
+  plain(cam) { const r = this.r, k = r.toneMapping; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = this.exp; r.setRenderTarget(null); r.render(this.app.scene, cam); r.toneMapping = k; }
 }
