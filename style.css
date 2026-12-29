@@ -22,7 +22,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #14110d; col
 #hud > * { position: absolute; }
 #anger { top: max(12px, env(safe-area-inset-top)); inset-inline-start: 12px; display: flex; gap: 10px; align-items: center;
   background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 8px 14px 8px 10px; backdrop-filter: blur(6px); }
-#dadFace { width: 46px; height: 46px; border-radius: 50%; background: #2b2118 center/cover; border: 2px solid var(--gold); flex: none; }
+#dadFace { width: 46px; height: 46px; border-radius: 50%; background: #2b2118 center/cover; border: 2px solid var(--gold); flex: none; transition: border-color .4s; }
+#dadFace.m0 { border-color: #7fae6b; } #dadFace.m2 { border-color: #e8923a; } #dadFace.m3 { border-color: #e4562c; } #dadFace.m4, #dadFace.m5 { border-color: #ff2f22; }
+#dadFace.pop { animation: pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { 0% { transform: scale(1); } 35% { transform: scale(1.42) rotate(-6deg); } 100% { transform: scale(1); } }
 #anger .col { display: flex; flex-direction: column; gap: 5px; min-width: 190px; }
 #angerLabel { font-weight: 700; font-size: 14px; }
 #angerBar { position: relative; height: 12px; border-radius: 8px; background: rgba(255, 255, 255, .13); overflow: hidden; }
@@ -141,7 +144,10 @@ h2 { font-family: var(--display); font-size: clamp(30px, 5vw, 46px); margin: 0; 
 #cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .pcard { width: 230px; background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 0 0 14px; cursor: pointer; overflow: hidden; transition: transform .15s, border-color .15s; }
 .pcard:hover { transform: translateY(-5px); border-color: var(--gold); }
-.pcard img { width: 100%; height: 250px; object-fit: cover; object-position: top; display: block; background: #2a2118; }
+.pcard .ph { position: relative; height: 230px; overflow: hidden; background: #2a2118; }
+.pcard .ph::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 95% at 50% 42%, transparent 40%, rgba(12, 9, 6, .62)), linear-gradient(transparent 72%, var(--panel)); }
+.pcard img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; transition: transform .35s ease; }
+.pcard:hover img, .pcard:active img { transform: scale(1.06); }
 .pcard h3 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 8px 0 0; color: var(--gold); }
 .pcard .role { color: var(--dim); font-size: 13px; margin-bottom: 6px; }
 .pcard ul { list-style: none; margin: 0; padding: 0 14px; font-size: 13.5px; text-align: start; line-height: 1.6; }
@@ -208,7 +214,7 @@ blockquote .who { display: block; color: var(--gold); font-size: 12px; font-weig
 .touch #prompt { left: auto; right: max(20px, env(safe-area-inset-right)); bottom: calc(max(18px, env(safe-area-inset-bottom)) + 102px); transform: none; font-size: 13px; padding: 5px 12px; max-width: 52vw; }
 .touch #prompt svg { width: 22px; height: 22px; }
 .touch #anger { top: max(6px, env(safe-area-inset-top)); inset-inline-start: max(8px, env(safe-area-inset-right)); padding: 4px 10px 4px 5px; gap: 7px; border-radius: 12px; }
-.touch #dadFace { width: 30px; height: 30px; }
+.touch #dadFace { width: 40px; height: 40px; }
 .touch #anger .col { min-width: 100px; gap: 3px; }
 .touch #angerLabel { font-size: 11px; line-height: 1.15; }
 .touch #angerBar { height: 8px; }
@@ -283,7 +289,7 @@ body.chatting #doing { left: auto; transform: none; inset-inline-start: 14px; } 
   blockquote { font-size: 13.5px; line-height: 1.5; padding: 6px 12px; margin: 0; }
   #end .card, #intro .card { max-width: 640px; }
   #introTasks { font-size: 12.5px; gap: 3px; display: grid; grid-template-columns: 1fr 1fr; }
-  #cards { flex-wrap: nowrap; gap: 10px; } .pcard { width: min(230px, 30vw); padding-bottom: 6px; } .pcard img { height: 24vh; }
+  #cards { flex-wrap: nowrap; gap: 10px; } .pcard { width: min(230px, 30vw); padding-bottom: 6px; } .pcard .ph { height: 31vh; }
   .pcard h3 { font-size: 20px; margin: 2px 0 0; } .pcard .role { font-size: 11px; margin-bottom: 2px; } .pcard ul { font-size: 10.5px; line-height: 1.4; padding: 0 8px; }
   .screen { overflow-x: hidden; }
   #title { justify-content: flex-end; padding-bottom: 20px !important; } #title .tag, #title .credit { display: none; } #title { padding-bottom: 12px !important; gap: 6px !important; } #title .logo { font-size: 46px !important; } #title .btn { padding-block: 6px !important; min-width: 180px; } #title #btnHow { font-size: 13px; padding-block: 4px !important; min-width: 120px; }
