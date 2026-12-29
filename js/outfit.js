@@ -25,6 +25,7 @@ const GLSL = `
     diffuseColor.rgb = mix( diffuseColor.rgb, tc, tm );
     diffuseColor.rgb = mix( diffuseColor.rgb, oBot * det, bm );
     if ( oPrintOn > 0.5 ) { vec4 pr = texture2D( oPrint, vMapUv ); diffuseColor.rgb = mix( diffuseColor.rgb, pr.rgb * mix( 1.0, det, 0.6 ), pr.a * tm ); }
+    oSkin = 1.0 - max( max( tm, bm ), max( step( 0.75, om.r ), step( 0.75, om.g ) ) );
   }`;
 
 // fill one triangle of the class map (a little generously, so the seams between islands are covered); bits remembers
@@ -141,9 +142,10 @@ export class Outfit {
       lightPatch(sh);
       Object.assign(sh.uniforms, U);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D outfitMap; uniform vec3 oTop; uniform vec3 oBot; uniform vec4 oMix; uniform float oPat; uniform sampler2D oPrint; uniform float oPrintOn; uniform float oTuck;')
+        .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D outfitMap; uniform vec3 oTop; uniform vec3 oBot; uniform vec4 oMix; uniform float oPat; uniform sampler2D oPrint; uniform float oPrintOn; uniform float oTuck; float oSkin = 1.0;')
         .replace('#include <map_fragment>', '#include <map_fragment>\n' + GLSL);
     };
+    mat.defines.SKIN = 'oSkin';
     mat.customProgramCacheKey = () => 'outfit';
     mat.needsUpdate = true;
     return true;

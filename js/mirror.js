@@ -38,6 +38,7 @@ export class Mirrors {
     if (m !== this.on) { if (this.on) this.on.material = this.on.userData.plain; this.on = m; this.n = 0; }
     if (!m) return;
     if (low && this.n++ % 3) return;
+    const pl = this.app.game && this.app.game.player, eyes = pl && pl.eyes && pl.eyes.on ? pl.eyes : null; if (eyes) eyes.heads(true);
     m.visible = false; this.aim(m, cam); const sc = this.app.scene, au = r.shadowMap.autoUpdate, nu = r.shadowMap.needsUpdate; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; const wu = sc.matrixWorldAutoUpdate;
     const cu = this.cam.matrixWorldAutoUpdate; this.cam.matrixWorldAutoUpdate = false;
     const ar = m.userData.w / m.userData.h;
@@ -49,6 +50,7 @@ export class Mirrors {
       const H = 900, W = Math.round(H * ar); if (!this.rt || this.rt.width !== W) { if (this.rt) this.rt.dispose(); this.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }); }
       r.setRenderTarget(this.rt); r.clear(); r.render(sc, this.cam); r.setRenderTarget(null); this.mat.uniforms.t.value = this.rt.texture;
     }
+    if (eyes) eyes.heads(!!pl.showHead);
     this.cam.matrixWorldAutoUpdate = cu; sc.matrixWorldAutoUpdate = wu; r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = nu; m.visible = true; m.material = this.mat;
   }
 }

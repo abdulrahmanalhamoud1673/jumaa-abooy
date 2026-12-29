@@ -63,16 +63,23 @@ void main() {
 const DOWN = 'varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uPx; uniform float uFirst; vec3 T( vec2 o ) { vec3 c = min( texture2D( tMap, vUv + o * uPx ).rgb, vec3( 60.0 ) ); return uFirst > 0.0 ? c / ( 1.0 + max( c.r, max( c.g, c.b ) ) * uFirst ) : c; } void main() { vec3 c = T( vec2( 0 ) ) * 4.0 + T( vec2( -1, -1 ) ) + T( vec2( 1, -1 ) ) + T( vec2( -1, 1 ) ) + T( vec2( 1, 1 ) ); c = c / 8.0; if ( uFirst > 0.0 ) c /= max( 0.02, 1.0 - max( c.r, max( c.g, c.b ) ) * uFirst ); gl_FragColor = vec4( c, 1.0 ); }';
 const UP = 'varying vec2 vUv; uniform sampler2D tMap, tAdd; uniform vec2 uPx; uniform float uMix; vec3 T( vec2 o ) { return texture2D( tMap, vUv + o * uPx ).rgb; } void main() { vec3 c = ( T( vec2( -2, 0 ) ) + T( vec2( 2, 0 ) ) + T( vec2( 0, -2 ) ) + T( vec2( 0, 2 ) ) + 2.0 * ( T( vec2( -1, 1 ) ) + T( vec2( 1, 1 ) ) + T( vec2( -1, -1 ) ) + T( vec2( 1, -1 ) ) ) ) / 12.0; gl_FragColor = vec4( mix( texture2D( tAdd, vUv ).rgb, c, uMix ), 1.0 ); }';
 const FINAL = /* glsl */`
-varying vec2 vUv; uniform sampler2D tMap, tAO, tShaft, tBloom; uniform vec3 uShaftC; uniform vec2 uPx; uniform float uExp, uT, uAO, uBloom, uWarm, uNight;
+varying vec2 vUv; uniform sampler2D tMap, tAO, tShaft, tBloom; uniform vec3 uShaftC; uniform vec2 uPx; uniform float uExp, uT, uAO, uBloom, uHour;
+#ifdef FULL
+uniform sampler2D tDepth; uniform vec2 uNF; uniform mat4 uBack; uniform float uShut;
+#endif
 #include <common>
 #include <tonemapping_pars_fragment>
 float ign( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
 void main() {
   vec3 c = texture2D( tMap, vUv ).rgb, b = texture2D( tBloom, vUv ).rgb;
   #ifdef FULL
+  // what the shutter makes of a turning head: where was this spot a moment ago? (the one you follow stays sharp, as he does on film)
+  float zz = texture2D( tDepth, vUv ).r; vec4 q = uBack * vec4( vec3( vUv, zz ) * 2.0 - 1.0, 1.0 ); vec2 mv = ( vUv - ( q.xy / q.w * 0.5 + 0.5 ) ) * uShut * smoothstep( 2.0, 4.2, uNF.x * uNF.y / ( uNF.y - zz * ( uNF.y - uNF.x ) ) );
+  float ml = length( mv ); mv *= min( 1.0, 0.03 / max( ml, 1e-5 ) ); bool still = ml < 0.0015;
+  if ( ! still ) { float j = ign( gl_FragCoord.xy + fract( uT ) * 47.0 ); c = vec3( 0.0 ); for ( int i = 0; i < 8; i ++ ) c += min( texture2D( tMap, vUv + mv * ( ( float( i ) + j ) / 8.0 - 0.5 ) ).rgb, vec3( 30.0 ) ); c /= 8.0; }
   // a touch of sharpness that leaves edges alone
   vec3 n = texture2D( tMap, vUv + vec2( 0, uPx.y ) ).rgb + texture2D( tMap, vUv - vec2( 0, uPx.y ) ).rgb + texture2D( tMap, vUv + vec2( uPx.x, 0 ) ).rgb + texture2D( tMap, vUv - vec2( uPx.x, 0 ) ).rgb;
-  vec3 dl = c - n * 0.25; c = max( c + dl * 0.28 / ( 1.0 + 6.0 * abs( dl ) / ( c + 0.05 ) ), 0.0 );
+  vec3 dl = still ? c - n * 0.25 : vec3( 0.0 ); c = max( c + dl * 0.28 / ( 1.0 + 6.0 * abs( dl ) / ( c + 0.05 ) ), 0.0 );
   float ao = texture2D( tAO, vUv ).r; float lum = dot( c, vec3( 0.3, 0.59, 0.11 ) ) * uExp;
   ao = mix( 1.0, ao, uAO * ( 1.0 - 0.6 * smoothstep( 0.7, 2.2, lum ) ) ); c *= mix( vec3( ao ), vec3( 1.0 ), 0.25 * ( 1.0 - ao ) * c / ( max( c.r, max( c.g, c.b ) ) + 1e-4 ) );
   c += uShaftC * texture2D( tShaft, vUv ).r;
@@ -80,10 +87,7 @@ void main() {
   c = mix( c, b, uBloom );
   c *= uExp;
   // film curve in log space with a little more body, then the grade: warm light, faintly teal shade
-  c = AgXToneMapping( c );
-  float y = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-  c = max( mix( vec3( y ), c, 1.28 ), 0.0 ); c = pow( c, vec3( 1.16 ) ) * 1.09;
-  c += mix( vec3( -0.004, 0.0015, 0.006 ), vec3( 0.010, 0.003, -0.008 ) * uWarm, smoothstep( 0.02, 0.6, y ) );
+  c = giGrade( AgXToneMapping( c ), uHour, 1.26, 1.16, 1.09 );
   vec2 v = ( vUv - 0.5 ) * vec2( 1.05, 0.9 ); c *= 1.0 - 0.34 * smoothstep( 0.18, 0.8, dot( v, v ) );
   gl_FragColor = vec4( clamp( c, 0.0, 1.0 ), 1.0 );
   #include <colorspace_fragment>
@@ -93,12 +97,23 @@ void main() {
 // The phone has no second pass, so the same grade rides at the end of each surface's own shading: three calls this one
 // for CustomToneMapping. Its colours then match the computer's.
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', /* glsl */`
-vec3 CustomToneMapping( vec3 color ) {
-  vec3 c = AgXToneMapping( color ); float y = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-  c = max( mix( vec3( y ), c, 1.2 ), 0.0 ); c = pow( c, vec3( 1.24 ) ) * 1.10;
-  c += mix( vec3( -0.004, 0.0015, 0.006 ), vec3( 0.012, 0.003, -0.010 ), smoothstep( 0.02, 0.6, y ) );
+// what each hour does to the picture: 0 noon, clean; 1 early, a little gold in the lights; 2 late, amber against violet; 3 night, lamplight against blue
+vec3 giGrade( vec3 c, float id, float sat, float con, float gain ) {
+  vec3 sh = id < 0.5 ? vec3( 0.97, 1.0, 1.05 ) : id < 1.5 ? vec3( 0.985, 0.99, 1.07 ) : id < 2.5 ? vec3( 0.96, 0.93, 1.14 ) : vec3( 0.88, 0.98, 1.17 );
+  vec3 hi = id < 0.5 ? vec3( 1.02, 1.005, 0.975 ) : id < 1.5 ? vec3( 1.055, 1.005, 0.935 ) : id < 2.5 ? vec3( 1.09, 1.0, 0.88 ) : vec3( 1.075, 1.0, 0.86 );
+  float y = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ), k = smoothstep( 0.02, 0.5, y );
+  if ( id > 1.5 && id < 2.5 ) { sat *= 1.17; con *= 1.03; } else if ( id > 2.5 ) con *= 1.05;
+  c = max( mix( vec3( y ), c, sat ), 0.0 ); c = pow( c, vec3( con ) ) * gain * mix( sh, hi, k );
+  c += mix( vec3( -0.003, 0.0012, 0.005 ), vec3( 0.008, 0.002, -0.006 ), k );
   return clamp( c, 0.0, 1.0 );
+}
+// (the hour rides on top of the exposure, in sixteens: the one number every material already gets)
+vec3 CustomToneMapping( vec3 color ) {
+  float id = floor( toneMappingExposure / 16.0 ), ex = toneMappingExposure - id * 16.0;
+  if ( id > 3.5 ) { vec3 c = max( color * ex, 0.0 ); return c / ( 1.0 + c ); }      // (js/vista.js: the light itself, folded to fit)
+  return giGrade( AgXToneMapping( color * ( ex / toneMappingExposure ) ), id, 1.2, 1.24, 1.10 );
 }`);
+const HOUR = { day: 0, morning: 1, evening: 2, night: 3 };
 
 export class Draw {
   constructor(app, low) {
@@ -121,7 +136,7 @@ export class Draw {
     M.blur = pass(BLUR, { tMap: { value: null }, uPx: { value: new THREE.Vector2() } });
     M.shaft = pass(SHAFT, { ...D, tSun: { value: null }, uSun: { value: new THREE.Matrix4() }, uInv: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uDir: { value: new THREE.Vector3() }, uDust: { value: 0.03 }, uT: { value: 0 } });
     M.down = pass(DOWN, { tMap: { value: null }, uPx: { value: new THREE.Vector2() }, uFirst: { value: 0 } }); M.up = pass(UP, { tMap: { value: null }, tAdd: { value: null }, uPx: { value: new THREE.Vector2() }, uMix: { value: 0.5 } });
-    M.fin = pass(FINAL, { tMap: { value: T.main.texture }, tAO: { value: T.ao.texture }, tShaft: { value: T.sh.texture }, tBloom: { value: null }, uShaftC: { value: new THREE.Color() }, uPx: { value: new THREE.Vector2(1 / w, 1 / h) }, uExp: { value: 1 }, uT: { value: 0 }, uAO: { value: 0.85 }, uBloom: { value: 0.055 }, uWarm: { value: 1 }, uNight: { value: 0 }, toneMappingExposure: { value: 1 } }, { FULL: 1 });
+    M.fin = pass(FINAL, { tDepth: D.tDepth, uNF: D.uNF, uBack: { value: new THREE.Matrix4() }, uShut: { value: 0 }, tMap: { value: T.main.texture }, tAO: { value: T.ao.texture }, tShaft: { value: T.sh.texture }, tBloom: { value: null }, uShaftC: { value: new THREE.Color() }, uPx: { value: new THREE.Vector2(1 / w, 1 / h) }, uExp: { value: 1 }, uT: { value: 0 }, uAO: { value: 0.85 }, uBloom: { value: 0.055 }, uHour: { value: 0 }, toneMappingExposure: { value: 1 } }, { FULL: 1 });
   }
   free() { if (!this.T) return; for (const t of Object.values(this.T)) for (const q of [].concat(t)) { if (q.depthTexture) q.depthTexture.dispose(); q.dispose(); } this.T = null; }
   run(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.scene, this.cam); }
@@ -134,7 +149,7 @@ export class Draw {
 
   // the eye: wide open indoors at night, narrow in the noon street
   eye(dt, cam) {
-    const gi = this.app.world.gi, b = gi && gi.ready ? gi.brightness(cam.position) : 0.6, want = THREE.MathUtils.clamp(0.36 / Math.pow(Math.max(b, 0.002), 1.08), 0.5, 7);
+    const gi = this.app.world.gi, b = gi && gi.ready ? gi.brightness(cam.position) : 0.6, want = THREE.MathUtils.clamp(0.36 / Math.pow(Math.max(b, 0.002), 1.08), 0.5, 7) * ({ morning: 1.04, evening: 0.76, night: cam.position.y < 3 && cam.position.x > -0.1 && cam.position.x < 16.1 && cam.position.z > -0.1 && cam.position.z < 12.1 ? 0.82 : 1 }[this.app.world.tod] || 1);      // (sunset is shown a little under, the way a camera keeps its colours)
     const s = this.exp == null || dt <= 0 ? 1 : 1 - Math.exp(-dt * (want < this.exp ? 2.6 : 1.5)); if (this.exp == null) this.exp = want; else this.exp += (want - this.exp) * s;
     return this.exp;
   }
@@ -158,10 +173,16 @@ export class Draw {
   }
   render(dt, cam) {
     const r = this.r, w = this.app.world, sc = this.app.scene, e = this.eye(dt, cam);
-    if (w.shadowDue) { w.shadowDue = false; if (this.low) r.shadowMap.needsUpdate = true; else this.sunMap(); this.exp = null; this.eye(0, cam); }
+    if (w.shadowDue) { w.shadowDue = false; if (this.low) { r.shadowMap.needsUpdate = true; this.volDue = true; } else { this.sunMap(); if (this.app.air) this.app.air.volume(this.sun.rt.depthTexture, this.sun.m, false); } this.exp = null; this.eye(0, cam); }
     if (!this.low) { const c = w.sun.shadow.camera, near = cam.position.y < 3 && cam.position.x > -1 && cam.position.x < 16.5; c.far += ((near ? 20 : 80) - c.far) * (dt > 0 ? Math.min(1, dt * 3) : 1); }      // (indoors the shadow map is kept for the room)
-    r.toneMappingExposure = this.exp; if (this.app.mode === 'play') this.mir.frame(cam);
-    if (this.low || !this.T) { r.setRenderTarget(null); r.render(sc, cam); return; }
+    if (this.app.vista) this.app.vista.frame();
+    r.toneMappingExposure = this.exp + 16 * HOUR[w.tod]; if (this.app.mode === 'play') this.mir.frame(cam);
+    this.app.exposed = this.exp;
+    if (this.low || !this.T) {
+      r.setRenderTarget(null); r.render(sc, cam);
+      const s = w.sun.shadow; if (this.volDue && this.app.air && s.map && s.map.depthTexture) { this.volDue = false; this.app.air.volume(s.map.depthTexture, s.matrix, true); }
+      return;
+    }
     const T = this.T, M = this.M, D = this.D, ty = Math.tan(cam.fov * Math.PI / 360), Q = this.quality;
     r.setRenderTarget(T.main); r.clear(); r.render(sc, cam);
     D.uProj.value.set(ty * cam.aspect, ty, 0, 0); D.uNF.value.set(cam.near, cam.far); this.t = (this.t || 0) + dt;
@@ -175,9 +196,12 @@ export class Draw {
     } else M.fin.uniforms.uShaftC.value.setRGB(0, 0, 0);
     let src = T.main; T.b.forEach((t, i) => { M.down.uniforms.tMap.value = src.texture; M.down.uniforms.uPx.value.set(1 / src.width, 1 / src.height); M.down.uniforms.uFirst.value = i ? 0 : e * 0.25; this.run(M.down, t); src = t; });
     for (let i = T.b.length - 2; i >= 0; i--) { M.up.uniforms.tMap.value = src.texture; M.up.uniforms.tAdd.value = T.b[i].texture; M.up.uniforms.uPx.value.set(1 / src.width, 1 / src.height); M.up.uniforms.uMix.value = 0.62; this.run(M.up, T.u[i]); src = T.u[i]; }
-    const f = M.fin.uniforms; f.tBloom.value = src.texture; f.uExp.value = e; f.uT.value = this.t; f.uWarm.value = night ? 0.5 : 1;
+    const f = M.fin.uniforms; f.tBloom.value = src.texture; f.uExp.value = e; f.uT.value = this.t; f.uHour.value = HOUR[w.tod];
+    // (half a sixtieth of a second of shutter, whatever the frame took; none across a cut)
+    const vp = this.vp || (this.vp = new THREE.Matrix4()), pv = this.pv || (this.pv = new THREE.Matrix4()), pp = this.pp || (this.pp = new THREE.Vector3(1e3, 0, 0)); vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    f.uBack.value.copy(vp).invert().premultiply(pv); f.uShut.value = dt > 0 && pp.distanceTo(cam.position) < 0.7 ? Math.min(1, 0.0083 / dt) : 0; pv.copy(vp); pp.copy(cam.position);
     this.run(M.fin, null);
   }
   // the little gate camera
-  plain(cam) { const r = this.r, k = r.toneMapping; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = this.exp; r.setRenderTarget(null); r.render(this.app.scene, cam); r.toneMapping = k; }
+  plain(cam) { const r = this.r, k = r.toneMapping; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = this.exp + 16 * HOUR[this.app.world.tod]; r.setRenderTarget(null); r.render(this.app.scene, cam); r.toneMapping = k; }
 }

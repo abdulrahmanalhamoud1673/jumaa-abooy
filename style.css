@@ -9,6 +9,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #14110d; col
 #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #vignette { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
   background: radial-gradient(ellipse at center, transparent 45%, rgba(120, 0, 0, .75) 100%); }
+/* a lens for the moments the camera holds one face: the room round it goes soft */
+#lens { position: fixed; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .7s, visibility 0s .7s; backdrop-filter: blur(5px);
+  -webkit-mask-image: radial-gradient(34% 74% at 50% 52%, transparent 45%, #000 100%); mask-image: radial-gradient(34% 74% at 50% 52%, transparent 45%, #000 100%); }
+#lens.on { opacity: 1; visibility: visible; transition: opacity .7s; }
 #flash { position: fixed; inset: 0; pointer-events: none; background: #fff; opacity: 0; }
 #flash.on { animation: flash .45s ease-out; }
 @keyframes flash { 0% { opacity: .85 } 100% { opacity: 0 } }
@@ -257,7 +261,7 @@ blockquote .who { display: block; color: var(--gold); font-size: 12px; font-weig
 #chat .ch-in { display: flex; gap: 6px; align-items: center; padding: 6px 8px 8px; background: #e8ddd2; flex: none; }
 #chat .ch-box { flex: 1; background: #fff; border-radius: 18px; padding: 7px 12px; color: #8696a0; font-size: 13px; }
 #chat .ch-mic { width: 36px; height: 36px; border-radius: 50%; background: #1f6f5c; display: grid; place-items: center; font-size: 16px; }
-#chatNote { top: 10px; left: 50%; transform: translate(-50%, -140%); display: flex; gap: 9px; align-items: center; background: rgba(28, 31, 33, .94); color: #fff;
+#chatNote { top: 10px; left: 50%; transform: translate(-50%, calc(-100% - 40px)); display: flex; gap: 9px; align-items: center; background: rgba(28, 31, 33, .94); color: #fff;
   border-radius: 14px; padding: 8px 14px 8px 12px; min-width: min(360px, 70vw); max-width: 80vw; transition: transform .3s; box-shadow: 0 8px 22px rgba(0, 0, 0, .45); }
 #chatNote.show { transform: translate(-50%, 0); } #chatNote b { font-size: 13px; } #chatNote small { display: block; font-size: 12px; opacity: .85; }
 #chatNote div { display: flex; flex-direction: column; }

@@ -164,7 +164,8 @@ export const ACT = {
       if (Math.random() < 0.5) S.fx.emit('steam', { x: 5.0 + Math.random() * 1.6, y: 1.9, z: 1.2 + Math.random() * 0.3 }, { x: 0, y: 0.35, z: 0.25 }, 0.2, 2.2);
       if (every(x, 's', dt, 1.4)) sfx.water({ x: 6, y: 1.5, z: 0.8 });
     },
-    end(S, x) { S.tween(0.35, (k) => S.setCurtain(1 - k)); x.c.visible = true; for (let i = 0; i < 16; i++) S.fx.emit('steam', { x: 5.2 + Math.random() * 1.2, y: 1.2 + Math.random() * 0.8, z: 1.6 }, { x: 0, y: 0.4, z: 0.4 }, 0.3, 2.5); },
+    end(S, x) { S.tween(0.35, (k) => S.setCurtain(1 - k)); x.c.visible = true; for (let i = 0; i < 16; i++) S.fx.emit('steam', { x: 5.2 + Math.random() * 1.2, y: 1.2 + Math.random() * 0.8, z: 1.6 }, { x: 0, y: 0.4, z: 0.4 }, 0.3, 2.5);
+      const a = S.g.app.air; if (a) { for (let i = 0; i < 16; i++) a.wet(5.4 + Math.random() * 1.0, 1.9 + Math.random() * 0.75, 0.12 + Math.random() * 0.2, 0.5); a.feet.set(x.p, { w: 1, s: 1 }); } },      // (dripping, out onto the tiles)
   },
 
   // ---------- bed: snap the blanket straight, smooth it with the palm, plump the pillow and set it ----------
@@ -485,6 +486,7 @@ export const ACT = {
     },
     end(S, x, done) {
       S.sponge.visible = false; S.bucket.position.copy(x.d.bk); S.bucket.rotation.set(0, 0, 0);
+      { const a = S.g.app.air; if (done && a) for (let i = 0; i < 14; i++) a.wet(x.d.surf.x - x.d.side * (0.05 + Math.random() * 0.5), x.d.surf.z + (Math.random() - 0.5) * 1.5, 0.15 + Math.random() * 0.25, 0.45); }
       if (done) { for (const f of S.foam) if (f.visible && Math.abs(f.userData.z - x.d.surf.z) < 1.0) f.visible = false; S.fx.burst('spark', x.d.surf, 14, 1.4, 0.4); }
     },
   },

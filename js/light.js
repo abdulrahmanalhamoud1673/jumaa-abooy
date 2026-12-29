@@ -40,6 +40,10 @@ export const U = {
   giMin: { value: Array.from({ length: NR }, () => new THREE.Vector4()) }, giMax: { value: Array.from({ length: NR }, () => new THREE.Vector4()) }, giN: { value: Array.from({ length: NR }, () => V3(1, 1, 1)) },
   giB0: { value: Array.from({ length: NR }, () => V3()) }, giB1: { value: Array.from({ length: NR }, () => V3()) }, giEye: { value: Array.from({ length: NR }, () => V3()) },
   giLamp: { value: new Float32Array(NR) }, giDim: { value: V3(1, 1, 1) }, giK: { value: 0 }, giSpecK: { value: 0 }, giSpecDim: { value: new THREE.Vector2(1, 1) }, giSky: { value: [V3(), V3()] }, giFill: { value: Array.from({ length: NR }, () => new THREE.Vector4(0, 0, 0, 1)) }, giTime: { value: 0 },
+  giLeaf: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, giDoor: { value: new Float32Array(8) },      // where each leaf stands (hinge, tip) and how far open it is: js/doors.js
+  giNoise: { value: blank2() }, giWet: { value: blank2() }, giWetBox: { value: new THREE.Vector4(0, 0, 1, 1) }, giWetK: { value: 0 },      // the shared noise picture; where the floor is wet (js/air.js)
+  giMenA: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -90, 0, 0.1)) }, giMenB: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -89, 0, 0.1)) }, giMenN: { value: 0 }, giMenL: { value: new THREE.Vector4(0, -50, 0, 0) },      // the people near by, each a capsule from the feet to the head: they stand in the light
+  giHaze: { value: [new THREE.Vector4(0.5, 0.6, 0.8, 40), new THREE.Vector4(0, 0, 0, 330)] }, giSun: { value: V3(0, 1, 0) },      // the air far off: its colour and where it starts, the sun's glow in it and how thick it is
 };
 
 const mipRow = []; { let y = 0; for (const s of SPEC.sizes) { mipRow.push(y); y += s + 2; } mipRow.push(y); }
@@ -50,7 +54,8 @@ const PARS = /* glsl */`
 #define GI_NR ${NR}
 uniform highp sampler3D giA; uniform highp sampler3D giSdf; uniform sampler2D giMap; uniform sampler2D giSpec;
 uniform vec4 giMin[GI_NR]; uniform vec4 giMax[GI_NR]; uniform vec3 giN[GI_NR]; uniform vec3 giB0[GI_NR]; uniform vec3 giB1[GI_NR]; uniform vec3 giEye[GI_NR];
-uniform float giLamp[GI_NR]; uniform vec3 giDim; uniform float giK; uniform float giSpecK; uniform vec2 giSpecDim; uniform vec3 giSky[2]; uniform vec4 giFill[GI_NR];
+uniform float giLamp[GI_NR]; uniform vec3 giDim; uniform float giK; uniform float giSpecK; uniform vec2 giSpecDim; uniform vec3 giSky[2]; uniform vec4 giFill[GI_NR]; uniform vec4 giLeaf[8]; uniform float giDoor[8];
+uniform sampler2D giNoise; uniform sampler2D giWet; uniform vec4 giWetBox; uniform float giWetK; uniform vec4 giHaze[2]; uniform vec3 giSun; uniform vec4 giMenA[6]; uniform vec4 giMenB[6]; uniform int giMenN; uniform vec4 giMenL; float giPool = 0.0;
 struct GiSH { vec3 a; vec3 x; vec3 y; vec3 z; };
 void giFetch( int r, vec3 p, float sec, float w, inout GiSH s ) {
   vec3 N = giN[ r ];
@@ -89,9 +94,21 @@ float giOcclusion( vec3 p, vec3 n ) {
   o += max( 0.0, 0.11 - giDist( p + n * 0.17 ) ) * 1.7; o += max( 0.0, 0.27 - giDist( p + n * 0.34 ) ) * 0.95; o += max( 0.0, 0.52 - giDist( p + n * 0.6 ) ) * 0.42; o += max( 0.0, 0.82 - giDist( p + n * 0.9 ) ) * 0.2;
   return exp( -2.4 * o );
 }
+// from a lamp in one room to a spot in the next: only by the door between them, past the edge of its leaf
+float giThrough( int a, int b, vec2 L, vec2 P ) {
+  int lo = min( a, b ), hi = max( a, b ), k = -1;
+  if ( hi == ${OUTDOOR} ) { if ( lo != 4 ) return 1.0; k = 6; } else if ( hi > ${OUTDOOR} ) return 1.0; else if ( lo < 4 ) { if ( hi != 4 ) return 0.0; k = lo; } else if ( lo == 4 && hi == 5 ) return giDoor[ 4 ]; else if ( lo == 5 && hi == 6 ) k = 5; else return 1.0;
+  if ( giDoor[ k ] < 0.004 ) return 0.0;
+  vec2 A = giLeaf[ k ].xy, e = giLeaf[ k ].zw - A, d = P - L, r = A - L; float q = d.x * e.y - d.y * e.x; if ( abs( q ) < 1e-5 ) return giDoor[ k ];
+  float s = ( r.x * e.y - r.y * e.x ) / q, t = ( r.x * d.y - r.y * d.x ) / q; if ( s < 0.0 || s > 1.0 ) return 1.0;
+  return max( smoothstep( 1.0, 1.0 + 0.05 + 0.3 * ( 1.0 - s ), t ), 1.0 - smoothstep( -0.05, 0.0, t ) );
+}
 // how much of a lamp reaches p: walk towards it through the distance field
 float giLampShadow( vec3 p, vec3 l, vec3 n ) {
   if ( p.x < -0.2 || p.x > 22.2 || p.y > 3.0 || p.z < -0.2 || p.z > 12.2 ) return 1.0;
+  vec2 ms = vec2( ${(MAP.w * MAP.cell).toFixed(2)}, ${(MAP.h * MAP.cell).toFixed(2)} ), mo = vec2( ${MAP.x0.toFixed(1)}, ${MAP.z0.toFixed(1)} );
+  int la = int( texture2D( giMap, ( l.xz - mo ) / ms ).r * 255.0 + 0.5 ), pa = int( texture2D( giMap, ( ( p + n * 0.05 ).xz - mo ) / ms ).r * 255.0 + 0.5 ); float door = 1.0;
+  if ( la != pa ) { door = giThrough( la, pa, l.xz, p.xz ); if ( door < 0.003 ) return 0.0; }
   // (starting clear of the surface itself, which the coarse field cannot tell from something standing on it; the lamp is a
   // wide frosted bowl, so what it throws is wide and soft too)
   p += n * 0.09; vec3 d = l - p; float L = length( d ), s = 1.0; d /= L; float end = L - 0.45, up = max( dot( d, n ), 0.02 ), t = clamp( 0.2 / up, 0.2, end * 0.75 );
@@ -102,8 +119,7 @@ float giLampShadow( vec3 p, vec3 l, vec3 n ) {
   }
   s = clamp( s, 0.0, 1.0 ); s = s * s * ( 3.0 - 2.0 * s );
   // a lamp in the next room comes in by the door or not at all
-  vec2 ms = vec2( ${(MAP.w * MAP.cell).toFixed(2)}, ${(MAP.h * MAP.cell).toFixed(2)} ), mo = vec2( ${MAP.x0.toFixed(1)}, ${MAP.z0.toFixed(1)} );
-  if ( abs( texture2D( giMap, ( l.xz - mo ) / ms ).r - texture2D( giMap, ( p.xz - mo ) / ms ).r ) > 0.002 ) return s * smoothstep( 0.6, 0.95, t / end );      // (a walk that ran out of steps never got there)
+  if ( la != pa ) return door * s * smoothstep( 0.6, 0.95, t / end );      // (a walk that ran out of steps never got there)
   return mix( mix( 0.72, 0.16, smoothstep( 0.35, 0.9, n.y ) ), 1.0, s );      // (walls and ceilings only hint at it: there the coarse field shows)
 }
 void giWhere( vec3 p, vec3 n, out int a, out int b, out float w ) {
@@ -114,6 +130,7 @@ void giWhere( vec3 p, vec3 n, out int a, out int b, out float w ) {
   vec2 u = ( q.xz - vec2( ${MAP.x0.toFixed(1)}, ${MAP.z0.toFixed(1)} ) ) / vec2( ${(MAP.w * MAP.cell).toFixed(2)}, ${(MAP.h * MAP.cell).toFixed(2)} );
   if ( u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0 ) return;
   vec4 m = texture2D( giMap, u ) * 255.0; a = int( m.r + 0.5 ); b = int( m.g + 0.5 ); w = q.y < 2.12 || abs( n.y ) > 0.7 ? m.b / 255.0 : 0.0;
+  int dn = int( m.a + 0.5 ); if ( dn > 0 ) w *= giDoor[ dn - 1 ];
 }
 vec2 giOct( vec3 d ) { d /= abs( d.x ) + abs( d.y ) + abs( d.z ); vec2 e = d.y >= 0.0 ? d.xz : ( 1.0 - abs( d.zx ) ) * vec2( d.x >= 0.0 ? 1.0 : -1.0, d.z >= 0.0 ? 1.0 : -1.0 ); return e * 0.5 + 0.5; }
 vec3 giSpecTap( int layer, vec2 uv, float mip, float lamp ) {
@@ -132,6 +149,48 @@ vec3 giRadiance( int r, vec3 p, vec3 dir, float rough ) {
   vec2 uv = giOct( dir ); float l = clamp( sqrt( rough ) * 1.25 - 0.12, 0.0, 1.0 ) * ${(SPEC.mips - 1).toFixed(1)}, f = floor( l ), lamp = giLamp[ r ];
   return mix( giSpecTap( r, uv, f, lamp ), giSpecTap( r, uv, min( f + 1.0, ${(SPEC.mips - 1).toFixed(1)} ), lamp ), l - f );
 }
+// how much of the light coming from d (up to tmax away) gets past the people: k is how hard their edges are
+float giMenShade( vec3 p, vec3 d, float k, float tmax ) {
+  float s = 1.0;
+  for ( int i = 0; i < GI_MEN; i ++ ) {      // (nothing that branches in here, and never called from inside another loop: Windows' shader compiler chokes on it)
+    vec3 a = giMenA[ i ].xyz, ba = giMenB[ i ].xyz - a, oa = p - a;
+    float od = dot( oa, d ), db = dot( d, ba ), bb = dot( ba, ba ), ob = dot( oa, ba ), q = max( bb - db * db, 1e-4 ), u = clamp( ( ob - od * db ) / q, 0.0, 1.0 ), t = max( u * db - od, 1e-3 );
+    float h = length( oa + d * t - ba * u ) - mix( giMenA[ i ].w, giMenB[ i ].w, u ), v = clamp( k * h / t + 0.5, 0.0, 1.0 );
+    s = min( s, mix( 1.0, v * v * ( 3.0 - 2.0 * v ), smoothstep( tmax, tmax * 0.25, t ) * step( 0.002, t ) ) );
+  }
+  return s;
+}
+// What a plain surface does not do with light, by a word in the material's defines:
+//   THIN k   cloth, leaves, a lampshade: light from behind comes through      SKIN k   it goes in, wanders and comes out red a little past the edge of the shade
+//   COAT k   a hard clear skin over the colour (a washed car on a phone)      GRAIN k  no wall is one flat colour
+#if defined( THIN ) || defined( SKIN ) || defined( COAT )
+#define GI_EXTRA giExtra( directLight, geometryNormal, geometryViewDir, material.diffuseContribution, reflectedLight );
+#endif
+#ifndef THIN_TINT
+#define THIN_TINT vec3( 1.0 )
+#endif
+#if defined( THIN )
+#define GI_BACK -1.0
+#elif defined( SKIN )
+#define GI_BACK -0.4
+#else
+#define GI_BACK 0.0
+#endif
+#if defined( THIN ) || defined( SKIN ) || defined( COAT )
+void giExtra( const in IncidentLight L, const in vec3 N, const in vec3 V, const in vec3 dc, inout ReflectedLight R ) {
+  float nl = dot( N, L.direction );
+  #ifdef THIN
+  R.directDiffuse += L.color * dc * THIN_TINT * RECIPROCAL_PI * THIN * ( max( -nl, 0.0 ) + 0.9 * pow( max( dot( -L.direction, V ), 0.0 ), 5.0 ) * smoothstep( -0.05, 0.2, -nl ) );
+  #endif
+  #ifdef SKIN
+  vec3 w = vec3( 0.40, 0.15, 0.08 ), k = max( max( ( nl + w ) / ( 1.0 + w ), 0.0 ) / ( 1.0 + w ) - max( nl, 0.0 ), 0.0 );
+  R.directDiffuse += L.color * dc * RECIPROCAL_PI * k * vec3( 1.0, 0.55, 0.4 ) * SKIN;
+  #endif
+  #ifdef COAT
+  R.directSpecular += L.color * max( nl, 0.0 ) * pow( max( dot( N, normalize( L.direction + V ) ), 0.0 ), 1400.0 ) * 9.0 * COAT;
+  #endif
+}
+#endif
 `;
 const MAIN = /* glsl */`
 #if defined( RE_IndirectDiffuse ) && defined( STANDARD )
@@ -147,7 +206,18 @@ const MAIN = /* glsl */`
     vec3 giQ = giP + giNg * 0.12;
     giRoom( giRa, giQ, 1.0 - giW, giS ); if ( giW > 0.003 ) giRoom( giRb, giQ, giW, giS );
     vec3 giE = max( vec3( giEval( giS.a.r, vec3( giS.x.r, giS.y.r, giS.z.r ), giNv ), giEval( giS.a.g, vec3( giS.x.g, giS.y.g, giS.z.g ), giNv ), giEval( giS.a.b, vec3( giS.x.b, giS.y.b, giS.z.b ), giNv ) ), 0.0 );
+    if ( giRa < 8 ) giE = mix( dot( giE, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.035, 1.0, 0.925 ), giE, 0.45 );        // (an eye gets used to a red carpet's glow on the walls; a picture shows it as paint)
     if ( giRa < 8 ) giE = mix( giE, max( giS.a, vec3( 0.0 ) ), 0.42 );        // (paint and people scatter more than the bake knows: no wall goes brown while its neighbour is cream)
+    #ifdef THIN
+    giE += THIN_TINT * THIN * 0.85 * max( vec3( giEval( giS.a.r, vec3( giS.x.r, giS.y.r, giS.z.r ), -giNv ), giEval( giS.a.g, vec3( giS.x.g, giS.y.g, giS.z.g ), -giNv ), giEval( giS.a.b, vec3( giS.x.b, giS.y.b, giS.z.b ), -giNv ) ), 0.0 );
+    #endif
+    #ifndef PERSON
+    if ( giMenN > 0 ) {      // somebody between this spot and the side the light mostly comes from
+      const vec3 lu = vec3( 0.3, 0.59, 0.11 ); vec3 gd = vec3( dot( giS.x, lu ), dot( giS.y, lu ), dot( giS.z, lu ) ); float gl = length( gd ), side = clamp( gl / max( dot( giS.a, lu ), 1e-4 ) * 0.8, 0.0, 1.0 );
+      vec3 dd = gd / max( gl, 1e-5 ); dd = normalize( dd + giNg * max( 0.0, 0.35 - dot( dd, giNg ) ) );
+      giE *= mix( 1.0, giMenShade( giP + giNg * 0.02, dd, 1.6, 2.6 ), 0.42 + 0.33 * side );
+    }
+    #endif
     float giO = giOcclusion( giP, giNg );
     // light in a corner has bounced off the corner: keep a little of the surface's own colour in the dark
     vec3 giOc = mix( vec3( giO ), vec3( 1.0 ), diffuseColor.rgb * 0.35 * ( 1.0 - giO ) );
@@ -155,12 +225,53 @@ const MAIN = /* glsl */`
     #ifdef RE_IndirectSpecular
     vec3 giV = normalize( ( vec4( geometryViewDir, 0.0 ) * viewMatrix ).xyz ), giRf = reflect( -giV, giNv );
     float giSO = clamp( pow( clamp( dot( giNv, giV ), 0.0, 1.0 ) + giO, exp2( -16.0 * material.roughness - 1.0 ) ) - 1.0 + giO, 0.0, 1.0 );
-    radiance += giRadiance( giRa, giP, normalize( mix( giRf, giNv, material.roughness * material.roughness * 0.6 ) ), material.roughness ) * giSO * giSpecK;
+    #ifndef THIN
+    radiance += giRadiance( giRa, giP, normalize( mix( giRf, giNv, material.roughness * material.roughness * 0.6 ) ), material.roughness ) * giSO * giSpecK * ( 1.0 + 1.3 * giPool );
+    #endif
+    #ifdef COAT
+    reflectedLight.indirectSpecular += giRadiance( giRa, giP, reflect( -giV, giNg ), 0.03 ) * ( 0.045 + 0.955 * pow( 1.0 - clamp( dot( giNg, giV ), 0.0, 1.0 ), 5.0 ) ) * giSO * giSpecK * COAT;
+    #endif
     #ifdef USE_CLEARCOAT
     clearcoatRadiance += giRadiance( giRa, giP, reflect( -giV, giNg ), material.clearcoatRoughness ) * giSO * giSpecK;
     #endif
     #endif
   }
+#endif
+`;
+
+// before the light is worked out: plaster and tiles that are not one flat colour, and a floor somebody has spilt water on
+const SURFACE = /* glsl */`
+#ifdef STANDARD
+{
+  #ifdef GRAIN
+  vec3 gP = giWorld( - vViewPosition ), gN = abs( ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz ); vec2 gU = gN.y > 0.6 ? gP.xz : gN.x > 0.6 ? gP.zy : gP.xy;
+  float gG = ( texture2D( giNoise, gU * 0.11 ).b * 0.62 + texture2D( giNoise, gU * 0.53 + 0.37 ).b * 0.38 - 0.5 ) * GRAIN;
+  diffuseColor.rgb *= 1.0 + gG; roughnessFactor = clamp( roughnessFactor * ( 1.0 - gG * 1.6 ), 0.03, 1.0 );
+  #endif
+  #ifndef NOWET
+  if ( giWetK > 0.0 ) {
+    vec3 wP = giWorld( - vViewPosition ); vec2 wU = ( wP.xz - giWetBox.xy ) * giWetBox.zw;
+    if ( wP.y < 0.17 && wP.y > -0.25 && wU.x > 0.0 && wU.y > 0.0 && wU.x < 1.0 && wU.y < 1.0 ) {
+      float wR = step( 0.7, ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).y ), wQ = texture2D( giWet, wU ).r, wN = ( texture2D( giNoise, wP.xz * 0.45 ).b - 0.5 ) * 0.6 + ( texture2D( giNoise, wP.xz * 1.9 ).b - 0.5 ) * 0.22, wM = smoothstep( 0.44, 0.53, wQ + wN ) * wR, wD = smoothstep( 0.05, 0.4, wQ + wN * 0.35 ) * wR;
+      #ifdef SOAK
+      wM = 0.0; wD *= 0.85;      // (wool drinks it)
+      #endif
+      // damp stone goes dark; where the water stands it is a mirror with a rounded lip
+      diffuseColor.rgb *= 1.0 - 0.52 * wD - 0.1 * wM; roughnessFactor = mix( mix( roughnessFactor, roughnessFactor * 0.6, wD ), 0.045, wM ); normal = normalize( mix( normal, nonPerturbedNormal, wM * 0.97 ) - vec3( dFdx( wM ), dFdy( wM ), 0.0 ) * 1.6 ); giPool = wM;
+    }
+  }
+  #endif
+}
+#endif
+`;
+// the air between here and there: thin and blue far away, warm towards the sun, thinner up high
+const HAZE = /* glsl */`
+#if defined( USE_FOG ) && defined( STANDARD )
+{
+  vec3 hP = giWorld( - vViewPosition ), hD = hP - cameraPosition; float hL = length( hD ); hD /= max( hL, 1e-3 );
+  float hF = max( hL - giHaze[ 0 ].w, 0.0 ) / giHaze[ 1 ].w * mix( 1.0, 0.62, clamp( hP.y / 60.0, 0.0, 1.0 ) ), hS = max( dot( hD, giSun ), 0.0 );
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, giHaze[ 0 ].rgb + giHaze[ 1 ].rgb * ( 0.35 * pow( hS, 3.0 ) + pow( hS, 14.0 ) ), 1.0 - exp( - pow( hF, 1.35 ) ) );
+}
 #endif
 `;
 
@@ -171,25 +282,37 @@ let installed = false;
 export function install(low) {
   if (installed) return; installed = true;
   const C = THREE.ShaderChunk; steps = low ? 6 : 16;
-  C.lights_pars_begin += `\n#ifdef STANDARD\n#define GI_STEPS ${steps}\n${PARS}\n#endif\n`;
+  C.lights_pars_begin += `\n#ifdef STANDARD\n#define GI_STEPS ${steps}\n#define GI_MEN ${low ? 4 : 6}\n${PARS}\n#endif\n#ifndef GI_EXTRA\n#define GI_EXTRA\n#endif\n#ifndef GI_BACK\n#define GI_BACK 0.0\n#endif\n`;
   C.lights_fragment_begin = C.lights_fragment_begin.replaceAll("directLight.visible && receiveShadow", "directLight.visible");      // (everything stands in the shade of the walls, people too)
   C.lights_fragment_maps += MAIN;
+  C.lights_physical_fragment = SURFACE + C.lights_physical_fragment;
+  C.opaque_fragment += HAZE; C.fog_fragment = `#ifndef STANDARD\n${C.fog_fragment}\n#endif`;
   // The lamps in one plain loop (written out light by light, this takes Windows' shader compiler half a minute), and the
   // walk through the distance field only for those that reach this far.
   const b = C.lights_fragment_begin, p0 = b.indexOf('PointLight pointLight;'), p1 = b.indexOf('#pragma unroll_loop_end', p0) + '#pragma unroll_loop_end'.length;
   C.lights_fragment_begin = b.slice(0, p0) + `PointLight pointLight;
 	#ifdef STANDARD
 	vec3 giLp = giWorld( geometryPosition ), giLn = normalize( ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz );
+	#ifndef PERSON
+	float giMenS = 1.0;      // (people under the lamp of the room you are in)
+	if ( giMenN > 0 && giMenL.w > 0.0 ) { vec3 giTo = giMenL.xyz - giLp; float giLen = length( giTo ); giMenS = mix( 0.25, 1.0, giMenShade( giLp + giLn * 0.02, giTo / giLen, 4.0, giLen ) ); }
+	#endif
 	#endif
 	for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
 		pointLight = pointLights[ i ];
 		getPointLightInfo( pointLight, geometryPosition, directLight );
-		if ( ! directLight.visible || dot( geometryNormal, directLight.direction ) <= 0.0 || directLight.color.r + directLight.color.g + directLight.color.b < 0.002 ) continue;
+		if ( ! directLight.visible || dot( geometryNormal, directLight.direction ) <= GI_BACK || directLight.color.r + directLight.color.g + directLight.color.b < 0.002 ) continue;
 		#ifdef STANDARD
-		if ( giK > 0.0 && pointLight.distance > 7.5 ) directLight.color *= giLampShadow( giLp, giWorld( pointLight.position ), giLn );
+		if ( giK > 0.0 && pointLight.distance > 7.5 ) {
+			vec3 giLw = giWorld( pointLight.position ); directLight.color *= giLampShadow( giLp, giLw, giLn );
+			#ifndef PERSON
+			directLight.color *= mix( 1.0, giMenS, step( dot( giLw - giMenL.xyz, giLw - giMenL.xyz ), 0.04 ) );
+			#endif
+		}
 		#endif
 		RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
-	}` + b.slice(p1);
+		GI_EXTRA
+	}` + b.slice(p1).replaceAll('geometryClearcoatNormal, material, reflectedLight );', 'geometryClearcoatNormal, material, reflectedLight );\n\t\tGI_EXTRA');
   THREE.MeshStandardMaterial.prototype.onBeforeCompile = function (sh) { patch(sh); };
 }
 
@@ -211,15 +334,16 @@ export class GI {
   // the plan of the house: the room each spot belongs to, and through a doorway how far into the next one
   plan(ROOMS) {
     const d = new Uint8Array(MAP.w * MAP.h * 4), ids = this.R.map((r) => r.id), at = (x, z) => { for (const [id, r] of Object.entries(ROOMS)) if (!r.outdoor && x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) return ids.indexOf(id); return OUTDOOR; };
-    for (let j = 0; j < MAP.h; j++) for (let i = 0; i < MAP.w; i++) { const x = MAP.x0 + (i + 0.5) * MAP.cell, z = MAP.z0 + (j + 0.5) * MAP.cell, o = (j * MAP.w + i) * 4; d[o] = d[o + 1] = at(x, z); d[o + 3] = 255; }
+    for (let j = 0; j < MAP.h; j++) for (let i = 0; i < MAP.w; i++) { const x = MAP.x0 + (i + 0.5) * MAP.cell, z = MAP.z0 + (j + 0.5) * MAP.cell, o = (j * MAP.w + i) * 4; d[o] = d[o + 1] = at(x, z); }
     const D = 0.7;
     for (const g of this.w.openings || []) {
+      const dn = this.w.doors.findIndex((q) => q.alongX === g.alongX && Math.abs((g.alongX ? q.z : q.x) - g.at) < 0.1 && Math.abs((g.alongX ? q.x : q.z) - (g.a + g.b) / 2) < 0.1) + 1;
       const n = Math.ceil(D / MAP.cell), a0 = Math.round((g.a - (g.alongX ? MAP.x0 : MAP.z0)) / MAP.cell), a1 = Math.round((g.b - (g.alongX ? MAP.x0 : MAP.z0)) / MAP.cell), c = (g.at - (g.alongX ? MAP.z0 : MAP.x0)) / MAP.cell;
       for (let u = a0; u < a1; u++) for (let k = -n; k < n; k++) {
         const v = Math.floor(c) + k, i = g.alongX ? u : v, j = g.alongX ? v : u; if (i < 0 || j < 0 || i >= MAP.w || j >= MAP.h) continue;
         const s = (v + 0.5 - c) * MAP.cell, x = g.alongX ? MAP.x0 + (u + 0.5) * MAP.cell : g.at, z = g.alongX ? g.at : MAP.z0 + (u + 0.5) * MAP.cell, e = s > 0 ? -0.2 : 0.2;
         const other = g.alongX ? at(x, z + e) : at(x + e, z), t = Math.max(0, 1 - Math.abs(s) / D), o = (j * MAP.w + i) * 4;
-        d[o + 1] = other; d[o + 2] = Math.round(127.5 * t * t * (3 - 2 * t));
+        d[o + 1] = other; d[o + 2] = Math.round(127.5 * t * t * (3 - 2 * t)); d[o + 3] = dn;
       }
     }
     const t = new THREE.DataTexture(d, MAP.w, MAP.h); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; U.giMap.value = t; this.planData = d;
@@ -265,7 +389,7 @@ export class GI {
   update(dt, w) {
     U.giTime.value += dt;
     const L = U.giLamp.value;
-    this.R.forEach((r, i) => { const d = w.devices['light_' + r.id], to = i === OUTDOOR ? 0 : d && d.on ? 1 : 0; L[i] += (to - L[i]) * Math.min(1, dt * 9); });
+    this.R.forEach((r, i) => { const d = w.devices['light_' + r.id], to = i === OUTDOOR ? 0 : d && d.on ? w.lampK || 1 : 0; L[i] += (to - L[i]) * Math.min(1, dt * 9); });
   }
   // how bright it is where the camera stands (for the eye to get used to)
   brightness(p) {

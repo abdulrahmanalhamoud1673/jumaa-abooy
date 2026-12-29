@@ -26,15 +26,11 @@ const twigs = (cols, { n = 30, L = 0.19, W = 0.055, tw = 5, stem = '#5d4a30', se
 };
 function material(tex, { rough = 0.6, sway = 0.03, color = 0xffffff, glow = 0.35, test = 0.42 } = {}) {
   const m = new THREE.MeshStandardMaterial({ map: tex, color, alphaTest: test, roughness: rough, metalness: 0, side: THREE.FrontSide }); m.alphaToCoverage = true; m.userData.uvSize = 1;
+  m.defines.THIN = (glow * 1.5).toFixed(2); m.defines.THIN_TINT = 'vec3( 1.05, 1.12, 0.45 )';      // the sun comes through a leaf yellow-green (js/light.js)
   m.onBeforeCompile = (sh) => {
     patch(sh); sh.uniforms.leafT = U.giTime;
     sh.vertexShader = 'uniform float leafT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec3 w = position; float g = sin( leafT * 0.7 + w.x * 0.21 + w.z * 0.17 ) * 0.5 + 0.7; transformed += vec3( sin( leafT * 1.9 + w.x * 2.1 + w.y * 1.3 ), sin( leafT * 2.6 + w.z * 3.1 ) * 0.4, cos( leafT * 1.6 + w.z * 2.3 + w.y ) ) * ${sway.toFixed(3)} * g; }`);
-    // the sun through a leaf
-    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      #if NUM_SUN_LIGHTS > 0
-      { vec3 L = sunLights[ 0 ].direction; float b = pow( max( dot( -L, geometryViewDir ), 0.0 ), 3.0 ) * ${glow.toFixed(2)} + ${(glow * 0.3).toFixed(2)} * max( -dot( normal, L ), 0.0 ); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3( 1.1, 1.15, 0.5 ) * sunLights[ 0 ].color * b * 0.32 * giLeafSun; }
-      #endif`).replace('void main() {', 'float giLeafSun = 1.0;\nvoid main() {');
   };
   m.customProgramCacheKey = () => 'leaf' + sway + glow; return m;
 }

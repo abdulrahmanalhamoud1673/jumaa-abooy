@@ -184,7 +184,7 @@ export class Roof {
     // the bulb by the stairs
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfff6dd, emissive: 0xffd88a, emissiveIntensity: 0 }));
     bulb.position.copy(w.roofBulb.at); game.scene.add(bulb); this.bulb = bulb;
-    this.light = new THREE.PointLight(0xffd9a0, 0, 7, 2); this.light.position.copy(w.roofBulb.at).add(V(-0.1, -0.05, 0)); game.scene.add(this.light); w.points.push(this.light);
+    this.light = new THREE.PointLight(0xffd9a0, 0, 7, 2); this.light.position.copy(w.roofBulb.at).add(V(-0.1, -0.05, 0)); this.light.visible = false; game.scene.add(this.light); w.points.push(this.light);      // (world.cullLights turns the nearest few on: always the same number, or every surface needs another program)
     // the torch (the dad's, or yours when you hold it for him): a little cone of light
     this.torch = new THREE.SpotLight(0xfff2d0, 0, 6, 0.4, 0.5, 1.5); game.scene.add(this.torch); game.scene.add(this.torch.target);
     this.climb = null; this.dadTrip = null;

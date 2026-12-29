@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['loading', 'title', 'pick', 'week', 'intro', 'pause', 'end'];
 const MOODS = [[0, 'أبوك رايق'], [25, 'أبوك متضايق'], [50, 'أبوك معصّب'], [70, 'أبوك مولّع'], [85, 'الشبشب طالع!'], [97, 'رح ينفجر!!']];
-let captionT = 0, toastT = 0, lastTasks = '', tasksOpen = false, doneT = 0;
+let lensOn = false, captionT = 0, toastT = 0, lastTasks = '', tasksOpen = false, doneT = 0;
 const touchUI = () => document.body.classList.contains('touch');
 
 export const ui = {
@@ -29,6 +29,7 @@ export const ui = {
   carry(text) { $('carry').textContent = text || ''; },
   tokens(n, phone) { $('tokens').textContent = '💚'.repeat(n) + (phone ? '' : ' 📵'); },
   vignette(v) { $('vignette').style.opacity = v; },
+  lens(on) { if (on !== lensOn) { lensOn = on; $('lens').classList.toggle('on', on); } },
   flash() { const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); },
   edge(x, y) { const e = $('edge'); if (x === null) { e.style.display = 'none'; return; } e.style.display = 'flex'; e.style.left = x + 'px'; e.style.top = y + 'px'; },
 

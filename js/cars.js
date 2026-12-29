@@ -382,6 +382,7 @@ export function makeCar(kind = 'sedan', o = {}) {
     hold.add(tire); spin.add(hub); g.add(hold, spin, sag); g.position.set(sx * B.track, S.wheelR, az); group.add(g);
     wheels.push({ g, hold, spin, sag, sx, az, flat: 0 });
   }
+  if (paint.clearcoat === undefined) paint.defines.COAT = '( 1.0 - smoothstep( 0.4, 0.8, roughness ) )';      // (a phone's paint: js/light.js)
   const car = {
     kind, group, body, paint, lens: own.lens, tail: own.tail, wheels, spec: S, track: B.track, half: B.sideX(B.at(0), 0.7), L: S.L, clean: 1, dive: 0, lean: [0, 0, 0],
     // half-width of the body at a height and a place along it (for a sponge, a hand...)

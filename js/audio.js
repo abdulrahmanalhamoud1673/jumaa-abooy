@@ -157,8 +157,29 @@ export const sfx = {
     if (heavy) burst({ freq: 1800, q: 2, d: 0.03, peak: 0.05 * loud, pos, delay: 0.02 });   // sandal slap
   },
   // a handle pressed and a latch let go, the leaf turning on its hinges; and shut: the leaf meeting the frame, the latch dropping in
-  door(pos) { if (!ctx) return; burst({ freq: 2100, q: 5, d: 0.018, peak: 0.1, pos }); burst({ freq: 850, q: 3, d: 0.03, peak: 0.09, pos, delay: 0.04 }); tone(160, { type: 'triangle', a: 0.07, d: 0.22, peak: 0.014, slide: -30, pos, delay: 0.06 }); },
-  doorShut(pos) { if (!ctx) return; burst({ freq: 120, type: 'lowpass', d: 0.1, peak: 0.26, pos }); burst({ freq: 1700, q: 5, d: 0.02, peak: 0.08, pos, delay: 0.035 }); },
+  // a cupboard, a washing machine: a small door
+  door(pos) { if (!ctx) return; burst({ freq: 2100, q: 5, d: 0.018, peak: 0.1, pos }); burst({ freq: 850, q: 3, d: 0.03, peak: 0.09, pos, delay: 0.04 }); tone(160, { type: 'triangle', a: 0.07, d: 0.22, peak: 0.014, slide: -30, pos, delay: 0.08 }); },
+  latch(pos, soft) {
+    if (!ctx) return; const k = soft ? 0.3 : 1;
+    burst({ freq: 2300, q: 6, d: 0.014, peak: 0.13 * k, pos }); tone(410, { type: 'triangle', a: 0.004, d: 0.05, peak: 0.03 * k, slide: -120, pos });
+    burst({ freq: 950, q: 4, d: 0.026, peak: 0.13 * k, pos, delay: 0.06 }); burst({ freq: 3300, q: 7, d: 0.012, peak: 0.08 * k, pos, delay: 0.075 });
+  },
+  // dry hinges: a string of little catches, faster in the middle of the swing
+  creak(pos, loud = 0.5, len = 1) { if (!ctx) return; const n = Math.round(13 * len), base = 300 + Math.random() * 130; for (let i = 0; i < n; i++) { const u = i / n; if (Math.random() < 0.25) continue; tone(base * (1 + 0.5 * Math.sin(u * 3.1)) * (0.96 + Math.random() * 0.08), { type: 'sawtooth', a: 0.004, d: 0.026, peak: 0.016 * loud * Math.sin(u * 3.1 + 0.05), pos, delay: 0.05 + len * (0.42 * u + 0.05 * Math.sin(u * 6)) }); } },
+  doorShut(pos, soft) {
+    if (!ctx) return; const k = soft ? 0.22 : 1;
+    burst({ freq: 130, type: 'lowpass', d: 0.13, peak: 0.42 * k, pos }); tone(88, { type: 'sine', d: 0.12, peak: 0.16 * k, slide: -25, pos }); burst({ freq: 620, q: 1.2, d: 0.03, peak: 0.12 * k, pos, delay: 0.004 });
+    burst({ freq: 1900, q: 6, d: 0.018, peak: 0.13 * k, pos, delay: 0.045 }); burst({ freq: 3000, q: 7, d: 0.01, peak: 0.07 * k, pos, delay: 0.058 });
+  },
+  // flung open against its stop: the blow, the leaf shuddering, the panes and the hinges after it, the hall giving it back
+  doorSlam(pos) {
+    if (!ctx) return;
+    burst({ freq: 95, type: 'lowpass', d: 0.3, peak: 1.0, pos, ref: 4 }); tone(62, { type: 'sine', d: 0.34, peak: 0.55, slide: -18, pos, ref: 4 }); burst({ freq: 850, q: 0.7, d: 0.055, peak: 0.62, pos, ref: 4 }); burst({ freq: 2600, q: 0.8, d: 0.03, peak: 0.3, pos, ref: 4 });
+    for (let i = 0; i < 5; i++) burst({ freq: 380 + i * 70, q: 3, d: 0.03, peak: 0.2 * (1 - i / 6), pos, delay: 0.06 + i * 0.034, ref: 4 });
+    burst({ freq: 420, q: 0.6, a: 0.05, d: 0.6, peak: 0.09, pos, delay: 0.09, ref: 6 }); for (let i = 0; i < 3; i++) burst({ freq: 3900, q: 9, d: 0.03, peak: 0.05, pos, delay: 0.1 + i * 0.05, ref: 4 });
+  },
+  // knuckles, or the flat of the fist
+  knock(pos, n = 3, hard = false) { if (!ctx) return; for (let i = 0; i < n; i++) { const d = i * (hard ? 0.17 : 0.2); burst({ freq: hard ? 150 : 330, type: 'lowpass', d: hard ? 0.12 : 0.06, peak: hard ? 0.95 : 0.5, pos, delay: d, ref: 4 }); burst({ freq: hard ? 700 : 1300, q: 2, d: 0.03, peak: hard ? 0.35 : 0.24, pos, delay: d, ref: 4 }); if (hard) burst({ freq: 420, q: 3, d: 0.05, peak: 0.16, pos, delay: d + 0.045, ref: 4 }); } },
   click() { if (!ctx) return; burst({ freq: 2600, q: 3, d: 0.025, peak: 0.25 }); },
   pick() { if (!ctx) return; tone(520, { d: 0.08, peak: 0.16 }); tone(780, { d: 0.1, peak: 0.14, delay: 0.06 }); },
   done() { if (!ctx) return; [523, 659, 784, 1046].forEach((f, i) => tone(f, { type: 'triangle', d: 0.22, peak: 0.16, delay: i * 0.08 })); },

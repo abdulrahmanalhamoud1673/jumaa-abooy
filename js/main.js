@@ -5,6 +5,9 @@ import { A, loadAll } from './assets.js';
 import { World, ROOMS, H } from './world.js';
 import { GI, U as LIGHT, install as installLight } from './light.js';
 import { Draw } from './draw.js';
+import { Air } from './air.js';
+import { Pigeons } from './pigeons.js';
+import { Vista } from './vista.js';
 import { Title } from './title.js';
 import { Character } from './char.js';
 import { Game } from './game.js';
@@ -24,7 +27,7 @@ if (touchDevice) document.body.classList.add('touch');
 const prMax = Math.min(devicePixelRatio || 1, 2);
 let pr = low ? Math.min(prMax, 1.5) : prMax, ftAvg = 25, prHold = 3000;
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: low, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -46,7 +49,7 @@ function fit() {
   const w = innerWidth || 1280, h = innerHeight || 720;
   if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) {
     renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.fov = w < h ? 78 : 62; camera.updateProjectionMatrix();
+    camera.aspect = w / h; if (!(app.mode === 'play' && app.game && app.game.player && app.game.player.fp)) camera.fov = w < h ? 78 : 62; camera.updateProjectionMatrix();
     if (app.look) app.look.size(canvas.width, canvas.height);
   }
 }
@@ -68,7 +71,7 @@ const app = {
   },
   setLow(v, remember = true) {
     low = v; if (remember) localStorage.setItem('jumaa.low', v ? '1' : '0'); pr = v ? Math.min(prMax, 1.5) : prMax; this.world.setLow(v);
-    app.look.setLow(v); fit();
+    app.look.setLow(v); app.air.setLow(v); fit();
     scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
   },
 };
@@ -126,7 +129,7 @@ async function boot() {
   const gi = new GI(app.world, ROOMS, H);
   try { if (!q.has('nogi')) await gi.load(); } catch (e) { console.warn('no baked light', e); }
   app.world.gi = gi; app.world.setTime('day');
-  app.look = new Draw(app, low); app.title = new Title(app);
+  app.look = new Draw(app, low); app.air = new Air(app); app.pigeons = new Pigeons(app); app.vista = new Vista(app); app.title = new Title(app);
   for (const key of Object.keys(A.models)) {
     const c = new Character(key, { scale: key === 'big' ? 0.93 : 1 });
     scene.add(c.root); app.chars[key] = c;
@@ -191,22 +194,27 @@ function frame(dt) {
     if (input.pressed.has('pause')) pause(!g.paused);
     g.update(dt);
     if (!g.paused) g.player.camera(camera, dt);
+    g.player.eyes.heads(!g.player.fp || !!g.player.showHead);
     if (g.shake > 0) { g.shake -= dt; camera.position.x += (Math.random() - 0.5) * 0.09; camera.position.y += (Math.random() - 0.5) * 0.09; }
   } else if (app.mode === 'play' && g.over) {
+    if (g.player) g.player.eyes.heads(true);
     // the day is over but the scene keeps breathing behind the report card
     for (const c of Object.values(app.chars)) c.update(dt);
   } else if (app.menuOn) {
+    if (g.player) g.player.eyes.heads(true);
     menuT += dt; const ti = app.title, out = !ti.inside;
     for (const c of Object.values(app.chars)) c.update(dt);
     if (ti.on) ti.update(dt, camera); else { camera.position.set(8.0 + Math.sin(menuT * 0.18) * 0.6, 1.5, 11.0); camera.lookAt(8.0, 1.22, 8.5); }
     if (g.city) g.city.ambient(dt, camera, out); w.cityFarGroup.visible = out; if (w.market) w.market.group.visible = out;
     app.chars.dad.look = camera.position;
   }
+  ui.lens(app.mode === 'play' && g.active && !!g.player.camOverride);
   camera.getWorldDirection(V);
   setListener(camera.position, V.x, V.z);
   if (w.gi && w.gi.ready) w.gi.update(dt, w);
   w.sky.update(dt, camera);
   { const seg = app.mode === 'play' && g.seg; w.details.update(dt, seg && seg.clock ? seg.clock[0] + (seg.clock[1] - seg.clock[0]) * Math.min(1, g.segT / seg.time) : new Date().getHours() * 60 + new Date().getMinutes()); }
+  app.air.frame(dt, camera); app.pigeons.update(app.mode === 'play' && g.paused ? 0 : dt, camera, !!(w.cityFarGroup && w.cityFarGroup.visible));
   app.look.render(dt, camera);
   // the gate camera: the same scene again, small, inside its frame in the corner
   const st = g && g.street;

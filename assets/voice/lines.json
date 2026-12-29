@@ -1,1287 +1,3469 @@
 {
-  "speakers": {
-    "dad": {
-      "voice": "Algenib",
-      "profile": "Abu Saif, a Jordanian father in his fifties: deep, rough voice, short temper, heart of gold",
-      "scene": "At home in Amman, Jordan. He patrols the house and finds something to be angry about in every room.",
-      "styles": {
-        "yell": "The raw, real shouting of an angry Arab dad scolding his kids. Loud, sharp, exasperated, fast. Like real life, never like a narrator or a news anchor.",
-        "call": "Shouting an order from another room so the whole house hears it. Loud, impatient, drawn-out vowels on the key word.",
-        "mutter": "Low grumbling to himself, tired and fed up, half under his breath, slow.",
-        "lecture": "A stern, slow-burning father's lecture. Starts controlled and heavy, each sentence more indignant than the last, wagging a finger.",
-        "chase": "Furious and out of breath while chasing his kid around the house with a slipper in his hand. Explosive, short shouts.",
-        "narr": "Grumpy, loud announcements to the whole family, as if giving orders for the day.",
-        "whisper": "A threatening hiss through a fake smile, whispering so the guests in the room do not hear. Quiet but furious.",
-        "sleepy": "Just woken from a nap: groggy, hoarse, confused and angry about it.",
-        "warm": "Rare tenderness: calm, tired, quietly affectionate, a little embarrassed to show it.",
-        "pleased": "Grudgingly satisfied. Calm, short, a hint of pride he tries to hide.",
-        "sarcastic": "Dripping sarcasm: a fed-up Arab dad mocking his kids with fake admiration. Drawn-out, sing-song mockery on the first words, then a sharp snap at the end. Loud and theatrical, never flat.",
-        "smug": "Up to no good and loving it: low, quiet, deeply satisfied with his own mischief, a held-back chuckle in the voice, talking to himself under his breath.",
-        "innocent": "Shouting back across the street with exaggerated fake innocence, hand on heart, enjoying every word. Loud, wide-eyed, a little too sweet to be believed."
-      }
-    },
-    "mom": {
-      "voice": "Sulafat",
-      "profile": "Um Saif, a Jordanian mother in her forties: warm, tired, the family's peacemaker",
-      "scene": "In the kitchen at home in Amman, cooking, while her husband shouts in the next room.",
-      "styles": {
-        "warm": "Warm, tender, motherly, a little tired. Natural home speech, not acted.",
-        "firm": "Firm and protective, standing up to her husband to defend the kids. Raised voice, fast.",
-        "hush": "An urgent whispered warning to her kids so the father does not hear.",
-        "cringe": "The famous dramatic Jordanian mother: sighing, sing-song guilt-tripping, mock threats, rolling her eyes in her voice, over the top but loving underneath, very funny. Loud and fast, drawn-out vowels on the guilt."
-      }
-    },
-    "sis": {
-      "voice": "Leda",
-      "profile": "Salma, a 12-year-old Jordanian girl: the family snitch, smug and sing-song",
-      "scene": "At home. She has just caught her brother doing something he should not.",
-      "styles": {
-        "snitch": "A girl yelling for her dad to come look, loud, gleeful, tattling, drawn-out 'babaaa'.",
-        "smug": "Smug, teasing, sing-song little sister.",
-        "whine": "Whiny, defensive, on the edge of tears."
-      }
-    },
-    "kid": {
-      "voice": "Puck",
-      "profile": "Hammoudeh, a 7-year-old Jordanian boy: tiny agent of chaos with a high, squeaky voice",
-      "scene": "Running around the house touching everything he is not supposed to.",
-      "styles": {
-        "imp": "A giggling, mischievous little boy, high-pitched, breathless with excitement.",
-        "whine": "A little boy crying and protesting that it was not him."
-      }
-    },
-    "big": {
-      "voice": "Achird",
-      "profile": "Saif, a lazy 16-year-old Jordanian teenager who never looks up from his game",
-      "scene": "Slumped in his room playing PlayStation.",
-      "styles": {
-        "lazy": "Bored, flat, mumbling teenager who cannot be bothered.",
-        "whine": "A teenager protesting loudly that he is being blamed unfairly.",
-        "snitch": "A teenager calling out to his dad to tell on his sibling, smug."
-      }
-    },
-    "uncle": {
-      "voice": "Charon",
-      "profile": "Abu Firas, a loud, jovial Jordanian uncle in his sixties visiting for coffee",
-      "scene": "Sitting in the guest salon, sipping Arabic coffee.",
-      "styles": {
-        "jolly": "Booming, hearty, over-friendly guest. Laughs easily."
-      }
-    },
-    "rider": {
-      "voice": "Zubenelgenubi",
-      "profile": "Captain from talabat, a friendly young Jordanian delivery rider in his twenties: quick, polite, a little out of breath from the ride",
-      "scene": "At the front gate of a family house in Amman, holding a takeaway bag, his scooter ticking over behind him.",
-      "styles": {
-        "polite": "Friendly, quick and polite at a front gate, a little out of breath, upbeat, like a real delivery rider in a hurry."
-      }
-    },
-    "aunt": {
-      "voice": "Gacrux",
-      "profile": "Um Firas, a nosy, sweet Jordanian auntie in her fifties",
-      "scene": "Sitting in the guest salon.",
-      "styles": {
-        "sweet": "Syrupy sweet, nosy auntie, drawn-out compliments."
-      }
-    },
-    "gasman": {
-      "voice": "Alnilam",
-      "profile": "Abu Ali, the neighbourhood gas-cylinder man in Amman, in his forties: hoarse, quick, matter-of-fact, friendly, tired from lifting cylinders all day",
-      "scene": "At the gate of a family house in Amman, a full gas cylinder at his feet, his blue pickup behind him playing Fur Elise.",
-      "styles": {
-        "street": "A Jordanian gas delivery man at a house gate: hoarse, quick, friendly, matter-of-fact, slightly out of breath from carrying a heavy cylinder."
-      }
-    },
-    "vegman": {
-      "voice": "Fenrir",
-      "profile": "Abu Ahmad, the vegetable seller who drives his pickup through the neighbourhood in Amman, in his fifties: loud, cheerful, cheeky, a born salesman",
-      "scene": "In a residential lane in Amman, at the back of his pickup loaded with crates of tomatoes, cucumbers and watermelons, a loudspeaker on the cab roof.",
-      "styles": {
-        "barker": "Shouting his wares into a loudspeaker like the real vegetable vendors in Amman: loud, sing-song, long drawn-out vowels, rhythmic and cheerful, a little nasal, with pauses between the calls.",
-        "talk": "Talking to a customer at the back of his pickup: friendly, quick, a bit cheeky, haggling good-naturedly."
-      }
-    },
-    "abed": {
-      "voice": "Iapetus",
-      "profile": "Abu al-Abd, a Jordanian corner-shop owner in his sixties: slow, warm, gravelly, nosy and very funny, knows everybody in the street",
-      "scene": "Behind the counter of his small supermarket in Amman, talking to the neighbour kid.",
-      "styles": {
-        "talk": "Relaxed Jordanian neighbourhood shopkeeper: teasing, affectionate, unhurried, a smile in the voice, a little gravel. Natural speech.",
-        "grumble": "Mock complaint, sighing, dry humour, still friendly."
-      }
-    },
-    "boy": {
-      "voice": "Puck",
-      "profile": "A nine-year-old Jordanian boy playing football in the street: loud, cheeky, out of breath",
-      "scene": "In a residential street in Amman, playing with a ball between two stones.",
-      "styles": {
-        "shout": "A boy shouting across the street to his friends, excited, out of breath, playful."
-      }
-    }
+ "speakers": {
+  "dad": {
+   "voice": "Algenib",
+   "profile": "Abu Saif, a Jordanian father in his fifties: deep, rough voice, short temper, heart of gold",
+   "scene": "At home in Amman, Jordan. He patrols the house and finds something to be angry about in every room.",
+   "styles": {
+    "yell": "The raw, real shouting of an angry Arab dad scolding his kids. Loud, sharp, exasperated, fast. Like real life, never like a narrator or a news anchor.",
+    "call": "Shouting an order from another room so the whole house hears it. Loud, impatient, drawn-out vowels on the key word.",
+    "mutter": "Low grumbling to himself, tired and fed up, half under his breath, slow.",
+    "lecture": "A stern, slow-burning father's lecture. Starts controlled and heavy, each sentence more indignant than the last, wagging a finger.",
+    "chase": "Furious and out of breath while chasing his kid around the house with a slipper in his hand. Explosive, short shouts.",
+    "narr": "Grumpy, loud announcements to the whole family, as if giving orders for the day.",
+    "whisper": "A threatening hiss through a fake smile, whispering so the guests in the room do not hear. Quiet but furious.",
+    "sleepy": "Just woken from a nap: groggy, hoarse, confused and angry about it.",
+    "warm": "Rare tenderness: calm, tired, quietly affectionate, a little embarrassed to show it.",
+    "pleased": "Grudgingly satisfied. Calm, short, a hint of pride he tries to hide.",
+    "sarcastic": "Dripping sarcasm: a fed-up Arab dad mocking his kids with fake admiration. Drawn-out, sing-song mockery on the first words, then a sharp snap at the end. Loud and theatrical, never flat.",
+    "smug": "Up to no good and loving it: low, quiet, deeply satisfied with his own mischief, a held-back chuckle in the voice, talking to himself under his breath.",
+    "innocent": "Shouting back across the street with exaggerated fake innocence, hand on heart, enjoying every word. Loud, wide-eyed, a little too sweet to be believed.",
+    "bedtime": "Standing in the dark doorway of his child's bedroom at night, sure the child is asleep: very quiet, low, close to a whisper, tired, full of love he never shows by day. Slow. Short pauses."
+   }
   },
-  "lines": {
-    "dad.idle": { "who": "dad", "style": "yell", "t": [
-      "شو هالوقفة؟ ما في شغل بهالبيت؟!",
-      "واقفين زي الصنم! تحركوا!",
-      "شو، بدك عزومة؟ يلا عالشغل!",
-      "البيت كله شغل وأنا شايف ناس واقفة!",
-      "يلا يلا يلا! مش فاضيين نتفرج عالحيطان!",
-      "أنا بعمرك كنت شايل البيت عراسي!",
-      "شو، خلص كل الشغل؟ ولا مستنيين الفرج؟",
-      "هاظ اللي فالحين فيه… الوقفة!" ] },
-    "dad.run": { "who": "dad", "style": "yell", "t": [
-      "لا تركضوا بالبيت! هاد بيت مش ملعب!",
-      "شوي شوي! رح تكسّروا البيت!",
-      "مين اللي بيركض؟! البيت بيهتز!",
-      "امشوا زي العالم والناس!",
-      "ولك شو صاير؟ حريقة؟! ليش الركض؟",
-      "البلاط مش ببلاش! شوي شوي!" ] },
-    "dad.khilfe": { "who": "dad", "style": "yell", "t": [
-      "تفو! تفو على هيك خلفة!",
-      "هاي خلفة هاي؟! يا ريتني جبت كيس بطاطا، عالقليلة بنقليه!",
-      "تفو عليك وعلى اللي خلّفك!… استنى، أنا اللي خلّفتك!",
-      "أنا بعمرك كنت فاتح بيت! وإنت مش عارف تفتح شبّاك!",
-      "ابن أبو خليل صار مهندس! وإنت؟ مهندس كنباية!",
-      "عشرين سنة تربية… وبالآخر طلع معي هيك؟ رجّعولي مصاريّ!",
-      "لو زرعت بدالك زيتونة، كان هسا عندي زيت وزيتون!",
-      "تفو! الله يسامحني بس… تفو كمان مرة!",
-      "يا خسارة الأكل اللي أكلته، يا خسارة!",
-      "هاظ جيل؟ هاظ مش جيل، هاظ عقاب من ربنا!" ] },
-    "dad.company": { "who": "dad", "style": "sarcastic", "t": [
-      "لو إنتو بتشتغلوا بهالحكي… لازم تشتغلوا بشركة إنتو!",
-      "ما شاء الله عالتنظير! روحوا افتحوا شركة استشارات!",
-      "لو شغلكم قد حكيكم، كان صرتوا مدرا شركات!",
-      "بالشركة هيك شغل؟ من أول يوم بيطردوكم! وأنا لسا مستحملكم!",
-      "هون مش شركة! ما في إجازات ولا استراحة غدا!",
-      "بدك راتب كمان؟ قدّم استقالتك من هالبيت أحسنلك!",
-      "أنا المدير هون! والدوام أربعة وعشرين ساعة!",
-      "شو هاظ، اجتماع مجلس إدارة؟ قوم اشتغل وإنت ساكت!" ] },
-    "dad.car.spot": { "who": "dad", "style": "yell", "t": [
-      "مين هاظ اللي صافف على باب داري؟!",
-      "ولك هاي دار ولا كراج البلدية؟!",
-      "صافف عالباب؟! طيب… طيب. هسا بفرجيك." ] },
-    "dad.car.sneak": { "who": "dad", "style": "smug", "t": [
-      "هسا بعلّمك وين تصف…",
-      "ولا حدا شايف؟… منيح." ] },
-    "dad.car.do": { "who": "dad", "style": "smug", "t": [
-      "تسسسس… آآآه، أحلى صوت بالدنيا.",
-      "خُد نفَس… نفَس عميق يا حبيبي.",
-      "هيك… على مهلك… فضّي همومك." ] },
-    "dad.car.done": { "who": "dad", "style": "smug", "t": [
-      "هيك بتتعلم تصف على باب الناس.",
-      "وهاي كمان درس ببلاش.",
-      "المرة الجاي بنفّسلك الأربعة." ] },
-    "dad.car.hush": { "who": "dad", "style": "whisper", "t": [
-      "إنت ما شفت إشي! مفهوم؟!",
-      "ولا كلمة لأمك! هاي بيناتنا.",
-      "شو بتطّلع؟ كنت بفحص الهوا!" ] },
-    "dad.car.deny": { "who": "dad", "style": "innocent", "t": [
-      "مش أنا! اسأل ولاد الحارة!",
-      "أنا؟! أنا كنت بصلّي!",
-      "عجلك منفّس؟ يا حرام… الله يعوّض عليك!",
-      "صُف عند باب داركم المرة الجاي!" ] },
-    "dad.study": { "who": "dad", "style": "pleased", "t": [
-      "آه… هيك بدي إياك. كمّل.",
-      "ادرس، ادرس… بكرا بتصير دكتور وبتعالجني ببلاش.",
-      "ما شاء الله… بس لا تنغرّ.",
-      "أول مرة بشوفك فاتح كتاب! وين الكاميرا؟",
-      "برافو… بس الكتاب مقلوب يابا.",
-      "هيك الرجال… الدراسة قبل كل إشي." ] },
-    "dad.cam": { "who": "dad", "style": "yell", "t": [
-      "شايفك عالكاميرا! لا تفكّر حالك مخبّى!",
-      "الكاميرا ما بتكذب يا حبيبي!",
-      "أنا قاعد هون وشايف كل إشي… كل إشي!",
-      "ركّبت الكاميرات عشانك إنت بالذات!",
-      "ابتسم… إنت عالكاميرا!" ] },
-    "dad.talabat": { "who": "dad", "style": "yell", "t": [
-      "طلبات؟! هاد اللي شاطر فيه… بس توكل وتنام!",
-      "أكل جاهز؟! وأمك طابخة مقلوبة جوّا؟!",
-      "كل يوم طلبات طلبات! مصاري أبوك ببلاش؟!",
-      "بتوكل… طخ… وبتنام! هاي كل حياتك!",
-      "الأكل الجاهز كله زيت ومرض! تفو!",
-      "إحنا بعمرك كنا نوكل خبز وزيت وزعتر ونحمد ربنا!",
-      "الدليفري صار يعرف دارنا أكثر من خوالك!" ] },
-    "rider.hi": { "who": "rider", "style": "polite", "t": [
-      "مسا الخير! طلبات… الأوردر جاهز.",
-      "يعطيك العافية، طلبك وصل!",
-      "طلبات! مين صاحب الأوردر؟" ] },
-    "rider.give": { "who": "rider", "style": "polite", "t": [
-      "تفضّل يا غالي، بالصحة والعافية.",
-      "صحتين! ولا تنسى تقيّمنا خمس نجوم.",
-      "الحساب مدفوع… يلا بالهنا." ] },
-    "rider.wait": { "who": "rider", "style": "polite", "t": [
-      "ألو؟ أنا واقف عالباب يا غالي.",
-      "يا جماعة… الطلبات عالباب!" ] },
-    "rider.leave": { "who": "rider", "style": "polite", "t": [
-      "تركتلك الطلب معلّق عالباب… سلام!" ] },
-    "dad.phone.bath": { "who": "dad", "style": "yell", "t": [
-      "حتى بالحمّام؟! التلفون معك بالحمّام؟!",
-      "صارلك ساعة بالحمّام… أكيد مش عم تتحمّم!",
-      "الحمّام للحمّام! مش مكتب تيك توك!",
-      "المي سخنت وبردت… وإنت لسا بتقلّب!" ] },
-    "dad.phone.bed": { "who": "dad", "style": "yell", "t": [
-      "نايم وعيونك بالشاشة؟! بكرا بتلبس نظارة قد كعب الكاسة!",
-      "حاضن التلفون زي الدبدوب! نام يا زلمة!",
-      "التخت للنوم… مش للسكرول!",
-      "ضو الشاشة بوجهك زي الكشّاف! شو عم تشوف؟" ] },
-    "dad.phone.again": { "who": "dad", "style": "yell", "t": [
-      "كمان مرة؟! قلتلك نزّل هالتلفون!",
-      "كم مرة بدي أعيدها؟ التلفون! التلفون!",
-      "هاي ثالث مرة! المرة الجاية بيصير التلفون إلي!",
-      "إنت ما بتسمع؟ ولا التلفون سادّ دانيك؟!" ] },
-    "dad.phone.chore": { "who": "dad", "style": "yell", "t": [
-      "الجلي مستنيك… وإنت مستني لايكات!",
-      "أمك بتنادي من ساعة وإنت عالتلفون!",
-      "الشغل مكدّس وحضرتك بتتشات!",
-      "خلّص شغلك… وبعدين احكي مع الدنيا كلها!" ] },
-    "dad.phone.kid": { "who": "dad", "style": "yell", "t": [
-      "ثمن سنين وعندك تلفون؟! أنا بعمرك كان عندي حجر وعصاية!",
-      "مين عطاك التلفون؟! أمك؟! أكيد أمك!",
-      "نزّل التلفون يا ولد! بدك تصير يوتيوبر؟!" ] },
-    "dad.phone.sis": { "who": "dad", "style": "warm", "t": [
-      "يا بابا… نزّلي التلفون شوي، عيونك حلوين.",
-      "حبيبتي، التلفون ما بيطير… بس الوقت بيطير.",
-      "يلا يا شاطرة، التلفون عالطاولة وروحي ساعدي أمك." ] },
-    "dad.ps.again": { "who": "dad", "style": "yell", "t": [
-      "رجعت عاللعبة؟! والله لأقصّ الشريط!",
-      "هاي ثاني مرة! البلايستيشن رايح عالسوق!",
-      "مين الأب هون؟ أنا ولا الجويستك؟!" ] },
-    "dad.ps.night": { "who": "dad", "style": "yell", "t": [
-      "نص الليل وبتلعب فيفا؟! بكرا المدرسة!",
-      "الناس نايمة وإنت بتسجّل جوالات؟!",
-      "صوت اللعبة واصلني لآخر البيت! نام!" ] },
-    "dad.light.bath": { "who": "dad", "style": "yell", "t": [
-      "ضو الحمّام شغّال من الصبح! مين ساكن فيه؟!",
-      "الحمّام مضوّي والشفّاط شغّال… هاد فندق؟!",
-      "طلعتوا من الحمّام وتركتوا الضو… زي كل مرة!" ] },
-    "dad.light.kitchen": { "who": "dad", "style": "yell", "t": [
-      "المطبخ مضوّي وما حدا بيطبخ! الضو بيطبخ لحاله؟!",
-      "مين ترك ضو المطبخ؟! الصراصير بتتعشّى؟!" ] },
-    "dad.light.day": { "who": "dad", "style": "yell", "t": [
-      "الشمس فاتحة الدنيا وإنتو مشعلين الضو!",
-      "الضو بالنهار؟! خلّيتوا الشمس تستحي!",
-      "افتحوا البرداية! ربنا عاطينا شمس ببلاش!" ] },
-    "dad.fridge.night": { "who": "dad", "style": "yell", "t": [
-      "نص الليل وفاتح الثلاجة؟! جوعان من الأحلام؟",
-      "شو بتدوّر بهالوقت؟ الثلاجة نامت!",
-      "مسكتك! حرامي الثلاجة الليلي!" ] },
-    "dad.fridge.long": { "who": "dad", "style": "yell", "t": [
-      "صارلك ساعة فاتحها! بتحفظ اللي جوّاها؟!",
-      "سكّر يا زلمة! صار عندي ثلج بالمطبخ!",
-      "شو بتستنى؟ الأكل يطلعلك لحاله؟!" ] },
-    "dad.idle.near": { "who": "dad", "style": "sarcastic", "t": [
-      "شو بتطلّع فيّ؟ في إشي بوجهي؟",
-      "واقف فوق راسي ليش؟ بدك مصاري؟ ما في!",
-      "شو، جاي تتفرّج عليّ؟ أنا مش تلفزيون!",
-      "إذا بدك إشي احكي… وإذا ما بدك روح اشتغل!" ] },
-    "dad.idle.kitchen": { "who": "dad", "style": "sarcastic", "t": [
-      "واقف بالمطبخ؟ يا ريت بتطبخ!",
-      "المطبخ مش مكان تأمّل! امسك صحن واجلي!",
-      "أمك تعبانة وإنت واقف تشمّ الطبيخ؟" ] },
-    "dad.idle.yard": { "who": "dad", "style": "sarcastic", "t": [
-      "واقف بالحوش زي حارس العمارة!",
-      "الحوش بدّه كنس… مش بدّه تمثال!" ] },
-    "dad.run.kid": { "who": "dad", "style": "yell", "t": [
-      "على مهلك يا ولد! بتفتح راسك وبتقعدني بالطوارئ!",
-      "ولك وقّف! مفكّر حالك ميسي؟!",
-      "شوي شوي يا حبيبي… الحيط ما بيتحرّك!" ] },
-    "dad.sneak.near": { "who": "dad", "style": "yell", "t": [
-      "شو مالك ماشي ورا ظهري؟ شو ناوي؟",
-      "حاسس فيك… شامم ريحة مصيبة!",
-      "لا تمشي حولي زي القطط! أنا مش فار!" ] },
-    "dad.eat": { "who": "dad", "style": "yell", "t": [
-      "بتوكل قدّام التلفزيون؟ والفتافيت عالكنباية؟!",
-      "قبل الغدا بتوكل؟ وبعدين بتقول مش جوعان!",
-      "كُل… كُل… وبعدين قول ليش البنطلون ضيّق!",
-      "لمين هالأكل؟ إلك لحالك؟ وأبوك؟!",
-      "تاكل وتنام… تاكل وتنام… هاي حياة؟!" ] },
-    "dad.eat.kid": { "who": "dad", "style": "yell", "t": [
-      "كل هالشوكولاتة؟! سنانك رح توقع قبل ما تكبر!",
-      "سكاكر قبل الغدا؟! وين أمك عنك؟!" ] },
-    "dad.found.curtain": { "who": "dad", "style": "sarcastic", "t": [
-      "رجليك طالعات من تحت البرداية يا ذكي!",
-      "مفكّر حالك شبح؟ البرداية مش طاقية إخفا!",
-      "البرداية بتتنفّس! يلا اطلع!" ] },
-    "dad.found.bed": { "who": "dad", "style": "sarcastic", "t": [
-      "تحت التخت؟! حتى الصراصير بتتخبّى أحسن منك!",
-      "اطلعلي من تحت التخت… الغبرة هناك أنضف منك!" ] },
-    "dad.found.wardrobe": { "who": "dad", "style": "sarcastic", "t": [
-      "بالخزانة مع الأواعي؟! بدك أكويك معهم؟",
-      "افتح يا سمسم… لقيت حرامي الخزانة!" ] },
-    "dad.found.table": { "who": "dad", "style": "sarcastic", "t": [
-      "تحت الطاولة؟! زي القطة اللي سارقة السمكة!",
-      "شايف راسك من تحت الطاولة! عيب عليك!" ] },
-    "dad.mess.water": { "who": "dad", "style": "yell", "t": [
-      "مي عالأرض! بدك حدا يتزحلق ويكسر رقبته؟!",
-      "شو هالبحر؟! جيب الممسحة قبل ما نغرق!",
-      "المي غالية… وإنت بتسقي البلاط!" ] },
-    "dad.mess.tea": { "who": "dad", "style": "yell", "t": [
-      "الشاي عالأرض؟! شاي أبوك؟!",
-      "كبّيت الشاي؟! هاد الشاي اللي كنت ناطره!" ] },
-    "dad.mess.glass": { "who": "dad", "style": "yell", "t": [
-      "هاد من طقم العرس! أمك رح تذبحك قبلي!",
-      "شو كسرت؟! هاي من عند ستّك الله يرحمها!",
-      "كل يوم بنكسر إشي! صرنا زباين عند محل الأدوات المنزلية!" ] },
-    "dad.noise.crash": { "who": "dad", "style": "yell", "t": [
-      "إيش وقع؟! إيش انكسر؟!",
-      "شو هالطقّة؟! مين كسر إشي؟!",
-      "هاد صوت إشي انكسر… أنا بعرف هالصوت!",
-      "لا… لا تحكولي إشي انكسر!" ] },
-    "dad.noise.quiet": { "who": "dad", "style": "call", "t": [
-      "هدوء! بدي هدوء بهالبيت!",
-      "وطّوا صوتكم! أبوكم بدّه يرتاح!",
-      "شو هالدوشة؟! سوق خضرة إحنا؟!",
-      "صوتكم واصل لعند الجيران!" ] },
-    "dad.tv.match": { "who": "dad", "style": "yell", "t": [
-      "وخّر! وخّر! الهجمة!",
-      "يا زلمة! جول وإنت مخبّي الشاشة!",
-      "ابعد عن الشاشة! الفيصلي بيلعب!" ] },
-    "dad.tease.big": { "who": "dad", "style": "sarcastic", "t": [
-      "شو هالقصّة؟ شكلك زي الديك الرومي!",
-      "التوجيهي عالأبواب وإنت عايش بعالم ثاني!",
-      "طلعلك شنب ولسا بتخاف من الصرصور!",
-      "أنا بعمرك كنت أشتغل بالعطلة وأصرف على حالي!",
-      "صرت طولي… بس العقل لسا بالروضة.",
-      "شو هالبنطلون؟ مشقوق؟ ولا الفار أكله؟" ] },
-    "dad.tease.kid": { "who": "dad", "style": "sarcastic", "t": [
-      "تعال هون يا قزم… لا لا، قصدي يا حبيبي.",
-      "بدك تكبر؟ كُل خضرة مش شيبس!",
-      "أمك مدلّعتك زيادة عن اللزوم!",
-      "لما تكبر شو بدك تصير؟ نايم محترف؟",
-      "شايفك يا ملعون… عيونك فاضحتك!" ] },
-    "dad.tease.sis": { "who": "dad", "style": "warm", "t": [
-      "حبيبة أبوها… بس روحي ساعدي أمك شوي.",
-      "بكرا بتصيري دكتورة وبتعالجيني ببلاش… إن شاء الله.",
-      "إنتِ الوحيدة اللي بتفهم بهالبيت… لا تخرّبيها.",
-      "هالدلع كله من مين؟ من ستّك!" ] },
-    "dad.tease.neighbor": { "who": "dad", "style": "sarcastic", "t": [
-      "ابن أبو خليل جاب تسعة وتسعين بالتوجيهي… بس بحكي.",
-      "بنت الجيران بتساعد أمها كل يوم… بس بحكي.",
-      "ابن عمك بيشتغل وبيدرس… وإنت؟ بتصحى!",
-      "ابن الجيران بيغسل سيارة أبوه كل جمعة… يا حسرتي." ] },
-    "dad.tease.bill": { "who": "dad", "style": "mutter", "t": [
-      "فاتورة الكهربا جاية مية دينار… حدا بيعرف ليش؟",
-      "الإنترنت بهالبيت أغلى من الأكل…",
-      "فاتورة المي… كأننا مربّيين بط.",
-      "كل شهر بقول هالشهر بنوفّر… وكل شهر نفس القصة." ] },
-    "dad.tease.pyjama": { "who": "dad", "style": "sarcastic", "t": [
-      "الساعة صارت الضهر وإنت لسا بالبيجاما؟!",
-      "البيجاما صارت لبس رسمي بهالبيت؟",
-      "غيّر هالبيجاما! صار لونها من كثر ما لابسها!" ] },
-    "dad.tease.morning": { "who": "dad", "style": "sarcastic", "t": [
-      "صباح الخير… هيك بيقولوا للي بيصحى!",
-      "يلا يلا… الشمس طلعت قبلك وما اشتكت!" ] },
-    "dad.tease.friday": { "who": "dad", "style": "sarcastic", "t": [
-      "الجمعة يوم الراحة… إلي أنا بس!",
-      "جمعة ومنسف ونومة… وإنتو بتخرّبوها!" ] },
-    "dad.tease.after": { "who": "dad", "style": "lecture", "t": [
-      "لسا زعلان؟ الزعل ما بيجلي صحون.",
-      "خلص… بس لا تعيدها. فاهم؟",
-      "أنا مش عصبي… إنتو اللي بتعصبوني!",
-      "بكرا بتكبر وبتعرف إنه أبوك كان معه حق." ] },
-    "dad.praise.sarcastic": { "who": "dad", "style": "sarcastic", "t": [
-      "يا سلام! بدها احتفال؟ نجيب كيكة؟",
-      "خلّصت شغلة وحدة… خلص، بدنا نعملّك تمثال بالدوار!",
-      "أخيراً! سجّلوها بالتاريخ!" ] },
-    "dad.sun.early": { "who": "dad", "style": "call", "t": [
-      "يلا يا شباب! السيارة شغّالة!",
-      "الشنط معكم؟ يلا!",
-      "يلا يلا… الساندويشات بتنوكل بالطريق!",
-      "اليوم ما بدنا نتأخر… يلا!" ] },
-    "dad.sun.mid": { "who": "dad", "style": "call", "t": [
-      "خمس دقايق وبنطلع! خمسة!",
-      "ولكو البنزين بيخلص وأنا ناطر!",
-      "الجيران كلهم طلعوا! بس إحنا!",
-      "إذا ما نزلتوا بحكي للمدير إنكم مرضى… بالكسل!",
-      "الطابور بلّش! سامعين؟ الطابور!" ] },
-    "dad.sun.late": { "who": "dad", "style": "call", "t": [
-      "خلص! أنا ماشي، واللي بيتأخر بيروح مشي!",
-      "آخر زامور! آخر واحد!",
-      "والله لأمشي وأترككم!",
-      "الجرس دقّ! أكيد دقّ!" ] },
-    "dad.watch.news": { "who": "dad", "style": "mutter", "t": [
-      "البندورة بدينار؟! وين رايحين؟",
-      "كل يوم نفس الأخبار… كل يوم.",
-      "الطقس حار… طيب شو الجديد؟",
-      "هالمذيع شو ما صار بيضل مبتسم!",
-      "الله يصلح الحال… يا رب.",
-      "البنزين غلي كمان؟! خلص، بنمشي مشي.",
-      "وعود… وعود… كله حكي." ] },
-    "dad.watch.match": { "who": "dad", "style": "call", "t": [
-      "يا حكم! وين الصفارة يا حكم؟!",
-      "مرّر! مرّر يا عمي!",
-      "جول! … لا، تسلل. يا ساتر!",
-      "هاد لاعب ولا عمود كهربا؟!",
-      "أنا لو بلعب كنت جبتها جول!",
-      "شوط! شوط! … عالمدرجات." ] },
-    "dad.watch.series": { "who": "dad", "style": "sarcastic", "t": [
-      "هالمسلسل من عشرين سنة نفس القصة!",
-      "أبو صالح رح يزعل… أنا عارف.",
-      "شو هالتمثيل؟ أنا بمثّل أحسن منه!",
-      "كل حلقة بيزعلوا وبيتصالحوا… زيّنا." ] },
-    "dad.phone": { "who": "dad", "style": "yell", "t": [
-      "التلفون! كمان التلفون؟!",
-      "هالتلفون ما بينزل من الإيد؟!",
-      "أربعة وعشرين ساعة عالتلفون! عيونكم راحت!",
-      "شو فيه هالتلفون؟ ذهب؟!",
-      "والله لأرميه من الشباك هالتلفون!",
-      "التلفون خرب بيوتكم!",
-      "التلفون… لعندي. هسّا!",
-      "أنا بدفع فواتير عشان تقعدوا عالتيك توك؟!" ] },
-    "dad.ps": { "who": "dad", "style": "yell", "t": [
-      "بلايستيشن؟! والدراسة؟ والشغل؟!",
-      "طفّوا هاللعبة! هسّا!",
-      "آخ من هالألعاب… خرّبت عقولكم!",
-      "قاعدين تلعبوا والبيت مقلوب؟!",
-      "والله لأبيعها هالبلايستيشن!",
-      "هاللعبة رح تطعمك خبز؟!" ] },
-    "dad.sneak": { "who": "dad", "style": "yell", "t": [
-      "ليش ماشيين عروس أصابعكم؟ شو عاملين؟",
-      "شو هالمشية؟ زي الحرامية!",
-      "أنا شايفك… شايفك! شو في؟",
-      "اللي بيمشي هيك أكيد عامل مصيبة!",
-      "وين وين وين؟ زي القط بالليل!" ] },
-    "dad.fridge": { "who": "dad", "style": "yell", "t": [
-      "سكّروا الثلاجة! بتبرّدوا عمّان كلها؟!",
-      "الثلاجة مش تلفزيون تتفرجوا عليها!",
-      "كل شوي فاتحين الثلاجة! شو متوقعين تلاقوا؟!",
-      "باب الثلاجة! الباب!",
-      "الأكل وقت الأكل! سكّروها!" ] },
-    "dad.light": { "who": "dad", "style": "yell", "t": [
-      "مين تارك الضو شغّال؟!",
-      "الضو! الضو! أبوكم شريك بشركة الكهربا؟!",
-      "غرفة فاضية والضو والع! مين بيدفع؟ أنا!",
-      "والله فاتورة الكهربا أغلى من الإيجار!",
-      "طفّوا الأضوية! قاعدين بقصر؟",
-      "كل البيت مضوّي زي العرس!",
-      "أنا بطفّي وهم بيشعلوا… أنا بطفّي وهم بيشعلوا!",
-      "الشمس طالعة والضو شغّال؟! يا عيب الشوم!" ] },
-    "dad.ac": { "who": "dad", "style": "yell", "t": [
-      "المكيف شغّال والشباك مفتوح؟! بتكيّفوا الحارة؟!",
-      "مين شغّل المكيف؟! الجو منيح!",
-      "طفّوا المكيف! في مروحة!",
-      "المكيف للضيوف بس!",
-      "عارفين المكيف قديش بيسحب كهربا؟ عارفين؟!" ] },
-    "dad.tv": { "who": "dad", "style": "yell", "t": [
-      "مين واقف قدام التلفزيون؟! وخّروا!",
-      "أبوك قزّاز؟! مش شايف إشي!",
-      "الأخبار! فوّتتوا عليّ الخبر!",
-      "ولا مرة عرفت أحضر الأخبار بهالبيت!",
-      "شششش! بدي أسمع!" ] },
-    "dad.tvon": { "who": "dad", "style": "yell", "t": [
-      "التلفزيون شغّال وما حدا قاعد؟!",
-      "مين بيتفرج؟ الحيطان؟! طفّوه!" ] },
-    "dad.mess": { "who": "dad", "style": "yell", "t": [
-      "شو هاظ؟! مين عمل هيك؟!",
-      "البيت زريبة! زريبة!",
-      "مين كسر هاي؟! احكوا!",
-      "أنا بشتغل ليل نهار عشان تخرّبوا؟!",
-      "والله ما بتعرفوا قيمة الإشي!",
-      "تعالوا شوفوا هالمصيبة!" ] },
-    "dad.noise": { "who": "dad", "style": "call", "t": [
-      "شو هالصوت؟",
-      "مين هناك؟",
-      "سامع إشي… مين بيخبّط؟",
-      "شو صاير جوّا؟!",
-      "إيش وقع؟ إيش انكسر؟!",
-      "هدوء! بدي هدوء بهالبيت!" ] },
-    "dad.search": { "who": "dad", "style": "mutter", "t": [
-      "وين راحوا؟",
-      "أنا عارف إنك هون…",
-      "اللي متخبّي يطلع… أحسنله!",
-      "بتتخبوا مني؟ مني أنا؟!",
-      "رح ألاقيك… وين بدك تروح؟ البيت بيتي!" ] },
-    "dad.found": { "who": "dad", "style": "yell", "t": [
-      "هاه! لقيتك!",
-      "بالخزانة؟! شو، صرنا فيران؟!",
-      "تحت التخت؟! يا عيني عليكم!",
-      "بتتخبوا من أبوكم؟! أبوكم!",
-      "قوموا من هون! لعبة غمّيضة هي؟" ] },
-    "dad.come": { "who": "dad", "style": "call", "t": [
-      "تعالوا هون! هسّا!",
-      "وين رايحين؟ تعالوا!",
-      "ولكو! لهون!",
-      "يا أولاد! حدا ييجي لهون!",
-      "بدي واحد منكم… هسّا!" ] },
-    "dad.call.big": { "who": "dad", "style": "call", "t": [
-      "سييييف! يا سيف!",
-      "سيف! وينك يا ولد؟!" ] },
-    "dad.call.kid": { "who": "dad", "style": "call", "t": [
-      "حمودة! ولك يا حمودة!",
-      "يا حمووودة! تعال هون!" ] },
-    "dad.call.sis": { "who": "dad", "style": "call", "t": [
-      "سلمى! يا سلمى!",
-      "يا بابا يا سلمى! تعالي!" ] },
-    "dad.cmd.tea": { "who": "dad", "style": "call", "t": [
-      "حدا يعملّي كاسة شاي!",
-      "وين الشاي؟ من ساعة بستنى!",
-      "شاي… وسكّر خفيف!" ] },
-    "dad.cmd.water": { "who": "dad", "style": "call", "t": [
-      "كاسة مي! نشف ريقي!",
-      "حدا يجيبلي مي باردة!",
-      "مي يا أولاد! مي!" ] },
-    "dad.cmd.remote": { "who": "dad", "style": "call", "t": [
-      "وين الريموت؟! مين آخر واحد مسكه؟!",
-      "الريموت! دوّروا عالريموت!",
-      "كل يوم بيضيع الريموت بهالبيت!" ] },
-    "dad.cmd.glasses": { "who": "dad", "style": "call", "t": [
-      "نظاراتي! مين شاف نظاراتي؟",
-      "جيبولي النظارات… مش شايف إشي!" ] },
-    "dad.cmd.charger": { "who": "dad", "style": "call", "t": [
-      "وين شاحني؟! مين أخذ شاحني؟!",
-      "الشاحن الأصلي! مش الصيني… جيبوه!" ] },
-    "dad.cmd.callmom": { "who": "dad", "style": "call", "t": [
-      "نادوا أمكم!",
-      "وين أمكم؟ احكولها تيجي!" ] },
-    "dad.cmd.slipper": { "who": "dad", "style": "call", "t": [
-      "جيبولي الشبشب!",
-      "الشبشب… رجّعوه لهون!",
-      "وين راح شبشبي؟ هاتوه!" ] },
-    "dad.cmd.door": { "who": "dad", "style": "call", "t": [
-      "الباب بيدق! حدا يفتح!",
-      "افتحوا الباب! مش سامعين؟!" ] },
-    "dad.cmd.paper": { "who": "dad", "style": "call", "t": [
-      "الجريدة! وين الجريدة؟",
-      "حدا يجيبلي الجريدة من عند الباب!" ] },
-    "dad.cmd.light": { "who": "dad", "style": "call", "t": [
-      "في ضو شغّال… حدا يطفّيه!",
-      "شايف ضو من هون! طفّوه!" ] },
-    "dad.cmd.ok": { "who": "dad", "style": "pleased", "t": [
-      "أخيراً!",
-      "يسلمو… بس تأخرتوا.",
-      "هيك الشغل!",
-      "ماشي… ماشي الحال.",
-      "الله يرضى عليكم. بس المرة الجاي أسرع!",
-      "منيح… مش عاطل." ] },
-    "dad.cmd.late": { "who": "dad", "style": "yell", "t": [
-      "ساعة عشان طلب واحد؟!",
-      "خلص خلص! ما بدي!",
-      "لو رحت أنا كان خلصت من زمان!",
-      "نسيتوا؟! طبعاً نسيتوا!",
-      "بطلب الطلب عشر مرات بهالبيت!",
-      "ما حدا بيسمع الكلام!" ] },
-    "dad.cmd.spill": { "who": "dad", "style": "yell", "t": [
-      "انكبّ الشاي؟! عالسجادة؟!",
-      "ارجعوا اعملوا غيره! وامسحوا الأرض!" ] },
-    "dad.lecture": { "who": "dad", "style": "lecture", "t": [
-      "اسمعوا… أنا بعمركم كنت أصحى الفجر، أمشي خمسة كيلو عالمدرسة، وأرجع أشتغل مع جدّكم بالأرض. وما كنت أفتح ثمّي! وإنتو؟ كل إشي واصلكم ومش عاجبكم!",
-      "شايفين هالبيت؟ هاد كله من تعبي. حجر حجر. وإنتو مش قادرين تطفّوا ضو وراكم! ضو! كبسة وحدة!",
-      "أنا ما بطلب كثير. بطلب شوية احترام، وشوية ترتيب، والواحد يسمع الكلمة من أول مرة. مش من عاشر مرة!",
-      "بكرا بتكبروا وبيصير عندكم ولاد، وبتعرفوا قيمة الكلام اللي بحكيه. وقتها بتقولوا الله يرحم أيام أبوي!",
-      "ابن عمكم أحمد… شايفين ابن عمكم أحمد؟ الأول عالصف، وبيساعد أبوه بالمحل، وبيصلي الفجر حاضر! وإنتو؟ تلفون ونوم!",
-      "الحياة مش لعب. الحياة مسؤولية. الواحد لازم يعتمد على حاله. أنا مش دايم إلكم!",
-      "لما كنا صغار ما كان في لا مكيف ولا تلفون ولا بلايستيشن. كان في كفّ… وكنا أحسن ناس!",
-      "عارفين قديش فاتورة الكهربا؟ عارفين قديش المي؟ عارفين قديش كيلو البندورة؟ لا مش عارفين! عشان هيك مش سائلين!" ] },
-    "dad.lecture.end": { "who": "dad", "style": "lecture", "t": [
-      "فاهمين؟",
-      "يلا… من وجهي!",
-      "والمرة الجاي ما في حكي… في شبشب.",
-      "روحوا كمّلوا شغلكم." ] },
-    "dad.nod.good": { "who": "dad", "style": "pleased", "t": [
-      "آه… هيك.",
-      "منيح إنكم فاهمين.",
-      "إيوا." ] },
-    "dad.nod.bad": { "who": "dad", "style": "yell", "t": [
-      "مش سامعيني؟!",
-      "بحكي مع الحيط أنا؟!",
-      "عيونكم لهون وأنا بحكي!" ] },
-    "dad.confiscate": { "who": "dad", "style": "yell", "t": [
-      "هاد… عندي لآخر الأسبوع!",
-      "مصادرة! خلص!",
-      "بتشوفوه بس تنجحوا!",
-      "من اليوم ما في تلفون ولا في لعب!",
-      "حطّيته بالخزانة… واللي بيقرّب عليه بيشوف!" ] },
-    "dad.punish": { "who": "dad", "style": "narr", "t": [
-      "وكمان… غسيل السيارة عليك!",
-      "والحوش بده كنس… مبروك!",
-      "والزريعة بدها سقاية. يلا!",
-      "وعقاب… الجلي كله عليك اليوم!" ] },
-    "dad.slipper.windup": { "who": "dad", "style": "chase", "t": [
-      "والله لأورّيك!",
-      "وين الشبشب؟… هيّو!",
-      "وقّفوا عندكم!",
-      "هسّا بتشوفوا!",
-      "هااااي!",
-      "امسك!" ] },
-    "dad.slipper.hit": { "who": "dad", "style": "chase", "t": [
-      "هاي عشان تتعلموا!",
-      "زابطة!",
-      "آه… ارتحت.",
-      "ولسّا في الثانية!",
-      "من أول رمية! لسّا إيدي منيحة!" ] },
-    "dad.slipper.miss": { "who": "dad", "style": "chase", "t": [
-      "هربتوا؟! … راجعلكم!",
-      "آخ… راحت!",
-      "وقّفوا! مش رح أركض وراكم!",
-      "إيدي مش زي زمان…",
-      "والله لو مسكتكم!" ] },
-    "dad.barefoot": { "who": "dad", "style": "narr", "t": [
-      "…وصرت حافي. جيبولي الشباشب!" ] },
-    "dad.explode": { "who": "dad", "style": "chase", "t": [
-      "خلص!!! طفح الكيل!!!",
-      "كل واحد عغرفته! هسّا! وما بدي أسمع نَفَس!",
-      "ما في طلعة! ما في تلفون! ما في إشي! لآخر الشهر!",
-      "أنا الغلطان اللي دلّعتكم!" ] },
-    "dad.mutter": { "who": "dad", "style": "mutter", "t": [
-      "أستغفر الله العظيم…",
-      "لا حول ولا قوة إلا بالله…",
-      "الله يهديكم…",
-      "هالجيل… هالجيل ما بينفع.",
-      "يا رب صبّرني…",
-      "كل إشي غالي… كل إشي.",
-      "آخ يا ظهري…",
-      "وين كنا ووين صرنا…",
-      "إحم… إحم!",
-      "هممم…" ] },
-    "dad.news": { "who": "dad", "style": "mutter", "t": [
-      "شوف شوف… خربانة البلد.",
-      "كله حكي فاضي!",
-      "الأسعار نار… نار!",
-      "هاظ الوزير… والله ما بيعرف إشي.",
-      "زمان كانت الدنيا بخير." ] },
-    "dad.tea": { "who": "dad", "style": "pleased", "t": [
-      "آآآه… هيك الشاي.",
-      "الله… رواق." ] },
-    "dad.blame.kid": { "who": "dad", "style": "yell", "t": [
-      "حمودة! إنت اللي عملتها؟!",
-      "ولك يا حمودة! تعال لهون!",
-      "هالصغير طالع لمين؟!" ] },
-    "dad.blame.big": { "who": "dad", "style": "yell", "t": [
-      "سيف! إنت الكبير! إنت القدوة!",
-      "يا سيف… عيب عليك، زلمة طول بعرض!" ] },
-    "dad.blame.sis": { "who": "dad", "style": "yell", "t": [
-      "سلمى… حتى إنتي يا بابا؟",
-      "يا سلمى! من وين متعلمة هالحركات؟" ] },
-    "dad.eldest": { "who": "dad", "style": "yell", "t": [
-      "إنت الكبير! إنت المسؤول عن أخوك!",
-      "أخوك الصغير بيخرّب وإنت وين؟!" ] },
-    "dad.soft.sis": { "who": "dad", "style": "warm", "t": [
-      "حبيبة بابا… بس آخر مرة!",
-      "عشانك بنت بسامحك… هالمرة بس." ] },
-    "dad.praise": { "who": "dad", "style": "pleased", "t": [
-      "مش عاطل… مش عاطل.",
-      "والله طلعتوا بتفهموا.",
-      "إيوا… هيك بدي إياكم.",
-      "بس لا تتعودوا عالمدح!",
-      "هيك الشغل النظيف." ] },
-    "dad.intro.sat": { "who": "dad", "style": "narr", "t": [
-      "اليوم السبت. عطلة. يعني البيت بده تعزيل من أوله لآخره!" ] },
-    "dad.intro.sun": { "who": "dad", "style": "narr", "t": [
-      "قوموا! الباص ما بيستنى حدا! سبعة إلا ربع!" ] },
-    "dad.intro.mon": { "who": "dad", "style": "narr", "t": [
-      "أجت فاتورة الكهربا. مية وثمانين دينار! مية وثمانين! من اليوم… ولا ضو!" ] },
-    "dad.intro.tue": { "who": "dad", "style": "narr", "t": [
-      "نشرة الأخبار الساعة ثمانية. ما بدي أسمع صوت… ولا نَفَس!" ] },
-    "dad.intro.wed": { "who": "dad", "style": "narr", "t": [
-      "سمعت إنه الشهادات طلعت اليوم. … وين الشهادة؟" ] },
-    "dad.intro.thu": { "who": "dad", "style": "narr", "t": [
-      "اليوم جايينا ضيوف. دار عمكم أبو فراس. البيت لازم يلمع… وما بدي فضايح!" ] },
-    "dad.intro.fri": { "who": "dad", "style": "narr", "t": [
-      "يوم الجمعة… يوم مبارك. يلا عالشغل!" ] },
-    "dad.sat": { "who": "dad", "style": "narr", "t": [
-      "رتّبوا تخوتكم أول إشي!",
-      "والغسيل… عالغسّالة! مش عالأرض!" ] },
-    "dad.sun": { "who": "dad", "style": "call", "t": [
-      "تأخرنا! تأخرنا!",
-      "وين الشنطة؟ وين الجرابات؟!",
-      "أنا بالسيارة! اللي ما بينزل بدقيقة بيروح مشي!",
-      "كل يوم نفس القصة!" ] },
-    "dad.mon": { "who": "dad", "style": "yell", "t": [
-      "مين شغّل السخّان؟!",
-      "عدّاد الكهربا بيركض ركض!",
-      "الشاحن بالكهربا وما في تلفون؟! اشلحوه!",
-      "حتى ضو الحمّام؟!" ] },
-    "dad.wed": { "who": "dad", "style": "yell", "t": [
-      "الشهادة… لهون.",
-      "رياضيات… خمسة وأربعين؟! من مية؟!",
-      "أنا ببعثكم عالمدرسة عشان خمسة وأربعين؟!",
-      "شو بتعملوا بالمدرسة؟ بتعدّوا الشبابيك؟",
-      "ادرسوا! بدي أسمع صوت دراسة!" ] },
-    "dad.wed.check": { "who": "dad", "style": "narr", "t": [
-      "عم تدرسوا؟ … خليني أشوف.",
-      "منيح. كمّلوا.",
-      "وين صاحب هالمكتب؟! وين راح؟!" ] },
-    "dad.wed.sign": { "who": "dad", "style": "mutter", "t": [
-      "وين أوقّع؟ … أي ورقة هاي؟",
-      "هاي ورقة شو؟ رحلة؟ … ماشي." ] },
-    "dad.thu": { "who": "dad", "style": "whisper", "t": [
-      "قعدتك! عدّل قعدتك!",
-      "بس يروحوا الضيوف…",
-      "ابتسم… ابتسم!",
-      "الكبير أول! قدّموا للكبير أول!",
-      "والله لأورّيكم بعدين…",
-      "لا تفضحونا!" ] },
-    "dad.thu.fake": { "who": "dad", "style": "pleased", "t": [
-      "هههه… ولادنا ما شاء الله عليهم!",
-      "تفضلوا تفضلوا… البيت بيتكم!" ] },
-    "dad.thu.after": { "who": "dad", "style": "narr", "t": [
-      "راحوا الضيوف. … تعالوا هون كلكم." ] },
-    "dad.fri.wake": { "who": "dad", "style": "call", "t": [
-      "قوموا! قوموا! الدنيا ظهر!",
-      "نايمين لهسّا؟! الناس خلّصت شغلها!",
-      "أنا صاحي من الفجر!" ] },
-    "dad.fri.pray": { "who": "dad", "style": "call", "t": [
-      "يلا عالصلاة! اللي ما بيجهز بخمس دقايق بيضل بالبيت!",
-      "البسوا منيح! رايحين عالجامع مش عالملعب!",
-      "مين خلّص المي السخنة؟!" ] },
-    "dad.fri.lunch": { "who": "dad", "style": "narr", "t": [
-      "المنسف جاهز! عالسفرة يلا!",
-      "كلوا بإيدكم اليمين!",
-      "اللبن! حدا يجيب اللبن!",
-      "لا حدا يقوم قبل ما أخلّص!" ] },
-    "dad.fri.nap": { "who": "dad", "style": "narr", "t": [
-      "أنا داخل أنام ساعة. اللي بيطلّع صوت… بيشوف." ] },
-    "dad.fri.woken": { "who": "dad", "style": "sleepy", "t": [
-      "مين؟! مين صحّاني؟!",
-      "ولا ساعة نوم بهالبيت؟!",
-      "هاه؟ شو؟ مين؟ … آخ." ] },
-    "dad.fri.evening": { "who": "dad", "style": "sleepy", "t": [
-      "قمت… ومزاجي مش رايق.",
-      "وين الشاي؟ وين الجريدة؟ وين الريموت؟" ] },
-    "dad.fri.end": { "who": "dad", "style": "warm", "t": [
-      "…تعالوا هون. اقعدوا جنبي.",
-      "والله إنكم أحسن ولاد… بس لا تحكوا لحدا إني حكيت هيك.",
-      "الله يرضى عليكم. … وبكرا بتصحوا بدري!" ] },
-    "mom.ask": { "who": "mom", "style": "warm", "t": [
-      "يمّا… بدي مساعدة بالمطبخ.",
-      "حدا يجيبلي بندورة من الثلاجة يمّا!",
-      "الغسيل يمّا… حدا ينشره!",
-      "يمّا الزبالة… بدها تنزل.",
-      "قطّعولي هالبصلات الله يرضى عليكم." ] },
-    "mom.thanks": { "who": "mom", "style": "warm", "t": [
-      "الله يرضى عليك يمّا.",
-      "يسلمو إيديك يا روحي.",
-      "هيك الولاد الحنونين!",
-      "رح أحكي لأبوك إنك ساعدتني." ] },
-    "mom.cover": { "who": "mom", "style": "firm", "t": [
-      "خلص يا أبو سيف! الولاد كانوا عندي بيساعدوني!",
-      "أبو سيف… وحّد الله! شو صار يعني؟",
-      "اتركهم… أنا اللي بعثتهم!",
-      "يا زلمة روّق! ضغطك!" ] },
-    "mom.calm": { "who": "mom", "style": "warm", "t": [
-      "تفضل شايك يا أبو سيف… وروّق.",
-      "اشرب شايك واترك الولاد بحالهم." ] },
-    "mom.food": { "who": "mom", "style": "firm", "t": [
-      "الأكل جاهز! يلا عالسفرة!",
-      "الغدا يا ولاد!" ] },
-    "mom.ambient": { "who": "mom", "style": "warm", "t": [
-      "يا رب تستر…",
-      "وين راحت الملعقة الخشب؟",
-      "هالبيت ما بيخلص شغله…",
-      "لا تعصّبوا أبوكم اليوم الله يخليكم.",
-      "أبوكم مزاجه مش رايق… ديروا بالكم." ] },
-    "mom.warn": { "who": "mom", "style": "hush", "t": [
-      "أبوكم جاي… ديروا بالكم!",
-      "هس! أبوكم صحي!" ] },
-    "mom.kunafa": { "who": "mom", "style": "firm", "t": [
-      "الكنافة للضيوف! لا حدا يقرّب عليها!" ] },
-    "mom.sis": { "who": "mom", "style": "warm", "t": [
-      "سلمى يمّا… تعالي اجلي الصحون.",
-      "سلمى! السفرة يمّا!",
-      "يا سلمى… البنت لأمها!" ] },
-    "sis.snitch": { "who": "sis", "style": "snitch", "t": [
-      "بابااا! تعال شوف!",
-      "بابا! في حدا بيلعب عالتلفون!",
-      "والله لأحكي لبابا!",
-      "باباااا! شوف ابنك شو بيعمل!",
-      "شفتك! شفتك! بابااا!",
-      "ماما! بابا! تعالوا شوفوا!" ] },
-    "sis.bribe": { "who": "sis", "style": "smug", "t": [
-      "شوكولاتة؟ … ماشي. ما شفت إشي.",
-      "بس هالمرة… والمرة الجاي بدي ثنتين!",
-      "أوكي أوكي… سرّك ببير." ] },
-    "sis.tease": { "who": "sis", "style": "smug", "t": [
-      "رح تنضرب اليوم… أكيد.",
-      "بابا معصّب… الله يعينك!",
-      "أنا البنت الشاطرة بهالبيت.",
-      "هههههه!" ] },
-    "sis.blamed": { "who": "sis", "style": "whine", "t": [
-      "مش أنا! والله مش أنا!",
-      "بابا! هو اللي حطّها عندي!" ] },
-    "sis.bath": { "who": "sis", "style": "whine", "t": [
-      "مشغول! لسّا بدي ربع ساعة!",
-      "لا تدقّوا! قلت مشغول!" ] },
-    "kid.chaos": { "who": "kid", "style": "imp", "t": [
-      "هيهيهيهي!",
-      "ما حدا شايفني…",
-      "بحب أشعّل الضو!",
-      "ووووووو!" ] },
-    "kid.blamed": { "who": "kid", "style": "whine", "t": [
-      "مش أنا! هو!",
-      "والله مش أنا يابا!",
-      "وااااء… بدي ماما!" ] },
-    "kid.snitch": { "who": "kid", "style": "imp", "t": [
-      "بابا! سلمى عالتلفون!",
-      "بابا بابا! شوف سلمى!",
-      "رح أحكي لبابا!" ] },
-    "kid.misc": { "who": "kid", "style": "imp", "t": [
-      "بدي ألعب معكم!",
-      "أعطوني التلفون شوي!" ] },
-    "big.lazy": { "who": "big", "style": "lazy", "t": [
-      "مش فاضي… بلعب.",
-      "سكّروا الباب وراكم!",
-      "خمس دقايق وبقوم…",
-      "روحوا إنتو… أنا تعبان." ] },
-    "big.blamed": { "who": "big", "style": "whine", "t": [
-      "مش أنا يابا! والله!",
-      "ليش دايماً أنا؟!" ] },
-    "big.snitch": { "who": "big", "style": "snitch", "t": [
-      "يابا! شوف شو بيعملوا!",
-      "يابا… في ناس عالتلفون هون!",
-      "والله لأحكي لأبوي." ] },
-    "uncle.talk": { "who": "uncle", "style": "jolly", "t": [
-      "السلام عليكم! كيفكم يا جماعة؟",
-      "ما شاء الله… كبرانين!",
-      "شو بتدرسوا يا عمّي؟",
-      "القهوة زاكية… يسلمو إيديكم.",
-      "والله ولادك مأدّبين يا أبو سيف.",
-      "يلا… استأذنّا." ] },
-    "aunt.talk": { "who": "aunt", "style": "sweet", "t": [
-      "يا حبيبي… ما شاء الله!",
-      "عقبال ما نفرح فيكم." ] },
-    "gas.hi": { "who": "gasman", "style": "street", "t": [
-      "غاز! … بدكم جرّة؟",
-      "مسا الخير… هاتوا الفاضية.",
-      "صباح الخير يا عمي، جرّة؟" ] },
-    "gas.take": { "who": "gasman", "style": "street", "t": [
-      "هاتها… آه، فاضية تمام.",
-      "يعطيك العافية… استنى أجيبلك المليانة." ] },
-    "gas.give": { "who": "gasman", "style": "street", "t": [
-      "تفضّل… انتبه، ثقيلة!",
-      "هاي مليانة… سبعة دنانير يا عمي.",
-      "سبعة… الله يخليك. وسكّر الساعة منيح." ] },
-    "gas.wait": { "who": "gasman", "style": "street", "t": [
-      "يا جماعة! الغاز ماشي!",
-      "في حدا بدّه غاز؟" ] },
-    "gas.bye": { "who": "gasman", "style": "street", "t": [
-      "الله معكم!",
-      "مع السلامة… بالهنا." ] },
-    "veg.call": { "who": "vegman", "style": "barker", "t": [
-      "بندورة… خيار… بطاطا… بصل!",
-      "البندورة البلدية… حمرا وطازة!",
-      "يا بطيخ يا بطيخ… عالسكين يا بطيخ!",
-      "الخيار الصغير… الكيلو بنص دينار!",
-      "كوسا… باذنجان… فلفل… فقّوس!",
-      "تعالي يا حجّة… الخضرة طازة من الغور!",
-      "ثلاث كيلو بندورة بدينار… ثلاثة بدينار!",
-      "البطاطا… البطاطا للقلي… البطاطا!" ] },
-    "veg.talk": { "who": "vegman", "style": "talk", "t": [
-      "أهلين… شو بدك؟ بندورة؟",
-      "كيلو ولا كيلوين؟… خليهم كيلوين، طازة!",
-      "تفضّل… كيلو بندورة وكيلو خيار، ونقّيتلك أحلاهم.",
-      "دينار وربع… خليهم دينار، عشان خاطرك.",
-      "سلّم على الوالد… بالهنا!" ] },
-    "mom.veg": { "who": "mom", "style": "firm", "t": [
-      "روح جيب كيلو بندورة وكيلو خيار من سيارة الخضرة… بسرعة قبل ما يروح!",
-      "سامع؟ سيارة الخضرة برا! جيبلي بندورة وخيار!" ] },
-    "mom.veg.thanks": { "who": "mom", "style": "warm", "t": [
-      "يسلموا إيديك… حطّهم بدرج الثلاجة." ] },
-    "dad.gas.arrive": { "who": "dad", "style": "call", "t": [
-      "الغاز! سامعين؟ بيتهوفن وصل! انزلوا بالجرّة!",
-      "الغاز برا! الجرّة خلصت من مبارح، يلا قبل ما يروح!",
-      "يا ولد! الغاز! بسرعة!" ] },
-    "dad.gas.miss": { "who": "dad", "style": "yell", "t": [
-      "راح الغاز! بدنا نطبخ عالحطب؟!",
-      "مشي الغاز وإنتو نايمين! والغدا؟!" ] },
-    "dad.gas.clang": { "who": "dad", "style": "yell", "t": [
-      "شو هالطقّة؟! الجرّة مش طابة!",
-      "على مهلك عالجرّة! بدك تفجّر البيت؟!" ] },
-    "dad.gas.done": { "who": "dad", "style": "lecture", "t": [
-      "سكّرت الساعة منيح؟ شمّيت ريحة؟… شمّ منيح!",
-      "افتح الشبّاك شوي… وجرّب الغاز." ] },
-    "dad.veg": { "who": "dad", "style": "sarcastic", "t": [
-      "بكم أخذت البندورة؟… دينار؟! انضحك عليك يا حبيبي!",
-      "هاي بندورة ولا حجارة؟ ما بتعرف تنقّي؟",
-      "زمان كانت الكرتونة بنص دينار… الله يرحم أيام زمان.",
-      "الخيار هاد… مستورد من المريخ؟" ] },
-    "dad.tank.go": { "who": "dad", "style": "narr", "t": [
-      "إجت المي اليوم؟… خليني أطلع أشوف الخزانات.",
-      "اليوم دور المي… بدي أطلع أطمّن عالخزانات.",
-      "حاسس الخزان فضي… طالع عالسطح." ] },
-    "dad.tank.empty": { "who": "dad", "style": "yell", "t": [
-      "الخزان فاضي! مين اللي بيتحمم ساعة؟!",
-      "ولا نقطة! والمي ما بتيجي إلا الثلاثاء! شو بدنا نعمل؟!",
-      "فاضي… فاضي! بدنا نشتري تنك مي بعشرين دينار؟!" ] },
-    "dad.tank.half": { "who": "dad", "style": "mutter", "t": [
-      "نصّه… لازم نوفّر، سامعين؟ نوفّر!",
-      "العوامة علقت كمان… الله يصبرني.",
-      "نص خزان… لآخر الأسبوع ما بيكفّي." ] },
-    "dad.tank.full": { "who": "dad", "style": "pleased", "t": [
-      "أهه… مليان والحمد لله.",
-      "المي إجت… الحمد لله، بس برضه لا تسرفوا." ] },
-    "dad.tank.help": { "who": "dad", "style": "warm", "t": [
-      "تعال يابا… امسكلي الكشاف هون، خليني أشوف العوامة.",
-      "طلعت؟ تعال ساعدني، نوّرلي جوّا الخزان." ] },
-    "dad.tank.thanks": { "who": "dad", "style": "warm", "t": [
-      "الله يرضى عليك يابا… هيك الرجال.",
-      "يسلموا إيديك… والله إنك سندي.",
-      "ما شاء الله عليك… انزل قبلي، وانتبه عالدرج." ] },
-    "dad.roof.down": { "who": "dad", "style": "yell", "t": [
-      "انزل لتحت! والله لأطلعلك!",
-      "مفكّر السطح بيحميك؟ انزل!",
-      "انزل قبل ما أطلع… وإذا طلعت، الله يعينك!" ] },
-    "mom.ask.chop": { "who": "mom", "style": "warm", "t": [
-      "يمّا… بدي مساعدة بالمطبخ.",
-      "تعال يا روحي قطّعلي هالبندورة، إيدي ما عادت تلحّق.",
-      "البندورة بدها تقطيع… حدا يحنّ عليّ!" ] },
-    "mom.ask.fridge": { "who": "mom", "style": "warm", "t": [
-      "حدا يجيبلي بندورة من الثلاجة يمّا!",
-      "يمّا جيبلي حبتين بندورة من الدرج… بسرعة قبل ما تحترق الطبخة!" ] },
-    "mom.ask.laundry": { "who": "mom", "style": "warm", "t": [
-      "الغسيل يمّا… حدا ينشره!",
-      "الغسالة خلّصت… انشر الغسيل قبل ما يتجعلك!" ] },
-    "mom.ask.trash": { "who": "mom", "style": "warm", "t": [
-      "يمّا الزبالة… بدها تنزل.",
-      "نزّل الزبالة الله يرضى عليك… ريحتها وصلت للجيران!" ] },
-    "mom.ask.onion": { "who": "mom", "style": "warm", "t": [
-      "قطّعولي هالبصلات الله يرضى عليكم.",
-      "البصل بيبكّيني… قطّعه إنت يا شاطر." ] },
-    "mom.ask.water": { "who": "mom", "style": "warm", "t": [
-      "يمّا جيبلي كاسة مي… حلقي نشف من الطبخ.",
-      "كاسة مي يا روحي… مي باردة من الكولر." ] },
-    "mom.ask.dishes": { "who": "mom", "style": "firm", "t": [
-      "المجلى مليان… مين بدّه يجلي؟ أنا؟ دايماً أنا!",
-      "يلا اجلي هالصحون… وما بدي أشوف ولا معلقة وسخة!" ] },
-    "mom.ask.laban": { "who": "mom", "style": "warm", "t": [
-      "جيبلي علبة اللبن من الثلاجة يمّا.",
-      "اللبن يا حبيبي… الرف الفوقاني، لا تقلب الدنيا!" ] },
-    "mom.ask.tired": { "who": "mom", "style": "cringe", "t": [
-      "آخ يا ظهري… أنا من الفجر واقفة على رجليّ…",
-      "ما في حدا بهالبيت بيحسّ فيّ… طيب طيب…",
-      "يا ريتني جبت بنات… قصدي، الله يخليلي إياكم…" ] },
-    "mom.nag": { "who": "mom", "style": "cringe", "t": [
-      "يمّا وينك؟! صارلي ساعة بستنى!",
-      "طيب… طيب… أنا بعملها لحالي، وإنت ارتاح يا حبيبي!",
-      "إذا أنا جيت ولقيتك لسّا قاعد… شو بعملك؟!",
-      "يعني أنا خدّامة بهالبيت؟!" ] },
-    "mom.late": { "who": "mom", "style": "cringe", "t": [
-      "خلص! ما بدي منك إشي! الله يسامحك!",
-      "روح ارتاح يا حبيب أمك… أنا الخدّامة هون!",
-      "بس يجي أبوك… بحكيله كل إشي!",
-      "شو جايبة أنا؟ ولاد ولا مدراء شركات؟!" ] },
-    "mom.angry.eat": { "who": "mom", "style": "cringe", "t": [
-      "تاكل قبل الغدا؟! وبعدين بتقول مش جوعان!",
-      "سدّيت نفسك! والغدا لمين؟ للقطط؟!" ] },
-    "mom.angry.phone": { "who": "mom", "style": "cringe", "t": [
-      "حاطط راسك بالتلفون وأمك بتموت بالشغل!",
-      "التلفون رح يطعميك؟ تعال ساعدني!" ] },
-    "mom.angry.run": { "who": "mom", "style": "cringe", "t": [
-      "شو مفكّر المطبخ ملعب؟! رح توقّع الطبخة!",
-      "على مهلك! بدك تكبّ الطبيخ عالأرض؟!" ] },
-    "mom.angry.fridge": { "who": "mom", "style": "cringe", "t": [
-      "سكّر الثلاجة يا عيني! الكهربا مش ببلاش!",
-      "شو بتطلّع بالثلاجة؟ رح يطلعلك جنّي؟!" ] },
-    "mom.cringe": { "who": "mom", "style": "cringe", "t": [
-      "الله يعين اللي رح تتجوزك!",
-      "البس جاكيت! الدنيا برد!",
-      "كُل! ضعفان زي القلم!",
-      "أنا ولدتك… وبعرف شو بتفكر!",
-      "شو بدي أطبخ بكرا؟… لا مش هيك!",
-      "بكرا بتتجوز وبتعرف قيمة أمك.",
-      "خلّيك زي ابن خالتك… شاطر ومؤدب.",
-      "اسأل أبوك." ] },
-    "dad.khilfe~f": { "who": "dad", "style": "yell", "of": [3, 4], "t": [
-      "أنا بعمرك كنت فاتح بيت! وإنتِ مش عارفة تفتحي شبّاك!",
-      "بنت أبو خليل صارت مهندسة! وإنتِ؟ مهندسة كنباية!" ] },
-    "dad.company~f": { "who": "dad", "style": "sarcastic", "of": [5, 7], "t": [
-      "بدّك راتب كمان؟ قدّمي استقالتك من هالبيت أحسنلك!",
-      "شو هاظ، اجتماع مجلس إدارة؟ قومي اشتغلي وإنتِ ساكتة!" ] },
-    "dad.study~f": { "who": "dad", "style": "pleased", "of": [0, 1, 2, 3, 5], "t": [
-      "آه… هيك بدي إياكي. كمّلي.",
-      "ادرسي، ادرسي… بكرا بتصيري دكتورة وبتعالجيني ببلاش.",
-      "ما شاء الله… بس لا تنغرّي.",
-      "أول مرة بشوفك فاتحة كتاب! وين الكاميرا؟",
-      "هيك البنات الشاطرات… الدراسة قبل كل إشي." ] },
-    "dad.cam~f": { "who": "dad", "style": "yell", "of": [0, 1, 3, 4], "t": [
-      "شايفك عالكاميرا! لا تفكّري حالك مخبّاية!",
-      "الكاميرا ما بتكذب يا حبيبتي!",
-      "ركّبت الكاميرات عشانك إنتِ بالذات!",
-      "ابتسمي… إنتِ عالكاميرا!" ] },
-    "dad.talabat~f": { "who": "dad", "style": "yell", "of": [0, 3], "t": [
-      "طلبات؟! هاد اللي شاطرة فيه… بس توكلي وتنامي!",
-      "بتوكلي… طخ… وبتنامي! هاي كل حياتك!" ] },
-    "dad.phone.bath~f": { "who": "dad", "style": "yell", "of": [1, 3], "t": [
-      "صارلك ساعة بالحمّام… أكيد مش عم تتحمّمي!",
-      "المي سخنت وبردت… وإنتِ لسا بتقلّبي!" ] },
-    "dad.phone.bed~f": { "who": "dad", "style": "yell", "of": [0, 1, 3], "t": [
-      "نايمة وعيونك بالشاشة؟! بكرا بتلبسي نظارة قد كعب الكاسة!",
-      "حاضنة التلفون زي الدبدوب! نامي يا بنت!",
-      "ضو الشاشة بوجهك زي الكشّاف! شو عم تشوفي؟" ] },
-    "dad.phone.again~f": { "who": "dad", "style": "yell", "of": [0, 3], "t": [
-      "كمان مرة؟! قلتلك نزّلي هالتلفون!",
-      "إنتِ ما بتسمعي؟ ولا التلفون سادّ دانيكي؟!" ] },
-    "dad.phone.chore~f": { "who": "dad", "style": "yell", "of": [0, 1, 3], "t": [
-      "الجلي مستنيكي… وإنتِ مستنية لايكات!",
-      "أمك بتنادي من ساعة وإنتِ عالتلفون!",
-      "خلّصي شغلك… وبعدين احكي مع الدنيا كلها!" ] },
-    "dad.fridge.night~f": { "who": "dad", "style": "yell", "of": [0, 1, 2], "t": [
-      "نص الليل وفاتحة الثلاجة؟! جوعانة من الأحلام؟",
-      "شو بتدوّري بهالوقت؟ الثلاجة نامت!",
-      "مسكتك! حرامية الثلاجة الليلية!" ] },
-    "dad.fridge.long~f": { "who": "dad", "style": "yell", "of": [0, 1, 2], "t": [
-      "صارلك ساعة فاتحتيها! بتحفظي اللي جوّاها؟!",
-      "سكّري يا بنت! صار عندي ثلج بالمطبخ!",
-      "شو بتستني؟ الأكل يطلعلك لحاله؟!" ] },
-    "dad.idle.near~f": { "who": "dad", "style": "sarcastic", "of": [0, 1, 2, 3], "t": [
-      "شو بتطلّعي فيّ؟ في إشي بوجهي؟",
-      "واقفة فوق راسي ليش؟ بدّك مصاري؟ ما في!",
-      "شو، جاية تتفرّجي عليّ؟ أنا مش تلفزيون!",
-      "إذا بدّك إشي احكي… وإذا ما بدّك روحي اشتغلي!" ] },
-    "dad.idle.kitchen~f": { "who": "dad", "style": "sarcastic", "of": [0, 1, 2], "t": [
-      "واقفة بالمطبخ؟ يا ريت بتطبخي!",
-      "المطبخ مش مكان تأمّل! امسكي صحن واجلي!",
-      "أمك تعبانة وإنتِ واقفة تشمّي الطبيخ؟" ] },
-    "dad.idle.yard~f": { "who": "dad", "style": "sarcastic", "of": [0], "t": [
-      "واقفة بالحوش زي حارس العمارة!" ] },
-    "dad.sneak.near~f": { "who": "dad", "style": "yell", "of": [0], "t": [
-      "شو مالك ماشية ورا ظهري؟ شو ناوية؟" ] },
-    "dad.eat~f": { "who": "dad", "style": "yell", "of": [0, 1, 2, 4], "t": [
-      "بتوكلي قدّام التلفزيون؟ والفتافيت عالكنباية؟!",
-      "قبل الغدا بتوكلي؟ وبعدين بتقولي مش جوعانة!",
-      "كُلي… كُلي… وبعدين قولي ليش الفستان ضيّق!",
-      "تاكلي وتنامي… تاكلي وتنامي… هاي حياة؟!" ] },
-    "dad.found.curtain~f": { "who": "dad", "style": "sarcastic", "of": [0, 1, 2], "t": [
-      "رجليكي طالعات من تحت البرداية يا ذكية!",
-      "مفكّرة حالك شبح؟ البرداية مش طاقية إخفا!",
-      "البرداية بتتنفّس! يلا اطلعي!" ] },
-    "dad.found.bed~f": { "who": "dad", "style": "sarcastic", "of": [1], "t": [
-      "اطلعيلي من تحت التخت… الغبرة هناك أنضف منك!" ] },
-    "dad.found.wardrobe~f": { "who": "dad", "style": "sarcastic", "of": [1], "t": [
-      "افتح يا سمسم… لقيت حرامية الخزانة!" ] },
-    "dad.mess.water~f": { "who": "dad", "style": "yell", "of": [1], "t": [
-      "شو هالبحر؟! جيبي الممسحة قبل ما نغرق!" ] },
-    "dad.mess.tea~f": { "who": "dad", "style": "yell", "of": [1], "t": [
-      "كبّيتي الشاي؟! هاد الشاي اللي كنت ناطره!" ] },
-    "dad.mess.glass~f": { "who": "dad", "style": "yell", "of": [1], "t": [
-      "شو كسرتي؟! هاي من عند ستّك الله يرحمها!" ] },
-    "dad.tv.match~f": { "who": "dad", "style": "yell", "of": [0, 1, 2], "t": [
-      "وخّري! وخّري! الهجمة!",
-      "يا بنت! جول وإنتِ مخبّية الشاشة!",
-      "ابعدي عن الشاشة! الفيصلي بيلعب!" ] },
-    "dad.tease.neighbor~f": { "who": "dad", "style": "sarcastic", "of": [2], "t": [
-      "بنت عمك بتشتغل وبتدرس… وإنتِ؟ بتصحي!" ] },
-    "dad.tease.pyjama~f": { "who": "dad", "style": "sarcastic", "of": [0, 2], "t": [
-      "الساعة صارت الضهر وإنتِ لسا بالبيجاما؟!",
-      "غيّري هالبيجاما! صار لونها من كثر ما لابستيها!" ] },
-    "dad.tease.after~f": { "who": "dad", "style": "lecture", "of": [0, 1, 3], "t": [
-      "لسا زعلانة؟ الزعل ما بيجلي صحون.",
-      "خلص… بس لا تعيديها. فاهمة؟",
-      "بكرا بتكبري وبتعرفي إنه أبوكي كان معه حق." ] },
-    "dad.search~f": { "who": "dad", "style": "mutter", "of": [4], "t": [
-      "رح ألاقيكي… وين بدّك تروحي؟ البيت بيتي!" ] },
-    "dad.slipper.windup~f": { "who": "dad", "style": "chase", "of": [5], "t": [
-      "امسكي!" ] },
-    "dad.gas.arrive~f": { "who": "dad", "style": "call", "of": [2], "t": [
-      "يا بنت! الغاز! بسرعة!" ] },
-    "dad.gas.clang~f": { "who": "dad", "style": "yell", "of": [1], "t": [
-      "على مهلك عالجرّة! بدّك تفجّري البيت؟!" ] },
-    "dad.gas.done~f": { "who": "dad", "style": "lecture", "of": [0, 1], "t": [
-      "سكّرتي الساعة منيح؟ شمّيتي ريحة؟… شمّي منيح!",
-      "افتحي الشبّاك شوي… وجرّبي الغاز." ] },
-    "dad.veg~f": { "who": "dad", "style": "sarcastic", "of": [0, 1], "t": [
-      "بكم أخذتي البندورة؟… دينار؟! انضحك عليكي يا حبيبتي!",
-      "هاي بندورة ولا حجارة؟ ما بتعرفي تنقّي؟" ] },
-    "dad.tank.help~f": { "who": "dad", "style": "warm", "of": [0, 1], "t": [
-      "تعالي يابا… امسكيلي الكشاف هون، خليني أشوف العوامة.",
-      "طلعتي؟ تعالي ساعديني، نوّريلي جوّا الخزان." ] },
-    "dad.tank.thanks~f": { "who": "dad", "style": "warm", "of": [0, 2], "t": [
-      "الله يرضى عليكي يابا… والله إنك أخت رجال.",
-      "ما شاء الله عليكي… انزلي قبلي، وانتبهي عالدرج." ] },
-    "dad.roof.down~f": { "who": "dad", "style": "yell", "of": [0, 1, 2], "t": [
-      "انزلي لتحت! والله لأطلعلك!",
-      "مفكّرة السطح بيحميكي؟ انزلي!",
-      "انزلي قبل ما أطلع… وإذا طلعت، الله يعينك!" ] },
-    "dad.thu~f": { "who": "dad", "style": "whisper", "of": [0, 2], "t": [
-      "قعدتك! عدّلي قعدتك!",
-      "ابتسمي… ابتسمي!" ] },
-    "dad.car.hush~f": { "who": "dad", "style": "whisper", "of": [0, 2], "t": [
-      "إنتِ ما شفتي إشي! مفهوم؟!",
-      "شو بتطّلعي؟ كنت بفحص الهوا!" ] },
-    "mom.thanks~f": { "who": "mom", "style": "warm", "of": [2], "t": [
-      "هيك البنات الحنونات!" ] },
-    "mom.veg~f": { "who": "mom", "style": "firm", "of": [0, 1], "t": [
-      "روحي جيبي كيلو بندورة وكيلو خيار من سيارة الخضرة… بسرعة قبل ما يروح!",
-      "سامعة؟ سيارة الخضرة برا! جيبيلي بندورة وخيار!" ] },
-    "mom.veg.thanks~f": { "who": "mom", "style": "warm", "of": [0], "t": [
-      "يسلموا إيديكي… حطّيهم بدرج الثلاجة." ] },
-    "mom.ask.chop~f": { "who": "mom", "style": "warm", "of": [1], "t": [
-      "تعالي يا روحي قطّعيلي هالبندورة، إيدي ما عادت تلحّق." ] },
-    "mom.ask.fridge~f": { "who": "mom", "style": "warm", "of": [1], "t": [
-      "يمّا جيبيلي حبتين بندورة من الدرج… بسرعة قبل ما تحترق الطبخة!" ] },
-    "mom.ask.laundry~f": { "who": "mom", "style": "warm", "of": [1], "t": [
-      "الغسالة خلّصت… انشري الغسيل قبل ما يتجعلك!" ] },
-    "mom.ask.trash~f": { "who": "mom", "style": "warm", "of": [1], "t": [
-      "نزّلي الزبالة الله يرضى عليكي… ريحتها وصلت للجيران!" ] },
-    "mom.ask.onion~f": { "who": "mom", "style": "warm", "of": [1], "t": [
-      "البصل بيبكّيني… قطّعيه إنتِ يا شاطرة." ] },
-    "mom.ask.water~f": { "who": "mom", "style": "warm", "of": [0], "t": [
-      "يمّا جيبيلي كاسة مي… حلقي نشف من الطبخ." ] },
-    "mom.ask.laban~f": { "who": "mom", "style": "warm", "of": [0, 1], "t": [
-      "جيبيلي علبة اللبن من الثلاجة يمّا.",
-      "اللبن يا حبيبتي… الرف الفوقاني، لا تقلبي الدنيا!" ] },
-    "mom.nag~f": { "who": "mom", "style": "cringe", "of": [1, 2], "t": [
-      "طيب… طيب… أنا بعملها لحالي، وإنتِ ارتاحي يا حبيبتي!",
-      "إذا أنا جيت ولقيتك لسّا قاعدة… شو بعملك؟!" ] },
-    "mom.late~f": { "who": "mom", "style": "cringe", "of": [1], "t": [
-      "روحي ارتاحي يا حبيبة أمك… أنا الخدّامة هون!" ] },
-    "mom.angry.eat~f": { "who": "mom", "style": "cringe", "of": [0, 1], "t": [
-      "تاكلي قبل الغدا؟! وبعدين بتقولي مش جوعانة!",
-      "سدّيتي نفسك! والغدا لمين؟ للقطط؟!" ] },
-    "mom.angry.phone~f": { "who": "mom", "style": "cringe", "of": [0, 1], "t": [
-      "حاطّة راسك بالتلفون وأمك بتموت بالشغل!",
-      "التلفون رح يطعميكي؟ تعالي ساعديني!" ] },
-    "mom.angry.run~f": { "who": "mom", "style": "cringe", "of": [0, 1], "t": [
-      "شو مفكّرة المطبخ ملعب؟! رح توقّعي الطبخة!",
-      "على مهلك! بدّك تكبّي الطبيخ عالأرض؟!" ] },
-    "mom.angry.fridge~f": { "who": "mom", "style": "cringe", "of": [0, 1], "t": [
-      "سكّري الثلاجة يا عيني! الكهربا مش ببلاش!",
-      "شو بتطلّعي بالثلاجة؟ رح يطلعلك جنّي؟!" ] },
-    "mom.cringe~f": { "who": "mom", "style": "cringe", "of": [0, 1, 2, 5, 6, 7], "t": [
-      "الله يعين اللي رح يتجوزك!",
-      "البسي جاكيت! الدنيا برد!",
-      "كُلي! ضعفانة زي القلم!",
-      "بكرا بتتجوزي وبتعرفي قيمة أمك.",
-      "خلّيكي زي بنت خالتك… شاطرة ومؤدبة.",
-      "اسألي أبوكي." ] },
-    "dad.idle.big": { "who": "dad", "style": "yell", "t": [
-      "سيف! ستعشر سنة وواقف زي عمود الكهربا! تحرّك!",
-      "إنت الكبير… والكبير بيشتغل أول واحد!",
-      "يا سيف، أنا بعمرك كنت معلّم بورشة! يلا!" ] },
-    "dad.idle.kid": { "who": "dad", "style": "yell", "t": [
-      "حمودة! شو واقف؟ روح رتّب ألعابك!",
-      "يا صغير… حتى إنت إلك شغل بهالبيت!",
-      "واقف زي الشاطر؟ الشاطر بيساعد أمه!" ] },
-    "dad.idle.sis": { "who": "dad", "style": "warm", "t": [
-      "سلمى يا بابا… أمك لحالها بالمطبخ، يلا ساعديها.",
-      "حبيبتي، الوقفة ما بتخلّص شغل… يلا.",
-      "يا سلمى! البيت بدّه إيد… وإيدك أشطر إيد." ] },
-    "dad.run.big": { "who": "dad", "style": "yell", "t": [
-      "سيف! ستعشر سنة وبتركض زي الصغار؟!",
-      "يا زلمة شوي شوي! البيت بيهتز تحت رجليك!",
-      "طولك طول الباب وبتركض؟ بتكسّر الثريا!" ] },
-    "dad.run.sis": { "who": "dad", "style": "yell", "t": [
-      "سلمى! شوي شوي يا بابا… بتوقعي!",
-      "يا بنت على مهلك! وين الحريقة؟",
-      "امشي عادي يا سلمى! البيت مش ملعب!" ] },
-    "dad.sneak.big": { "who": "dad", "style": "yell", "t": [
-      "سيف… شو هالمشية؟ شو مخبّي عني؟",
-      "زلمة قدّي وبيمشي عروس أصابعه! شو عامل؟" ] },
-    "dad.sneak.kid": { "who": "dad", "style": "yell", "t": [
-      "حمودة… شايفك! شو مخبّي ورا ظهرك؟",
-      "يا قرد… لوين متسحّب؟" ] },
-    "dad.sneak.sis": { "who": "dad", "style": "sarcastic", "t": [
-      "سلمى… ليش ماشية هيك؟ شو في يا بابا؟",
-      "حتى إنتِ صرتي تتسحّبي؟ من وين متعلمة؟" ] },
-    "dad.eat.big": { "who": "dad", "style": "yell", "t": [
-      "سيف! خلّصت الثلاجة لحالك! الباقي شو ياكلوا؟",
-      "بتوكل قد ثلاثة… وبتشتغل قد ربع واحد!" ] },
-    "dad.eat.sis": { "who": "dad", "style": "warm", "t": [
-      "سلمى… قبل الغدا يا بابا؟ أمك بتزعل.",
-      "كُلي حبيبتي… بس عالطاولة، مش واقفة!" ] },
-    "dad.ps.big": { "who": "dad", "style": "yell", "t": [
-      "التوجيهي عالأبواب وإنت بتلعب فيفا؟!",
-      "سيف! طفّيها! بكرا بتندم لما تطلع النتايج!" ] },
-    "dad.ps.kid": { "who": "dad", "style": "yell", "t": [
-      "حمودة! مين سمحلك تمسك البلايستيشن؟!",
-      "ثمن سنين وصاير محترف ألعاب؟ طفّيها وروح اكتب واجبك!" ] },
-    "dad.phone.big": { "who": "dad", "style": "yell", "t": [
-      "سيف! التوجيهي ما بينجح بالتيك توك!",
-      "ستعشر سنة وعيونك راحت من هالشاشة!" ] },
-    "dad.talabat.big": { "who": "dad", "style": "yell", "t": [
-      "من مصروفك هاد؟ ولا من جيبة أبوك؟!",
-      "سيف! بتطلب أكل وأمك طابخة؟ عيب عليك!" ] },
-    "dad.talabat.kid": { "who": "dad", "style": "yell", "t": [
-      "حمودة وبيطلب طلبات؟! مين علّمك؟!",
-      "ثمن سنين ومعك مصاري تطلب؟ من وين؟!" ] },
-    "dad.talabat.sis": { "who": "dad", "style": "sarcastic", "t": [
-      "سلمى… أكل أمك مش عاجبك يا بابا؟",
-      "حتى إنتِ يا سلمى؟ طلبات؟!" ] },
-    "dad.cmd.ok.big": { "who": "dad", "style": "pleased", "t": [
-      "يسلمو يا سيف… هيك الزلام.",
-      "أخيراً يا سيف! بلّشت تنفع." ] },
-    "dad.cmd.ok.kid": { "who": "dad", "style": "pleased", "t": [
-      "شاطر يا حمودة! هيك الأبطال.",
-      "برافو يا صغير… إلك شلن." ] },
-    "dad.cmd.ok.sis": { "who": "dad", "style": "warm", "t": [
-      "يسلمو إيديكي يا بابا.",
-      "الله يرضى عليكي يا سلمى… حبيبة أبوها." ] },
-    "dad.cmd.late.big": { "who": "dad", "style": "yell", "t": [
-      "سيف! ساعة عشان طلب؟ وإنت الكبير!",
-      "لو بعثت حمودة كان خلّص قبلك!" ] },
-    "dad.cmd.late.kid": { "who": "dad", "style": "yell", "t": [
-      "حمودة! نسيت؟ ولا لعبت بالطريق؟",
-      "يا صغير… الطلب مش لعبة!" ] },
-    "dad.cmd.late.sis": { "who": "dad", "style": "yell", "t": [
-      "سلمى… تأخرتي يا بابا! نشف ريقي.",
-      "حتى إنتِ يا سلمى صرتي تنسي؟" ] },
-    "dad.praise.big": { "who": "dad", "style": "pleased", "t": [
-      "هيك يا سيف… بلّشت تصير زلمة.",
-      "مش عاطل يا كبير… مش عاطل." ] },
-    "dad.praise.kid": { "who": "dad", "style": "pleased", "t": [
-      "شاطر يا حمودة… شاطر!",
-      "ما شاء الله عالصغير… أحسن من الكبار!" ] },
-    "dad.praise.sis": { "who": "dad", "style": "warm", "t": [
-      "برافو يا سلمى… إنتِ أشطر وحدة بالبيت.",
-      "يسلمو إيديكي يا بابا… هيك الشغل." ] },
-    "dad.found.big": { "who": "dad", "style": "sarcastic", "t": [
-      "سيف! زلمة قدّي ومتخبّي؟! عيب!",
-      "ستعشر سنة وبيلعب غمّيضة! اطلع!" ] },
-    "dad.found.kid": { "who": "dad", "style": "sarcastic", "t": [
-      "لقيتك يا حمودة! مفكّرها غمّيضة؟",
-      "اطلع يا صغير… شايف رجليك!" ] },
-    "dad.found.sis": { "who": "dad", "style": "sarcastic", "t": [
-      "سلمى؟! حتى إنتِ بتتخبّي من أبوكي؟",
-      "اطلعي يا بابا… شايف طرف فستانك!" ] },
-    "abed.hi.big": { "who": "abed", "style": "talk", "t": [
-      "أهلاً سيف! شو… أبوك باعثك، ولا هربان منه؟",
-      "أهلين يا كبير! صوت أبوك واصلني لهون من الصبح." ] },
-    "abed.hi.kid": { "who": "abed", "style": "talk", "t": [
-      "يا هلا بحمودة! شو يا بطل، كبرت ولا الباب صغر؟",
-      "أهلين حمودة! إيدك عن البونبون يا قرد." ] },
-    "abed.hi.sis": { "who": "abed", "style": "talk", "t": [
-      "يا هلا بسلمى! نوّرت الدكانة يا عمو.",
-      "أهلين سلمى! كيف أمك؟ وكيف أعصاب أبوكي؟" ] },
-    "abed.find": { "who": "abed", "style": "talk", "t": [
-      "الخبز جنب الباب، لسا سخن. واللبنة بالثلاجة آخر المحل.",
-      "خذ راحتك يا عمو. الخبز عاليمين واللبنة جوّا بالثلاجة." ] },
-    "abed.wait": { "who": "abed", "style": "grumble", "t": [
-      "شو يا عمو، بتقرا كل العلب؟",
-      "خذ راحتك… الدكانة دكانتك، بس الكهربا علي أنا.",
-      "لا تفتح الثلاجة وتفكّر… فكّر أول، بعدين افتح." ] },
-    "abed.price": { "who": "abed", "style": "talk", "t": [
-      "خبز ولبنة… دينار وخمسة وسبعين. خذ، هاي ربع باقي.",
-      "دينار وثلاث ارباع يا عمو. عدّ الباقي، أبوك بيعدّه." ] },
-    "abed.debt": { "who": "abed", "style": "grumble", "t": [
-      "وقول لأبوك إنه دفتره خلص… بدنا نفتحله دفتر ثاني!",
-      "سلّم على أبوك وقله: خمسة وثلاثين دينار… وأنا مش مستعجل. بس مستعجل." ] },
-    "abed.dad": { "who": "abed", "style": "talk", "t": [
-      "وقول لأبوك يوطّي صوته شوي، الزباين بيفكّروا في حرب.",
-      "الله يعينك عليه يا عمو… رجل طيب، بس صوته أطيب منه." ] },
-    "abed.chips": { "who": "abed", "style": "talk", "t": [
-      "شيبس بالباقي؟ أنا ما شفت إشي… بس أبوك رح يشوف.",
-      "كُل قبل ما توصل الدار… وامسح ثمّك منيح." ] },
-    "abed.bye": { "who": "abed", "style": "talk", "t": [
-      "مع السلامة يا عمو! وانتبه عالشارع.",
-      "الله معك! وسلّم على الوالدة." ] },
-    "dad.shop.change": { "who": "dad", "style": "pleased", "t": [
-      "رجّعت الباقي كامل؟! والله فاجأتني.",
-      "ربع دينار كامل… هيك الأمانة." ] },
-    "dad.shop.chips": { "who": "dad", "style": "yell", "t": [
-      "وين الربع؟! عدّيت الباقي… في ربع ناقص!",
-      "شو هالفتافيت على قميصك؟! شيبس؟! بمصاريّ؟!" ] },
-    "boy.hi": { "who": "boy", "style": "shout", "t": [
-      "تعال العب معنا! ناقصنا واحد!",
-      "وين يا نجم؟! يلا العب!" ] },
-    "boy.pass": { "who": "boy", "style": "shout", "t": [
-      "خذها! شوط!",
-      "إلك إلك! باصيها!",
-      "يلا جول!" ] },
-    "boy.goal": { "who": "boy", "style": "shout", "t": [
-      "جوووووول!",
-      "شو هالجول يا وحش!",
-      "جول! ولا ميسي!" ] },
-    "dad.shop.late": { "who": "dad", "style": "yell", "t": [
-      "وينك؟! الخبز بدّه يوم؟! شو، عم تخبزه إنت؟!",
-      "ولك وين رحت؟! الدكانة قطع الشارع، مش العقبة!" ] }
+  "mom": {
+   "voice": "Sulafat",
+   "profile": "Um Saif, a Jordanian mother in her forties: warm, tired, the family's peacemaker",
+   "scene": "In the kitchen at home in Amman, cooking, while her husband shouts in the next room.",
+   "styles": {
+    "warm": "Warm, tender, motherly, a little tired. Natural home speech, not acted.",
+    "firm": "Firm and protective, standing up to her husband to defend the kids. Raised voice, fast.",
+    "hush": "An urgent whispered warning to her kids so the father does not hear.",
+    "cringe": "The famous dramatic Jordanian mother: sighing, sing-song guilt-tripping, mock threats, rolling her eyes in her voice, over the top but loving underneath, very funny. Loud and fast, drawn-out vowels on the guilt.",
+    "bedtime": "A mother at the bedroom door at night, whispering very softly to her child, loving and calm."
+   }
+  },
+  "sis": {
+   "voice": "Leda",
+   "profile": "Salma, a 12-year-old Jordanian girl: the family snitch, smug and sing-song",
+   "scene": "At home. She has just caught her brother doing something he should not.",
+   "styles": {
+    "snitch": "A girl yelling for her dad to come look, loud, gleeful, tattling, drawn-out 'babaaa'.",
+    "smug": "Smug, teasing, sing-song little sister.",
+    "whine": "Whiny, defensive, on the edge of tears.",
+    "reply": "A twelve-year-old girl answering her angry father face to face: natural, quick. Apologetic lines are sweet and guilty, excuses come out too fast, cheeky ones have a smirk in them, and the cries of pain are short and real."
+   }
+  },
+  "kid": {
+   "voice": "Puck",
+   "profile": "Hammoudeh, a 7-year-old Jordanian boy: tiny agent of chaos with a high, squeaky voice",
+   "scene": "Running around the house touching everything he is not supposed to.",
+   "styles": {
+    "imp": "A giggling, mischievous little boy, high-pitched, breathless with excitement.",
+    "whine": "A little boy crying and protesting that it was not him.",
+    "reply": "A little boy answering his furious father face to face: small, quick voice. Apologetic lines are tiny and guilty, excuses come out too fast, cheeky ones are giggly, and the cries of pain are short and real."
+   }
+  },
+  "big": {
+   "voice": "Achird",
+   "profile": "Saif, a lazy 16-year-old Jordanian teenager who never looks up from his game",
+   "scene": "Slumped in his room playing PlayStation.",
+   "styles": {
+    "lazy": "Bored, flat, mumbling teenager who cannot be bothered.",
+    "whine": "A teenager protesting loudly that he is being blamed unfairly.",
+    "snitch": "A teenager calling out to his dad to tell on his sibling, smug.",
+    "reply": "A sixteen-year-old boy answering his furious father face to face: natural, quick. Apologetic lines are quiet and guilty, excuses come out too fast, cheeky ones have a smirk in them, and the cries of pain are short and real."
+   }
+  },
+  "uncle": {
+   "voice": "Charon",
+   "profile": "Abu Firas, a loud, jovial Jordanian uncle in his sixties visiting for coffee",
+   "scene": "Sitting in the guest salon, sipping Arabic coffee.",
+   "styles": {
+    "jolly": "Booming, hearty, over-friendly guest. Laughs easily."
+   }
+  },
+  "rider": {
+   "voice": "Zubenelgenubi",
+   "profile": "Captain from talabat, a friendly young Jordanian delivery rider in his twenties: quick, polite, a little out of breath from the ride",
+   "scene": "At the front gate of a family house in Amman, holding a takeaway bag, his scooter ticking over behind him.",
+   "styles": {
+    "polite": "Friendly, quick and polite at a front gate, a little out of breath, upbeat, like a real delivery rider in a hurry."
+   }
+  },
+  "aunt": {
+   "voice": "Gacrux",
+   "profile": "Um Firas, a nosy, sweet Jordanian auntie in her fifties",
+   "scene": "Sitting in the guest salon.",
+   "styles": {
+    "sweet": "Syrupy sweet, nosy auntie, drawn-out compliments."
+   }
+  },
+  "gasman": {
+   "voice": "Alnilam",
+   "profile": "Abu Ali, the neighbourhood gas-cylinder man in Amman, in his forties: hoarse, quick, matter-of-fact, friendly, tired from lifting cylinders all day",
+   "scene": "At the gate of a family house in Amman, a full gas cylinder at his feet, his blue pickup behind him playing Fur Elise.",
+   "styles": {
+    "street": "A Jordanian gas delivery man at a house gate: hoarse, quick, friendly, matter-of-fact, slightly out of breath from carrying a heavy cylinder."
+   }
+  },
+  "vegman": {
+   "voice": "Fenrir",
+   "profile": "Abu Ahmad, the vegetable seller who drives his pickup through the neighbourhood in Amman, in his fifties: loud, cheerful, cheeky, a born salesman",
+   "scene": "In a residential lane in Amman, at the back of his pickup loaded with crates of tomatoes, cucumbers and watermelons, a loudspeaker on the cab roof.",
+   "styles": {
+    "barker": "Shouting his wares into a loudspeaker like the real vegetable vendors in Amman: loud, sing-song, long drawn-out vowels, rhythmic and cheerful, a little nasal, with pauses between the calls.",
+    "talk": "Talking to a customer at the back of his pickup: friendly, quick, a bit cheeky, haggling good-naturedly."
+   }
+  },
+  "abed": {
+   "voice": "Iapetus",
+   "profile": "Abu al-Abd, a Jordanian corner-shop owner in his sixties: slow, warm, gravelly, nosy and very funny, knows everybody in the street",
+   "scene": "Behind the counter of his small supermarket in Amman, talking to the neighbour kid.",
+   "styles": {
+    "talk": "Relaxed Jordanian neighbourhood shopkeeper: teasing, affectionate, unhurried, a smile in the voice, a little gravel. Natural speech.",
+    "grumble": "Mock complaint, sighing, dry humour, still friendly."
+   }
+  },
+  "boy": {
+   "voice": "Puck",
+   "profile": "A nine-year-old Jordanian boy playing football in the street: loud, cheeky, out of breath",
+   "scene": "In a residential street in Amman, playing with a ball between two stones.",
+   "styles": {
+    "shout": "A boy shouting across the street to his friends, excited, out of breath, playful."
+   }
   }
+ },
+ "lines": {
+  "dad.idle": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "شو هالوقفة؟ ما في شغل بهالبيت؟!",
+    "واقفين زي الصنم! تحركوا!",
+    "شو، بدك عزومة؟ يلا عالشغل!",
+    "البيت كله شغل وأنا شايف ناس واقفة!",
+    "يلا يلا يلا! مش فاضيين نتفرج عالحيطان!",
+    "أنا بعمرك كنت شايل البيت عراسي!",
+    "شو، خلص كل الشغل؟ ولا مستنيين الفرج؟",
+    "هاظ اللي فالحين فيه… الوقفة!"
+   ]
+  },
+  "dad.run": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "لا تركضوا بالبيت! هاد بيت مش ملعب!",
+    "شوي شوي! رح تكسّروا البيت!",
+    "مين اللي بيركض؟! البيت بيهتز!",
+    "امشوا زي العالم والناس!",
+    "ولك شو صاير؟ حريقة؟! ليش الركض؟",
+    "البلاط مش ببلاش! شوي شوي!"
+   ]
+  },
+  "dad.khilfe": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "تفو! تفو على هيك خلفة!",
+    "هاي خلفة هاي؟! يا ريتني جبت كيس بطاطا، عالقليلة بنقليه!",
+    "تفو عليك وعلى اللي خلّفك!… استنى، أنا اللي خلّفتك!",
+    "أنا بعمرك كنت فاتح بيت! وإنت مش عارف تفتح شبّاك!",
+    "ابن أبو خليل صار مهندس! وإنت؟ مهندس كنباية!",
+    "عشرين سنة تربية… وبالآخر طلع معي هيك؟ رجّعولي مصاريّ!",
+    "لو زرعت بدالك زيتونة، كان هسا عندي زيت وزيتون!",
+    "تفو! الله يسامحني بس… تفو كمان مرة!",
+    "يا خسارة الأكل اللي أكلته، يا خسارة!",
+    "هاظ جيل؟ هاظ مش جيل، هاظ عقاب من ربنا!"
+   ]
+  },
+  "dad.company": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "لو إنتو بتشتغلوا بهالحكي… لازم تشتغلوا بشركة إنتو!",
+    "ما شاء الله عالتنظير! روحوا افتحوا شركة استشارات!",
+    "لو شغلكم قد حكيكم، كان صرتوا مدرا شركات!",
+    "بالشركة هيك شغل؟ من أول يوم بيطردوكم! وأنا لسا مستحملكم!",
+    "هون مش شركة! ما في إجازات ولا استراحة غدا!",
+    "بدك راتب كمان؟ قدّم استقالتك من هالبيت أحسنلك!",
+    "أنا المدير هون! والدوام أربعة وعشرين ساعة!",
+    "شو هاظ، اجتماع مجلس إدارة؟ قوم اشتغل وإنت ساكت!"
+   ]
+  },
+  "dad.car.spot": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "مين هاظ اللي صافف على باب داري؟!",
+    "ولك هاي دار ولا كراج البلدية؟!",
+    "صافف عالباب؟! طيب… طيب. هسا بفرجيك."
+   ]
+  },
+  "dad.car.sneak": {
+   "who": "dad",
+   "style": "smug",
+   "t": [
+    "هسا بعلّمك وين تصف…",
+    "ولا حدا شايف؟… منيح."
+   ]
+  },
+  "dad.car.do": {
+   "who": "dad",
+   "style": "smug",
+   "t": [
+    "تسسسس… آآآه، أحلى صوت بالدنيا.",
+    "خُد نفَس… نفَس عميق يا حبيبي.",
+    "هيك… على مهلك… فضّي همومك."
+   ]
+  },
+  "dad.car.done": {
+   "who": "dad",
+   "style": "smug",
+   "t": [
+    "هيك بتتعلم تصف على باب الناس.",
+    "وهاي كمان درس ببلاش.",
+    "المرة الجاي بنفّسلك الأربعة."
+   ]
+  },
+  "dad.car.hush": {
+   "who": "dad",
+   "style": "whisper",
+   "t": [
+    "إنت ما شفت إشي! مفهوم؟!",
+    "ولا كلمة لأمك! هاي بيناتنا.",
+    "شو بتطّلع؟ كنت بفحص الهوا!"
+   ]
+  },
+  "dad.car.deny": {
+   "who": "dad",
+   "style": "innocent",
+   "t": [
+    "مش أنا! اسأل ولاد الحارة!",
+    "أنا؟! أنا كنت بصلّي!",
+    "عجلك منفّس؟ يا حرام… الله يعوّض عليك!",
+    "صُف عند باب داركم المرة الجاي!"
+   ]
+  },
+  "dad.study": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "آه… هيك بدي إياك. كمّل.",
+    "ادرس، ادرس… بكرا بتصير دكتور وبتعالجني ببلاش.",
+    "ما شاء الله… بس لا تنغرّ.",
+    "أول مرة بشوفك فاتح كتاب! وين الكاميرا؟",
+    "برافو… بس الكتاب مقلوب يابا.",
+    "هيك الرجال… الدراسة قبل كل إشي."
+   ]
+  },
+  "dad.cam": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "شايفك عالكاميرا! لا تفكّر حالك مخبّى!",
+    "الكاميرا ما بتكذب يا حبيبي!",
+    "أنا قاعد هون وشايف كل إشي… كل إشي!",
+    "ركّبت الكاميرات عشانك إنت بالذات!",
+    "ابتسم… إنت عالكاميرا!"
+   ]
+  },
+  "dad.talabat": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "طلبات؟! هاد اللي شاطر فيه… بس توكل وتنام!",
+    "أكل جاهز؟! وأمك طابخة مقلوبة جوّا؟!",
+    "كل يوم طلبات طلبات! مصاري أبوك ببلاش؟!",
+    "بتوكل… طخ… وبتنام! هاي كل حياتك!",
+    "الأكل الجاهز كله زيت ومرض! تفو!",
+    "إحنا بعمرك كنا نوكل خبز وزيت وزعتر ونحمد ربنا!",
+    "الدليفري صار يعرف دارنا أكثر من خوالك!"
+   ]
+  },
+  "rider.hi": {
+   "who": "rider",
+   "style": "polite",
+   "t": [
+    "مسا الخير! طلبات… الأوردر جاهز.",
+    "يعطيك العافية، طلبك وصل!",
+    "طلبات! مين صاحب الأوردر؟"
+   ]
+  },
+  "rider.give": {
+   "who": "rider",
+   "style": "polite",
+   "t": [
+    "تفضّل يا غالي، بالصحة والعافية.",
+    "صحتين! ولا تنسى تقيّمنا خمس نجوم.",
+    "الحساب مدفوع… يلا بالهنا."
+   ]
+  },
+  "rider.wait": {
+   "who": "rider",
+   "style": "polite",
+   "t": [
+    "ألو؟ أنا واقف عالباب يا غالي.",
+    "يا جماعة… الطلبات عالباب!"
+   ]
+  },
+  "rider.leave": {
+   "who": "rider",
+   "style": "polite",
+   "t": [
+    "تركتلك الطلب معلّق عالباب… سلام!"
+   ]
+  },
+  "dad.phone.bath": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "حتى بالحمّام؟! التلفون معك بالحمّام؟!",
+    "صارلك ساعة بالحمّام… أكيد مش عم تتحمّم!",
+    "الحمّام للحمّام! مش مكتب تيك توك!",
+    "المي سخنت وبردت… وإنت لسا بتقلّب!"
+   ]
+  },
+  "dad.phone.bed": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "نايم وعيونك بالشاشة؟! بكرا بتلبس نظارة قد كعب الكاسة!",
+    "حاضن التلفون زي الدبدوب! نام يا زلمة!",
+    "التخت للنوم… مش للسكرول!",
+    "ضو الشاشة بوجهك زي الكشّاف! شو عم تشوف؟"
+   ]
+  },
+  "dad.phone.again": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "كمان مرة؟! قلتلك نزّل هالتلفون!",
+    "كم مرة بدي أعيدها؟ التلفون! التلفون!",
+    "هاي ثالث مرة! المرة الجاية بيصير التلفون إلي!",
+    "إنت ما بتسمع؟ ولا التلفون سادّ دانيك؟!"
+   ]
+  },
+  "dad.phone.chore": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "الجلي مستنيك… وإنت مستني لايكات!",
+    "أمك بتنادي من ساعة وإنت عالتلفون!",
+    "الشغل مكدّس وحضرتك بتتشات!",
+    "خلّص شغلك… وبعدين احكي مع الدنيا كلها!"
+   ]
+  },
+  "dad.phone.kid": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "ثمن سنين وعندك تلفون؟! أنا بعمرك كان عندي حجر وعصاية!",
+    "مين عطاك التلفون؟! أمك؟! أكيد أمك!",
+    "نزّل التلفون يا ولد! بدك تصير يوتيوبر؟!"
+   ]
+  },
+  "dad.phone.sis": {
+   "who": "dad",
+   "style": "warm",
+   "t": [
+    "يا بابا… نزّلي التلفون شوي، عيونك حلوين.",
+    "حبيبتي، التلفون ما بيطير… بس الوقت بيطير.",
+    "يلا يا شاطرة، التلفون عالطاولة وروحي ساعدي أمك."
+   ]
+  },
+  "dad.ps.again": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "رجعت عاللعبة؟! والله لأقصّ الشريط!",
+    "هاي ثاني مرة! البلايستيشن رايح عالسوق!",
+    "مين الأب هون؟ أنا ولا الجويستك؟!"
+   ]
+  },
+  "dad.ps.night": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "نص الليل وبتلعب فيفا؟! بكرا المدرسة!",
+    "الناس نايمة وإنت بتسجّل جوالات؟!",
+    "صوت اللعبة واصلني لآخر البيت! نام!"
+   ]
+  },
+  "dad.light.bath": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "ضو الحمّام شغّال من الصبح! مين ساكن فيه؟!",
+    "الحمّام مضوّي والشفّاط شغّال… هاد فندق؟!",
+    "طلعتوا من الحمّام وتركتوا الضو… زي كل مرة!"
+   ]
+  },
+  "dad.light.kitchen": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "المطبخ مضوّي وما حدا بيطبخ! الضو بيطبخ لحاله؟!",
+    "مين ترك ضو المطبخ؟! الصراصير بتتعشّى؟!"
+   ]
+  },
+  "dad.light.day": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "الشمس فاتحة الدنيا وإنتو مشعلين الضو!",
+    "الضو بالنهار؟! خلّيتوا الشمس تستحي!",
+    "افتحوا البرداية! ربنا عاطينا شمس ببلاش!"
+   ]
+  },
+  "dad.fridge.night": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "نص الليل وفاتح الثلاجة؟! جوعان من الأحلام؟",
+    "شو بتدوّر بهالوقت؟ الثلاجة نامت!",
+    "مسكتك! حرامي الثلاجة الليلي!"
+   ]
+  },
+  "dad.fridge.long": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "صارلك ساعة فاتحها! بتحفظ اللي جوّاها؟!",
+    "سكّر يا زلمة! صار عندي ثلج بالمطبخ!",
+    "شو بتستنى؟ الأكل يطلعلك لحاله؟!"
+   ]
+  },
+  "dad.idle.near": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "شو بتطلّع فيّ؟ في إشي بوجهي؟",
+    "واقف فوق راسي ليش؟ بدك مصاري؟ ما في!",
+    "شو، جاي تتفرّج عليّ؟ أنا مش تلفزيون!",
+    "إذا بدك إشي احكي… وإذا ما بدك روح اشتغل!"
+   ]
+  },
+  "dad.idle.kitchen": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "واقف بالمطبخ؟ يا ريت بتطبخ!",
+    "المطبخ مش مكان تأمّل! امسك صحن واجلي!",
+    "أمك تعبانة وإنت واقف تشمّ الطبيخ؟"
+   ]
+  },
+  "dad.idle.yard": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "واقف بالحوش زي حارس العمارة!",
+    "الحوش بدّه كنس… مش بدّه تمثال!"
+   ]
+  },
+  "dad.run.kid": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "على مهلك يا ولد! بتفتح راسك وبتقعدني بالطوارئ!",
+    "ولك وقّف! مفكّر حالك ميسي؟!",
+    "شوي شوي يا حبيبي… الحيط ما بيتحرّك!"
+   ]
+  },
+  "dad.sneak.near": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "شو مالك ماشي ورا ظهري؟ شو ناوي؟",
+    "حاسس فيك… شامم ريحة مصيبة!",
+    "لا تمشي حولي زي القطط! أنا مش فار!"
+   ]
+  },
+  "dad.eat": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "بتوكل قدّام التلفزيون؟ والفتافيت عالكنباية؟!",
+    "قبل الغدا بتوكل؟ وبعدين بتقول مش جوعان!",
+    "كُل… كُل… وبعدين قول ليش البنطلون ضيّق!",
+    "لمين هالأكل؟ إلك لحالك؟ وأبوك؟!",
+    "تاكل وتنام… تاكل وتنام… هاي حياة؟!"
+   ]
+  },
+  "dad.eat.kid": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "كل هالشوكولاتة؟! سنانك رح توقع قبل ما تكبر!",
+    "سكاكر قبل الغدا؟! وين أمك عنك؟!"
+   ]
+  },
+  "dad.found.curtain": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "رجليك طالعات من تحت البرداية يا ذكي!",
+    "مفكّر حالك شبح؟ البرداية مش طاقية إخفا!",
+    "البرداية بتتنفّس! يلا اطلع!"
+   ]
+  },
+  "dad.found.bed": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "تحت التخت؟! حتى الصراصير بتتخبّى أحسن منك!",
+    "اطلعلي من تحت التخت… الغبرة هناك أنضف منك!"
+   ]
+  },
+  "dad.found.wardrobe": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "بالخزانة مع الأواعي؟! بدك أكويك معهم؟",
+    "افتح يا سمسم… لقيت حرامي الخزانة!"
+   ]
+  },
+  "dad.found.table": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "تحت الطاولة؟! زي القطة اللي سارقة السمكة!",
+    "شايف راسك من تحت الطاولة! عيب عليك!"
+   ]
+  },
+  "dad.mess.water": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "مي عالأرض! بدك حدا يتزحلق ويكسر رقبته؟!",
+    "شو هالبحر؟! جيب الممسحة قبل ما نغرق!",
+    "المي غالية… وإنت بتسقي البلاط!"
+   ]
+  },
+  "dad.mess.tea": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "الشاي عالأرض؟! شاي أبوك؟!",
+    "كبّيت الشاي؟! هاد الشاي اللي كنت ناطره!"
+   ]
+  },
+  "dad.mess.glass": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "هاد من طقم العرس! أمك رح تذبحك قبلي!",
+    "شو كسرت؟! هاي من عند ستّك الله يرحمها!",
+    "كل يوم بنكسر إشي! صرنا زباين عند محل الأدوات المنزلية!"
+   ]
+  },
+  "dad.noise.crash": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "إيش وقع؟! إيش انكسر؟!",
+    "شو هالطقّة؟! مين كسر إشي؟!",
+    "هاد صوت إشي انكسر… أنا بعرف هالصوت!",
+    "لا… لا تحكولي إشي انكسر!"
+   ]
+  },
+  "dad.noise.quiet": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "هدوء! بدي هدوء بهالبيت!",
+    "وطّوا صوتكم! أبوكم بدّه يرتاح!",
+    "شو هالدوشة؟! سوق خضرة إحنا؟!",
+    "صوتكم واصل لعند الجيران!"
+   ]
+  },
+  "dad.tv.match": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "وخّر! وخّر! الهجمة!",
+    "يا زلمة! جول وإنت مخبّي الشاشة!",
+    "ابعد عن الشاشة! الفيصلي بيلعب!"
+   ]
+  },
+  "dad.tease.big": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "شو هالقصّة؟ شكلك زي الديك الرومي!",
+    "التوجيهي عالأبواب وإنت عايش بعالم ثاني!",
+    "طلعلك شنب ولسا بتخاف من الصرصور!",
+    "أنا بعمرك كنت أشتغل بالعطلة وأصرف على حالي!",
+    "صرت طولي… بس العقل لسا بالروضة.",
+    "شو هالبنطلون؟ مشقوق؟ ولا الفار أكله؟"
+   ]
+  },
+  "dad.tease.kid": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "تعال هون يا قزم… لا لا، قصدي يا حبيبي.",
+    "بدك تكبر؟ كُل خضرة مش شيبس!",
+    "أمك مدلّعتك زيادة عن اللزوم!",
+    "لما تكبر شو بدك تصير؟ نايم محترف؟",
+    "شايفك يا ملعون… عيونك فاضحتك!"
+   ]
+  },
+  "dad.tease.sis": {
+   "who": "dad",
+   "style": "warm",
+   "t": [
+    "حبيبة أبوها… بس روحي ساعدي أمك شوي.",
+    "بكرا بتصيري دكتورة وبتعالجيني ببلاش… إن شاء الله.",
+    "إنتِ الوحيدة اللي بتفهم بهالبيت… لا تخرّبيها.",
+    "هالدلع كله من مين؟ من ستّك!"
+   ]
+  },
+  "dad.tease.neighbor": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "ابن أبو خليل جاب تسعة وتسعين بالتوجيهي… بس بحكي.",
+    "بنت الجيران بتساعد أمها كل يوم… بس بحكي.",
+    "ابن عمك بيشتغل وبيدرس… وإنت؟ بتصحى!",
+    "ابن الجيران بيغسل سيارة أبوه كل جمعة… يا حسرتي."
+   ]
+  },
+  "dad.tease.bill": {
+   "who": "dad",
+   "style": "mutter",
+   "t": [
+    "فاتورة الكهربا جاية مية دينار… حدا بيعرف ليش؟",
+    "الإنترنت بهالبيت أغلى من الأكل…",
+    "فاتورة المي… كأننا مربّيين بط.",
+    "كل شهر بقول هالشهر بنوفّر… وكل شهر نفس القصة."
+   ]
+  },
+  "dad.tease.pyjama": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "الساعة صارت الضهر وإنت لسا بالبيجاما؟!",
+    "البيجاما صارت لبس رسمي بهالبيت؟",
+    "غيّر هالبيجاما! صار لونها من كثر ما لابسها!"
+   ]
+  },
+  "dad.tease.morning": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "صباح الخير… هيك بيقولوا للي بيصحى!",
+    "يلا يلا… الشمس طلعت قبلك وما اشتكت!"
+   ]
+  },
+  "dad.tease.friday": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "الجمعة يوم الراحة… إلي أنا بس!",
+    "جمعة ومنسف ونومة… وإنتو بتخرّبوها!"
+   ]
+  },
+  "dad.tease.after": {
+   "who": "dad",
+   "style": "lecture",
+   "t": [
+    "لسا زعلان؟ الزعل ما بيجلي صحون.",
+    "خلص… بس لا تعيدها. فاهم؟",
+    "أنا مش عصبي… إنتو اللي بتعصبوني!",
+    "بكرا بتكبر وبتعرف إنه أبوك كان معه حق."
+   ]
+  },
+  "dad.praise.sarcastic": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "يا سلام! بدها احتفال؟ نجيب كيكة؟",
+    "خلّصت شغلة وحدة… خلص، بدنا نعملّك تمثال بالدوار!",
+    "أخيراً! سجّلوها بالتاريخ!"
+   ]
+  },
+  "dad.sun.early": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "يلا يا شباب! السيارة شغّالة!",
+    "الشنط معكم؟ يلا!",
+    "يلا يلا… الساندويشات بتنوكل بالطريق!",
+    "اليوم ما بدنا نتأخر… يلا!"
+   ]
+  },
+  "dad.sun.mid": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "خمس دقايق وبنطلع! خمسة!",
+    "ولكو البنزين بيخلص وأنا ناطر!",
+    "الجيران كلهم طلعوا! بس إحنا!",
+    "إذا ما نزلتوا بحكي للمدير إنكم مرضى… بالكسل!",
+    "الطابور بلّش! سامعين؟ الطابور!"
+   ]
+  },
+  "dad.sun.late": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "خلص! أنا ماشي، واللي بيتأخر بيروح مشي!",
+    "آخر زامور! آخر واحد!",
+    "والله لأمشي وأترككم!",
+    "الجرس دقّ! أكيد دقّ!"
+   ]
+  },
+  "dad.watch.news": {
+   "who": "dad",
+   "style": "mutter",
+   "t": [
+    "البندورة بدينار؟! وين رايحين؟",
+    "كل يوم نفس الأخبار… كل يوم.",
+    "الطقس حار… طيب شو الجديد؟",
+    "هالمذيع شو ما صار بيضل مبتسم!",
+    "الله يصلح الحال… يا رب.",
+    "البنزين غلي كمان؟! خلص، بنمشي مشي.",
+    "وعود… وعود… كله حكي."
+   ]
+  },
+  "dad.watch.match": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "يا حكم! وين الصفارة يا حكم؟!",
+    "مرّر! مرّر يا عمي!",
+    "جول! … لا، تسلل. يا ساتر!",
+    "هاد لاعب ولا عمود كهربا؟!",
+    "أنا لو بلعب كنت جبتها جول!",
+    "شوط! شوط! … عالمدرجات."
+   ]
+  },
+  "dad.watch.series": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "هالمسلسل من عشرين سنة نفس القصة!",
+    "أبو صالح رح يزعل… أنا عارف.",
+    "شو هالتمثيل؟ أنا بمثّل أحسن منه!",
+    "كل حلقة بيزعلوا وبيتصالحوا… زيّنا."
+   ]
+  },
+  "dad.phone": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "التلفون! كمان التلفون؟!",
+    "هالتلفون ما بينزل من الإيد؟!",
+    "أربعة وعشرين ساعة عالتلفون! عيونكم راحت!",
+    "شو فيه هالتلفون؟ ذهب؟!",
+    "والله لأرميه من الشباك هالتلفون!",
+    "التلفون خرب بيوتكم!",
+    "التلفون… لعندي. هسّا!",
+    "أنا بدفع فواتير عشان تقعدوا عالتيك توك؟!"
+   ]
+  },
+  "dad.ps": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "بلايستيشن؟! والدراسة؟ والشغل؟!",
+    "طفّوا هاللعبة! هسّا!",
+    "آخ من هالألعاب… خرّبت عقولكم!",
+    "قاعدين تلعبوا والبيت مقلوب؟!",
+    "والله لأبيعها هالبلايستيشن!",
+    "هاللعبة رح تطعمك خبز؟!"
+   ]
+  },
+  "dad.sneak": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "ليش ماشيين عروس أصابعكم؟ شو عاملين؟",
+    "شو هالمشية؟ زي الحرامية!",
+    "أنا شايفك… شايفك! شو في؟",
+    "اللي بيمشي هيك أكيد عامل مصيبة!",
+    "وين وين وين؟ زي القط بالليل!"
+   ]
+  },
+  "dad.fridge": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سكّروا الثلاجة! بتبرّدوا عمّان كلها؟!",
+    "الثلاجة مش تلفزيون تتفرجوا عليها!",
+    "كل شوي فاتحين الثلاجة! شو متوقعين تلاقوا؟!",
+    "باب الثلاجة! الباب!",
+    "الأكل وقت الأكل! سكّروها!"
+   ]
+  },
+  "dad.light": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "مين تارك الضو شغّال؟!",
+    "الضو! الضو! أبوكم شريك بشركة الكهربا؟!",
+    "غرفة فاضية والضو والع! مين بيدفع؟ أنا!",
+    "والله فاتورة الكهربا أغلى من الإيجار!",
+    "طفّوا الأضوية! قاعدين بقصر؟",
+    "كل البيت مضوّي زي العرس!",
+    "أنا بطفّي وهم بيشعلوا… أنا بطفّي وهم بيشعلوا!",
+    "الشمس طالعة والضو شغّال؟! يا عيب الشوم!"
+   ]
+  },
+  "dad.ac": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "المكيف شغّال والشباك مفتوح؟! بتكيّفوا الحارة؟!",
+    "مين شغّل المكيف؟! الجو منيح!",
+    "طفّوا المكيف! في مروحة!",
+    "المكيف للضيوف بس!",
+    "عارفين المكيف قديش بيسحب كهربا؟ عارفين؟!"
+   ]
+  },
+  "dad.tv": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "مين واقف قدام التلفزيون؟! وخّروا!",
+    "أبوك قزّاز؟! مش شايف إشي!",
+    "الأخبار! فوّتتوا عليّ الخبر!",
+    "ولا مرة عرفت أحضر الأخبار بهالبيت!",
+    "شششش! بدي أسمع!"
+   ]
+  },
+  "dad.tvon": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "التلفزيون شغّال وما حدا قاعد؟!",
+    "مين بيتفرج؟ الحيطان؟! طفّوه!"
+   ]
+  },
+  "dad.mess": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "شو هاظ؟! مين عمل هيك؟!",
+    "البيت زريبة! زريبة!",
+    "مين كسر هاي؟! احكوا!",
+    "أنا بشتغل ليل نهار عشان تخرّبوا؟!",
+    "والله ما بتعرفوا قيمة الإشي!",
+    "تعالوا شوفوا هالمصيبة!"
+   ]
+  },
+  "dad.noise": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "شو هالصوت؟",
+    "مين هناك؟",
+    "سامع إشي… مين بيخبّط؟",
+    "شو صاير جوّا؟!",
+    "إيش وقع؟ إيش انكسر؟!",
+    "هدوء! بدي هدوء بهالبيت!"
+   ]
+  },
+  "dad.search": {
+   "who": "dad",
+   "style": "mutter",
+   "t": [
+    "وين راحوا؟",
+    "أنا عارف إنك هون…",
+    "اللي متخبّي يطلع… أحسنله!",
+    "بتتخبوا مني؟ مني أنا؟!",
+    "رح ألاقيك… وين بدك تروح؟ البيت بيتي!"
+   ]
+  },
+  "dad.found": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "هاه! لقيتك!",
+    "بالخزانة؟! شو، صرنا فيران؟!",
+    "تحت التخت؟! يا عيني عليكم!",
+    "بتتخبوا من أبوكم؟! أبوكم!",
+    "قوموا من هون! لعبة غمّيضة هي؟"
+   ]
+  },
+  "dad.come": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "تعالوا هون! هسّا!",
+    "وين رايحين؟ تعالوا!",
+    "ولكو! لهون!",
+    "يا أولاد! حدا ييجي لهون!",
+    "بدي واحد منكم… هسّا!"
+   ]
+  },
+  "dad.call.big": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "سييييف! يا سيف!",
+    "سيف! وينك يا ولد؟!"
+   ]
+  },
+  "dad.call.kid": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "حمودة! ولك يا حمودة!",
+    "يا حمووودة! تعال هون!"
+   ]
+  },
+  "dad.call.sis": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "سلمى! يا سلمى!",
+    "يا بابا يا سلمى! تعالي!"
+   ]
+  },
+  "dad.cmd.tea": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "حدا يعملّي كاسة شاي!",
+    "وين الشاي؟ من ساعة بستنى!",
+    "شاي… وسكّر خفيف!"
+   ]
+  },
+  "dad.cmd.water": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "كاسة مي! نشف ريقي!",
+    "حدا يجيبلي مي باردة!",
+    "مي يا أولاد! مي!"
+   ]
+  },
+  "dad.cmd.remote": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "وين الريموت؟! مين آخر واحد مسكه؟!",
+    "الريموت! دوّروا عالريموت!",
+    "كل يوم بيضيع الريموت بهالبيت!"
+   ]
+  },
+  "dad.cmd.glasses": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "نظاراتي! مين شاف نظاراتي؟",
+    "جيبولي النظارات… مش شايف إشي!"
+   ]
+  },
+  "dad.cmd.charger": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "وين شاحني؟! مين أخذ شاحني؟!",
+    "الشاحن الأصلي! مش الصيني… جيبوه!"
+   ]
+  },
+  "dad.cmd.callmom": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "نادوا أمكم!",
+    "وين أمكم؟ احكولها تيجي!"
+   ]
+  },
+  "dad.cmd.slipper": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "جيبولي الشبشب!",
+    "الشبشب… رجّعوه لهون!",
+    "وين راح شبشبي؟ هاتوه!"
+   ]
+  },
+  "dad.cmd.door": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "الباب بيدق! حدا يفتح!",
+    "افتحوا الباب! مش سامعين؟!"
+   ]
+  },
+  "dad.cmd.paper": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "الجريدة! وين الجريدة؟",
+    "حدا يجيبلي الجريدة من عند الباب!"
+   ]
+  },
+  "dad.cmd.light": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "في ضو شغّال… حدا يطفّيه!",
+    "شايف ضو من هون! طفّوه!"
+   ]
+  },
+  "dad.cmd.ok": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "أخيراً!",
+    "يسلمو… بس تأخرتوا.",
+    "هيك الشغل!",
+    "ماشي… ماشي الحال.",
+    "الله يرضى عليكم. بس المرة الجاي أسرع!",
+    "منيح… مش عاطل."
+   ]
+  },
+  "dad.cmd.late": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "ساعة عشان طلب واحد؟!",
+    "خلص خلص! ما بدي!",
+    "لو رحت أنا كان خلصت من زمان!",
+    "نسيتوا؟! طبعاً نسيتوا!",
+    "بطلب الطلب عشر مرات بهالبيت!",
+    "ما حدا بيسمع الكلام!"
+   ]
+  },
+  "dad.cmd.spill": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "انكبّ الشاي؟! عالسجادة؟!",
+    "ارجعوا اعملوا غيره! وامسحوا الأرض!"
+   ]
+  },
+  "dad.lecture": {
+   "who": "dad",
+   "style": "lecture",
+   "t": [
+    "اسمعوا… أنا بعمركم كنت أصحى الفجر، أمشي خمسة كيلو عالمدرسة، وأرجع أشتغل مع جدّكم بالأرض. وما كنت أفتح ثمّي! وإنتو؟ كل إشي واصلكم ومش عاجبكم!",
+    "شايفين هالبيت؟ هاد كله من تعبي. حجر حجر. وإنتو مش قادرين تطفّوا ضو وراكم! ضو! كبسة وحدة!",
+    "أنا ما بطلب كثير. بطلب شوية احترام، وشوية ترتيب، والواحد يسمع الكلمة من أول مرة. مش من عاشر مرة!",
+    "بكرا بتكبروا وبيصير عندكم ولاد، وبتعرفوا قيمة الكلام اللي بحكيه. وقتها بتقولوا الله يرحم أيام أبوي!",
+    "ابن عمكم أحمد… شايفين ابن عمكم أحمد؟ الأول عالصف، وبيساعد أبوه بالمحل، وبيصلي الفجر حاضر! وإنتو؟ تلفون ونوم!",
+    "الحياة مش لعب. الحياة مسؤولية. الواحد لازم يعتمد على حاله. أنا مش دايم إلكم!",
+    "لما كنا صغار ما كان في لا مكيف ولا تلفون ولا بلايستيشن. كان في كفّ… وكنا أحسن ناس!",
+    "عارفين قديش فاتورة الكهربا؟ عارفين قديش المي؟ عارفين قديش كيلو البندورة؟ لا مش عارفين! عشان هيك مش سائلين!"
+   ]
+  },
+  "dad.lecture.end": {
+   "who": "dad",
+   "style": "lecture",
+   "t": [
+    "فاهمين؟",
+    "يلا… من وجهي!",
+    "والمرة الجاي ما في حكي… في شبشب.",
+    "روحوا كمّلوا شغلكم."
+   ]
+  },
+  "dad.nod.good": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "آه… هيك.",
+    "منيح إنكم فاهمين.",
+    "إيوا."
+   ]
+  },
+  "dad.nod.bad": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "مش سامعيني؟!",
+    "بحكي مع الحيط أنا؟!",
+    "عيونكم لهون وأنا بحكي!"
+   ]
+  },
+  "dad.confiscate": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "هاد… عندي لآخر الأسبوع!",
+    "مصادرة! خلص!",
+    "بتشوفوه بس تنجحوا!",
+    "من اليوم ما في تلفون ولا في لعب!",
+    "حطّيته بالخزانة… واللي بيقرّب عليه بيشوف!"
+   ]
+  },
+  "dad.punish": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "وكمان… غسيل السيارة عليك!",
+    "والحوش بده كنس… مبروك!",
+    "والزريعة بدها سقاية. يلا!",
+    "وعقاب… الجلي كله عليك اليوم!"
+   ]
+  },
+  "dad.slipper.windup": {
+   "who": "dad",
+   "style": "chase",
+   "t": [
+    "والله لأورّيك!",
+    "وين الشبشب؟… هيّو!",
+    "وقّفوا عندكم!",
+    "هسّا بتشوفوا!",
+    "هااااي!",
+    "امسك!"
+   ]
+  },
+  "dad.slipper.hit": {
+   "who": "dad",
+   "style": "chase",
+   "t": [
+    "هاي عشان تتعلموا!",
+    "زابطة!",
+    "آه… ارتحت.",
+    "ولسّا في الثانية!",
+    "من أول رمية! لسّا إيدي منيحة!"
+   ]
+  },
+  "dad.slipper.miss": {
+   "who": "dad",
+   "style": "chase",
+   "t": [
+    "هربتوا؟! … راجعلكم!",
+    "آخ… راحت!",
+    "وقّفوا! مش رح أركض وراكم!",
+    "إيدي مش زي زمان…",
+    "والله لو مسكتكم!"
+   ]
+  },
+  "dad.barefoot": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "…وصرت حافي. جيبولي الشباشب!"
+   ]
+  },
+  "dad.explode": {
+   "who": "dad",
+   "style": "chase",
+   "t": [
+    "خلص!!! طفح الكيل!!!",
+    "كل واحد عغرفته! هسّا! وما بدي أسمع نَفَس!",
+    "ما في طلعة! ما في تلفون! ما في إشي! لآخر الشهر!",
+    "أنا الغلطان اللي دلّعتكم!"
+   ]
+  },
+  "dad.mutter": {
+   "who": "dad",
+   "style": "mutter",
+   "t": [
+    "أستغفر الله العظيم…",
+    "لا حول ولا قوة إلا بالله…",
+    "الله يهديكم…",
+    "هالجيل… هالجيل ما بينفع.",
+    "يا رب صبّرني…",
+    "كل إشي غالي… كل إشي.",
+    "آخ يا ظهري…",
+    "وين كنا ووين صرنا…",
+    "إحم… إحم!",
+    "هممم…"
+   ]
+  },
+  "dad.news": {
+   "who": "dad",
+   "style": "mutter",
+   "t": [
+    "شوف شوف… خربانة البلد.",
+    "كله حكي فاضي!",
+    "الأسعار نار… نار!",
+    "هاظ الوزير… والله ما بيعرف إشي.",
+    "زمان كانت الدنيا بخير."
+   ]
+  },
+  "dad.tea": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "آآآه… هيك الشاي.",
+    "الله… رواق."
+   ]
+  },
+  "dad.blame.kid": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "حمودة! إنت اللي عملتها؟!",
+    "ولك يا حمودة! تعال لهون!",
+    "هالصغير طالع لمين؟!"
+   ]
+  },
+  "dad.blame.big": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سيف! إنت الكبير! إنت القدوة!",
+    "يا سيف… عيب عليك، زلمة طول بعرض!"
+   ]
+  },
+  "dad.blame.sis": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سلمى… حتى إنتي يا بابا؟",
+    "يا سلمى! من وين متعلمة هالحركات؟"
+   ]
+  },
+  "dad.eldest": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "إنت الكبير! إنت المسؤول عن أخوك!",
+    "أخوك الصغير بيخرّب وإنت وين؟!"
+   ]
+  },
+  "dad.soft.sis": {
+   "who": "dad",
+   "style": "warm",
+   "t": [
+    "حبيبة بابا… بس آخر مرة!",
+    "عشانك بنت بسامحك… هالمرة بس."
+   ]
+  },
+  "dad.praise": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "مش عاطل… مش عاطل.",
+    "والله طلعتوا بتفهموا.",
+    "إيوا… هيك بدي إياكم.",
+    "بس لا تتعودوا عالمدح!",
+    "هيك الشغل النظيف."
+   ]
+  },
+  "dad.intro.sat": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "اليوم السبت. عطلة. يعني البيت بده تعزيل من أوله لآخره!"
+   ]
+  },
+  "dad.intro.sun": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "قوموا! الباص ما بيستنى حدا! سبعة إلا ربع!"
+   ]
+  },
+  "dad.intro.mon": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "أجت فاتورة الكهربا. مية وثمانين دينار! مية وثمانين! من اليوم… ولا ضو!"
+   ]
+  },
+  "dad.intro.tue": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "نشرة الأخبار الساعة ثمانية. ما بدي أسمع صوت… ولا نَفَس!"
+   ]
+  },
+  "dad.intro.wed": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "سمعت إنه الشهادات طلعت اليوم. … وين الشهادة؟"
+   ]
+  },
+  "dad.intro.thu": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "اليوم جايينا ضيوف. دار عمكم أبو فراس. البيت لازم يلمع… وما بدي فضايح!"
+   ]
+  },
+  "dad.intro.fri": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "يوم الجمعة… يوم مبارك. يلا عالشغل!"
+   ]
+  },
+  "dad.sat": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "رتّبوا تخوتكم أول إشي!",
+    "والغسيل… عالغسّالة! مش عالأرض!"
+   ]
+  },
+  "dad.sun": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "تأخرنا! تأخرنا!",
+    "وين الشنطة؟ وين الجرابات؟!",
+    "أنا بالسيارة! اللي ما بينزل بدقيقة بيروح مشي!",
+    "كل يوم نفس القصة!"
+   ]
+  },
+  "dad.mon": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "مين شغّل السخّان؟!",
+    "عدّاد الكهربا بيركض ركض!",
+    "الشاحن بالكهربا وما في تلفون؟! اشلحوه!",
+    "حتى ضو الحمّام؟!"
+   ]
+  },
+  "dad.wed": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "الشهادة… لهون.",
+    "رياضيات… خمسة وأربعين؟! من مية؟!",
+    "أنا ببعثكم عالمدرسة عشان خمسة وأربعين؟!",
+    "شو بتعملوا بالمدرسة؟ بتعدّوا الشبابيك؟",
+    "ادرسوا! بدي أسمع صوت دراسة!"
+   ]
+  },
+  "dad.wed.check": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "عم تدرسوا؟ … خليني أشوف.",
+    "منيح. كمّلوا.",
+    "وين صاحب هالمكتب؟! وين راح؟!"
+   ]
+  },
+  "dad.wed.sign": {
+   "who": "dad",
+   "style": "mutter",
+   "t": [
+    "وين أوقّع؟ … أي ورقة هاي؟",
+    "هاي ورقة شو؟ رحلة؟ … ماشي."
+   ]
+  },
+  "dad.thu": {
+   "who": "dad",
+   "style": "whisper",
+   "t": [
+    "قعدتك! عدّل قعدتك!",
+    "بس يروحوا الضيوف…",
+    "ابتسم… ابتسم!",
+    "الكبير أول! قدّموا للكبير أول!",
+    "والله لأورّيكم بعدين…",
+    "لا تفضحونا!"
+   ]
+  },
+  "dad.thu.fake": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "هههه… ولادنا ما شاء الله عليهم!",
+    "تفضلوا تفضلوا… البيت بيتكم!"
+   ]
+  },
+  "dad.thu.after": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "راحوا الضيوف. … تعالوا هون كلكم."
+   ]
+  },
+  "dad.fri.wake": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "قوموا! قوموا! الدنيا ظهر!",
+    "نايمين لهسّا؟! الناس خلّصت شغلها!",
+    "أنا صاحي من الفجر!"
+   ]
+  },
+  "dad.fri.pray": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "يلا عالصلاة! اللي ما بيجهز بخمس دقايق بيضل بالبيت!",
+    "البسوا منيح! رايحين عالجامع مش عالملعب!",
+    "مين خلّص المي السخنة؟!"
+   ]
+  },
+  "dad.fri.lunch": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "المنسف جاهز! عالسفرة يلا!",
+    "كلوا بإيدكم اليمين!",
+    "اللبن! حدا يجيب اللبن!",
+    "لا حدا يقوم قبل ما أخلّص!"
+   ]
+  },
+  "dad.fri.nap": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "أنا داخل أنام ساعة. اللي بيطلّع صوت… بيشوف."
+   ]
+  },
+  "dad.fri.woken": {
+   "who": "dad",
+   "style": "sleepy",
+   "t": [
+    "مين؟! مين صحّاني؟!",
+    "ولا ساعة نوم بهالبيت؟!",
+    "هاه؟ شو؟ مين؟ … آخ."
+   ]
+  },
+  "dad.fri.evening": {
+   "who": "dad",
+   "style": "sleepy",
+   "t": [
+    "قمت… ومزاجي مش رايق.",
+    "وين الشاي؟ وين الجريدة؟ وين الريموت؟"
+   ]
+  },
+  "dad.fri.end": {
+   "who": "dad",
+   "style": "warm",
+   "t": [
+    "…تعالوا هون. اقعدوا جنبي.",
+    "والله إنكم أحسن ولاد… بس لا تحكوا لحدا إني حكيت هيك.",
+    "الله يرضى عليكم. … وبكرا بتصحوا بدري!"
+   ]
+  },
+  "mom.ask": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "يمّا… بدي مساعدة بالمطبخ.",
+    "حدا يجيبلي بندورة من الثلاجة يمّا!",
+    "الغسيل يمّا… حدا ينشره!",
+    "يمّا الزبالة… بدها تنزل.",
+    "قطّعولي هالبصلات الله يرضى عليكم."
+   ]
+  },
+  "mom.thanks": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "الله يرضى عليك يمّا.",
+    "يسلمو إيديك يا روحي.",
+    "هيك الولاد الحنونين!",
+    "رح أحكي لأبوك إنك ساعدتني."
+   ]
+  },
+  "mom.cover": {
+   "who": "mom",
+   "style": "firm",
+   "t": [
+    "خلص يا أبو سيف! الولاد كانوا عندي بيساعدوني!",
+    "أبو سيف… وحّد الله! شو صار يعني؟",
+    "اتركهم… أنا اللي بعثتهم!",
+    "يا زلمة روّق! ضغطك!"
+   ]
+  },
+  "mom.calm": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "تفضل شايك يا أبو سيف… وروّق.",
+    "اشرب شايك واترك الولاد بحالهم."
+   ]
+  },
+  "mom.food": {
+   "who": "mom",
+   "style": "firm",
+   "t": [
+    "الأكل جاهز! يلا عالسفرة!",
+    "الغدا يا ولاد!"
+   ]
+  },
+  "mom.ambient": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "يا رب تستر…",
+    "وين راحت الملعقة الخشب؟",
+    "هالبيت ما بيخلص شغله…",
+    "لا تعصّبوا أبوكم اليوم الله يخليكم.",
+    "أبوكم مزاجه مش رايق… ديروا بالكم."
+   ]
+  },
+  "mom.warn": {
+   "who": "mom",
+   "style": "hush",
+   "t": [
+    "أبوكم جاي… ديروا بالكم!",
+    "هس! أبوكم صحي!"
+   ]
+  },
+  "mom.kunafa": {
+   "who": "mom",
+   "style": "firm",
+   "t": [
+    "الكنافة للضيوف! لا حدا يقرّب عليها!"
+   ]
+  },
+  "mom.sis": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "سلمى يمّا… تعالي اجلي الصحون.",
+    "سلمى! السفرة يمّا!",
+    "يا سلمى… البنت لأمها!"
+   ]
+  },
+  "sis.snitch": {
+   "who": "sis",
+   "style": "snitch",
+   "t": [
+    "بابااا! تعال شوف!",
+    "بابا! في حدا بيلعب عالتلفون!",
+    "والله لأحكي لبابا!",
+    "باباااا! شوف ابنك شو بيعمل!",
+    "شفتك! شفتك! بابااا!",
+    "ماما! بابا! تعالوا شوفوا!"
+   ]
+  },
+  "sis.bribe": {
+   "who": "sis",
+   "style": "smug",
+   "t": [
+    "شوكولاتة؟ … ماشي. ما شفت إشي.",
+    "بس هالمرة… والمرة الجاي بدي ثنتين!",
+    "أوكي أوكي… سرّك ببير."
+   ]
+  },
+  "sis.tease": {
+   "who": "sis",
+   "style": "smug",
+   "t": [
+    "رح تنضرب اليوم… أكيد.",
+    "بابا معصّب… الله يعينك!",
+    "أنا البنت الشاطرة بهالبيت.",
+    "هههههه!"
+   ]
+  },
+  "sis.blamed": {
+   "who": "sis",
+   "style": "whine",
+   "t": [
+    "مش أنا! والله مش أنا!",
+    "بابا! هو اللي حطّها عندي!"
+   ]
+  },
+  "sis.bath": {
+   "who": "sis",
+   "style": "whine",
+   "t": [
+    "مشغول! لسّا بدي ربع ساعة!",
+    "لا تدقّوا! قلت مشغول!"
+   ]
+  },
+  "kid.chaos": {
+   "who": "kid",
+   "style": "imp",
+   "t": [
+    "هيهيهيهي!",
+    "ما حدا شايفني…",
+    "بحب أشعّل الضو!",
+    "ووووووو!"
+   ]
+  },
+  "kid.blamed": {
+   "who": "kid",
+   "style": "whine",
+   "t": [
+    "مش أنا! هو!",
+    "والله مش أنا يابا!",
+    "وااااء… بدي ماما!"
+   ]
+  },
+  "kid.snitch": {
+   "who": "kid",
+   "style": "imp",
+   "t": [
+    "بابا! سلمى عالتلفون!",
+    "بابا بابا! شوف سلمى!",
+    "رح أحكي لبابا!"
+   ]
+  },
+  "kid.misc": {
+   "who": "kid",
+   "style": "imp",
+   "t": [
+    "بدي ألعب معكم!",
+    "أعطوني التلفون شوي!"
+   ]
+  },
+  "big.lazy": {
+   "who": "big",
+   "style": "lazy",
+   "t": [
+    "مش فاضي… بلعب.",
+    "سكّروا الباب وراكم!",
+    "خمس دقايق وبقوم…",
+    "روحوا إنتو… أنا تعبان."
+   ]
+  },
+  "big.blamed": {
+   "who": "big",
+   "style": "whine",
+   "t": [
+    "مش أنا يابا! والله!",
+    "ليش دايماً أنا؟!"
+   ]
+  },
+  "big.snitch": {
+   "who": "big",
+   "style": "snitch",
+   "t": [
+    "يابا! شوف شو بيعملوا!",
+    "يابا… في ناس عالتلفون هون!",
+    "والله لأحكي لأبوي."
+   ]
+  },
+  "uncle.talk": {
+   "who": "uncle",
+   "style": "jolly",
+   "t": [
+    "السلام عليكم! كيفكم يا جماعة؟",
+    "ما شاء الله… كبرانين!",
+    "شو بتدرسوا يا عمّي؟",
+    "القهوة زاكية… يسلمو إيديكم.",
+    "والله ولادك مأدّبين يا أبو سيف.",
+    "يلا… استأذنّا."
+   ]
+  },
+  "aunt.talk": {
+   "who": "aunt",
+   "style": "sweet",
+   "t": [
+    "يا حبيبي… ما شاء الله!",
+    "عقبال ما نفرح فيكم."
+   ]
+  },
+  "gas.hi": {
+   "who": "gasman",
+   "style": "street",
+   "t": [
+    "غاز! … بدكم جرّة؟",
+    "مسا الخير… هاتوا الفاضية.",
+    "صباح الخير يا عمي، جرّة؟"
+   ]
+  },
+  "gas.take": {
+   "who": "gasman",
+   "style": "street",
+   "t": [
+    "هاتها… آه، فاضية تمام.",
+    "يعطيك العافية… استنى أجيبلك المليانة."
+   ]
+  },
+  "gas.give": {
+   "who": "gasman",
+   "style": "street",
+   "t": [
+    "تفضّل… انتبه، ثقيلة!",
+    "هاي مليانة… سبعة دنانير يا عمي.",
+    "سبعة… الله يخليك. وسكّر الساعة منيح."
+   ]
+  },
+  "gas.wait": {
+   "who": "gasman",
+   "style": "street",
+   "t": [
+    "يا جماعة! الغاز ماشي!",
+    "في حدا بدّه غاز؟"
+   ]
+  },
+  "gas.bye": {
+   "who": "gasman",
+   "style": "street",
+   "t": [
+    "الله معكم!",
+    "مع السلامة… بالهنا."
+   ]
+  },
+  "veg.call": {
+   "who": "vegman",
+   "style": "barker",
+   "t": [
+    "بندورة… خيار… بطاطا… بصل!",
+    "البندورة البلدية… حمرا وطازة!",
+    "يا بطيخ يا بطيخ… عالسكين يا بطيخ!",
+    "الخيار الصغير… الكيلو بنص دينار!",
+    "كوسا… باذنجان… فلفل… فقّوس!",
+    "تعالي يا حجّة… الخضرة طازة من الغور!",
+    "ثلاث كيلو بندورة بدينار… ثلاثة بدينار!",
+    "البطاطا… البطاطا للقلي… البطاطا!"
+   ]
+  },
+  "veg.talk": {
+   "who": "vegman",
+   "style": "talk",
+   "t": [
+    "أهلين… شو بدك؟ بندورة؟",
+    "كيلو ولا كيلوين؟… خليهم كيلوين، طازة!",
+    "تفضّل… كيلو بندورة وكيلو خيار، ونقّيتلك أحلاهم.",
+    "دينار وربع… خليهم دينار، عشان خاطرك.",
+    "سلّم على الوالد… بالهنا!"
+   ]
+  },
+  "mom.veg": {
+   "who": "mom",
+   "style": "firm",
+   "t": [
+    "روح جيب كيلو بندورة وكيلو خيار من سيارة الخضرة… بسرعة قبل ما يروح!",
+    "سامع؟ سيارة الخضرة برا! جيبلي بندورة وخيار!"
+   ]
+  },
+  "mom.veg.thanks": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "يسلموا إيديك… حطّهم بدرج الثلاجة."
+   ]
+  },
+  "dad.gas.arrive": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "الغاز! سامعين؟ بيتهوفن وصل! انزلوا بالجرّة!",
+    "الغاز برا! الجرّة خلصت من مبارح، يلا قبل ما يروح!",
+    "يا ولد! الغاز! بسرعة!"
+   ]
+  },
+  "dad.gas.miss": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "راح الغاز! بدنا نطبخ عالحطب؟!",
+    "مشي الغاز وإنتو نايمين! والغدا؟!"
+   ]
+  },
+  "dad.gas.clang": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "شو هالطقّة؟! الجرّة مش طابة!",
+    "على مهلك عالجرّة! بدك تفجّر البيت؟!"
+   ]
+  },
+  "dad.gas.done": {
+   "who": "dad",
+   "style": "lecture",
+   "t": [
+    "سكّرت الساعة منيح؟ شمّيت ريحة؟… شمّ منيح!",
+    "افتح الشبّاك شوي… وجرّب الغاز."
+   ]
+  },
+  "dad.veg": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "بكم أخذت البندورة؟… دينار؟! انضحك عليك يا حبيبي!",
+    "هاي بندورة ولا حجارة؟ ما بتعرف تنقّي؟",
+    "زمان كانت الكرتونة بنص دينار… الله يرحم أيام زمان.",
+    "الخيار هاد… مستورد من المريخ؟"
+   ]
+  },
+  "dad.tank.go": {
+   "who": "dad",
+   "style": "narr",
+   "t": [
+    "إجت المي اليوم؟… خليني أطلع أشوف الخزانات.",
+    "اليوم دور المي… بدي أطلع أطمّن عالخزانات.",
+    "حاسس الخزان فضي… طالع عالسطح."
+   ]
+  },
+  "dad.tank.empty": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "الخزان فاضي! مين اللي بيتحمم ساعة؟!",
+    "ولا نقطة! والمي ما بتيجي إلا الثلاثاء! شو بدنا نعمل؟!",
+    "فاضي… فاضي! بدنا نشتري تنك مي بعشرين دينار؟!"
+   ]
+  },
+  "dad.tank.half": {
+   "who": "dad",
+   "style": "mutter",
+   "t": [
+    "نصّه… لازم نوفّر، سامعين؟ نوفّر!",
+    "العوامة علقت كمان… الله يصبرني.",
+    "نص خزان… لآخر الأسبوع ما بيكفّي."
+   ]
+  },
+  "dad.tank.full": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "أهه… مليان والحمد لله.",
+    "المي إجت… الحمد لله، بس برضه لا تسرفوا."
+   ]
+  },
+  "dad.tank.help": {
+   "who": "dad",
+   "style": "warm",
+   "t": [
+    "تعال يابا… امسكلي الكشاف هون، خليني أشوف العوامة.",
+    "طلعت؟ تعال ساعدني، نوّرلي جوّا الخزان."
+   ]
+  },
+  "dad.tank.thanks": {
+   "who": "dad",
+   "style": "warm",
+   "t": [
+    "الله يرضى عليك يابا… هيك الرجال.",
+    "يسلموا إيديك… والله إنك سندي.",
+    "ما شاء الله عليك… انزل قبلي، وانتبه عالدرج."
+   ]
+  },
+  "dad.roof.down": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "انزل لتحت! والله لأطلعلك!",
+    "مفكّر السطح بيحميك؟ انزل!",
+    "انزل قبل ما أطلع… وإذا طلعت، الله يعينك!"
+   ]
+  },
+  "mom.ask.chop": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "يمّا… بدي مساعدة بالمطبخ.",
+    "تعال يا روحي قطّعلي هالبندورة، إيدي ما عادت تلحّق.",
+    "البندورة بدها تقطيع… حدا يحنّ عليّ!"
+   ]
+  },
+  "mom.ask.fridge": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "حدا يجيبلي بندورة من الثلاجة يمّا!",
+    "يمّا جيبلي حبتين بندورة من الدرج… بسرعة قبل ما تحترق الطبخة!"
+   ]
+  },
+  "mom.ask.laundry": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "الغسيل يمّا… حدا ينشره!",
+    "الغسالة خلّصت… انشر الغسيل قبل ما يتجعلك!"
+   ]
+  },
+  "mom.ask.trash": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "يمّا الزبالة… بدها تنزل.",
+    "نزّل الزبالة الله يرضى عليك… ريحتها وصلت للجيران!"
+   ]
+  },
+  "mom.ask.onion": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "قطّعولي هالبصلات الله يرضى عليكم.",
+    "البصل بيبكّيني… قطّعه إنت يا شاطر."
+   ]
+  },
+  "mom.ask.water": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "يمّا جيبلي كاسة مي… حلقي نشف من الطبخ.",
+    "كاسة مي يا روحي… مي باردة من الكولر."
+   ]
+  },
+  "mom.ask.dishes": {
+   "who": "mom",
+   "style": "firm",
+   "t": [
+    "المجلى مليان… مين بدّه يجلي؟ أنا؟ دايماً أنا!",
+    "يلا اجلي هالصحون… وما بدي أشوف ولا معلقة وسخة!"
+   ]
+  },
+  "mom.ask.laban": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "جيبلي علبة اللبن من الثلاجة يمّا.",
+    "اللبن يا حبيبي… الرف الفوقاني، لا تقلب الدنيا!"
+   ]
+  },
+  "mom.ask.tired": {
+   "who": "mom",
+   "style": "cringe",
+   "t": [
+    "آخ يا ظهري… أنا من الفجر واقفة على رجليّ…",
+    "ما في حدا بهالبيت بيحسّ فيّ… طيب طيب…",
+    "يا ريتني جبت بنات… قصدي، الله يخليلي إياكم…"
+   ]
+  },
+  "mom.nag": {
+   "who": "mom",
+   "style": "cringe",
+   "t": [
+    "يمّا وينك؟! صارلي ساعة بستنى!",
+    "طيب… طيب… أنا بعملها لحالي، وإنت ارتاح يا حبيبي!",
+    "إذا أنا جيت ولقيتك لسّا قاعد… شو بعملك؟!",
+    "يعني أنا خدّامة بهالبيت؟!"
+   ]
+  },
+  "mom.late": {
+   "who": "mom",
+   "style": "cringe",
+   "t": [
+    "خلص! ما بدي منك إشي! الله يسامحك!",
+    "روح ارتاح يا حبيب أمك… أنا الخدّامة هون!",
+    "بس يجي أبوك… بحكيله كل إشي!",
+    "شو جايبة أنا؟ ولاد ولا مدراء شركات؟!"
+   ]
+  },
+  "mom.angry.eat": {
+   "who": "mom",
+   "style": "cringe",
+   "t": [
+    "تاكل قبل الغدا؟! وبعدين بتقول مش جوعان!",
+    "سدّيت نفسك! والغدا لمين؟ للقطط؟!"
+   ]
+  },
+  "mom.angry.phone": {
+   "who": "mom",
+   "style": "cringe",
+   "t": [
+    "حاطط راسك بالتلفون وأمك بتموت بالشغل!",
+    "التلفون رح يطعميك؟ تعال ساعدني!"
+   ]
+  },
+  "mom.angry.run": {
+   "who": "mom",
+   "style": "cringe",
+   "t": [
+    "شو مفكّر المطبخ ملعب؟! رح توقّع الطبخة!",
+    "على مهلك! بدك تكبّ الطبيخ عالأرض؟!"
+   ]
+  },
+  "mom.angry.fridge": {
+   "who": "mom",
+   "style": "cringe",
+   "t": [
+    "سكّر الثلاجة يا عيني! الكهربا مش ببلاش!",
+    "شو بتطلّع بالثلاجة؟ رح يطلعلك جنّي؟!"
+   ]
+  },
+  "mom.cringe": {
+   "who": "mom",
+   "style": "cringe",
+   "t": [
+    "الله يعين اللي رح تتجوزك!",
+    "البس جاكيت! الدنيا برد!",
+    "كُل! ضعفان زي القلم!",
+    "أنا ولدتك… وبعرف شو بتفكر!",
+    "شو بدي أطبخ بكرا؟… لا مش هيك!",
+    "بكرا بتتجوز وبتعرف قيمة أمك.",
+    "خلّيك زي ابن خالتك… شاطر ومؤدب.",
+    "اسأل أبوك."
+   ]
+  },
+  "dad.khilfe~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    3,
+    4
+   ],
+   "t": [
+    "أنا بعمرك كنت فاتح بيت! وإنتِ مش عارفة تفتحي شبّاك!",
+    "بنت أبو خليل صارت مهندسة! وإنتِ؟ مهندسة كنباية!"
+   ]
+  },
+  "dad.company~f": {
+   "who": "dad",
+   "style": "sarcastic",
+   "of": [
+    5,
+    7
+   ],
+   "t": [
+    "بدّك راتب كمان؟ قدّمي استقالتك من هالبيت أحسنلك!",
+    "شو هاظ، اجتماع مجلس إدارة؟ قومي اشتغلي وإنتِ ساكتة!"
+   ]
+  },
+  "dad.study~f": {
+   "who": "dad",
+   "style": "pleased",
+   "of": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ],
+   "t": [
+    "آه… هيك بدي إياكي. كمّلي.",
+    "ادرسي، ادرسي… بكرا بتصيري دكتورة وبتعالجيني ببلاش.",
+    "ما شاء الله… بس لا تنغرّي.",
+    "أول مرة بشوفك فاتحة كتاب! وين الكاميرا؟",
+    "هيك البنات الشاطرات… الدراسة قبل كل إشي."
+   ]
+  },
+  "dad.cam~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "t": [
+    "شايفك عالكاميرا! لا تفكّري حالك مخبّاية!",
+    "الكاميرا ما بتكذب يا حبيبتي!",
+    "ركّبت الكاميرات عشانك إنتِ بالذات!",
+    "ابتسمي… إنتِ عالكاميرا!"
+   ]
+  },
+  "dad.talabat~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    0,
+    3
+   ],
+   "t": [
+    "طلبات؟! هاد اللي شاطرة فيه… بس توكلي وتنامي!",
+    "بتوكلي… طخ… وبتنامي! هاي كل حياتك!"
+   ]
+  },
+  "dad.phone.bath~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    1,
+    3
+   ],
+   "t": [
+    "صارلك ساعة بالحمّام… أكيد مش عم تتحمّمي!",
+    "المي سخنت وبردت… وإنتِ لسا بتقلّبي!"
+   ]
+  },
+  "dad.phone.bed~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    0,
+    1,
+    3
+   ],
+   "t": [
+    "نايمة وعيونك بالشاشة؟! بكرا بتلبسي نظارة قد كعب الكاسة!",
+    "حاضنة التلفون زي الدبدوب! نامي يا بنت!",
+    "ضو الشاشة بوجهك زي الكشّاف! شو عم تشوفي؟"
+   ]
+  },
+  "dad.phone.again~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    0,
+    3
+   ],
+   "t": [
+    "كمان مرة؟! قلتلك نزّلي هالتلفون!",
+    "إنتِ ما بتسمعي؟ ولا التلفون سادّ دانيكي؟!"
+   ]
+  },
+  "dad.phone.chore~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    0,
+    1,
+    3
+   ],
+   "t": [
+    "الجلي مستنيكي… وإنتِ مستنية لايكات!",
+    "أمك بتنادي من ساعة وإنتِ عالتلفون!",
+    "خلّصي شغلك… وبعدين احكي مع الدنيا كلها!"
+   ]
+  },
+  "dad.fridge.night~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    0,
+    1,
+    2
+   ],
+   "t": [
+    "نص الليل وفاتحة الثلاجة؟! جوعانة من الأحلام؟",
+    "شو بتدوّري بهالوقت؟ الثلاجة نامت!",
+    "مسكتك! حرامية الثلاجة الليلية!"
+   ]
+  },
+  "dad.fridge.long~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    0,
+    1,
+    2
+   ],
+   "t": [
+    "صارلك ساعة فاتحتيها! بتحفظي اللي جوّاها؟!",
+    "سكّري يا بنت! صار عندي ثلج بالمطبخ!",
+    "شو بتستني؟ الأكل يطلعلك لحاله؟!"
+   ]
+  },
+  "dad.idle.near~f": {
+   "who": "dad",
+   "style": "sarcastic",
+   "of": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "t": [
+    "شو بتطلّعي فيّ؟ في إشي بوجهي؟",
+    "واقفة فوق راسي ليش؟ بدّك مصاري؟ ما في!",
+    "شو، جاية تتفرّجي عليّ؟ أنا مش تلفزيون!",
+    "إذا بدّك إشي احكي… وإذا ما بدّك روحي اشتغلي!"
+   ]
+  },
+  "dad.idle.kitchen~f": {
+   "who": "dad",
+   "style": "sarcastic",
+   "of": [
+    0,
+    1,
+    2
+   ],
+   "t": [
+    "واقفة بالمطبخ؟ يا ريت بتطبخي!",
+    "المطبخ مش مكان تأمّل! امسكي صحن واجلي!",
+    "أمك تعبانة وإنتِ واقفة تشمّي الطبيخ؟"
+   ]
+  },
+  "dad.idle.yard~f": {
+   "who": "dad",
+   "style": "sarcastic",
+   "of": [
+    0
+   ],
+   "t": [
+    "واقفة بالحوش زي حارس العمارة!"
+   ]
+  },
+  "dad.sneak.near~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    0
+   ],
+   "t": [
+    "شو مالك ماشية ورا ظهري؟ شو ناوية؟"
+   ]
+  },
+  "dad.eat~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "t": [
+    "بتوكلي قدّام التلفزيون؟ والفتافيت عالكنباية؟!",
+    "قبل الغدا بتوكلي؟ وبعدين بتقولي مش جوعانة!",
+    "كُلي… كُلي… وبعدين قولي ليش الفستان ضيّق!",
+    "تاكلي وتنامي… تاكلي وتنامي… هاي حياة؟!"
+   ]
+  },
+  "dad.found.curtain~f": {
+   "who": "dad",
+   "style": "sarcastic",
+   "of": [
+    0,
+    1,
+    2
+   ],
+   "t": [
+    "رجليكي طالعات من تحت البرداية يا ذكية!",
+    "مفكّرة حالك شبح؟ البرداية مش طاقية إخفا!",
+    "البرداية بتتنفّس! يلا اطلعي!"
+   ]
+  },
+  "dad.found.bed~f": {
+   "who": "dad",
+   "style": "sarcastic",
+   "of": [
+    1
+   ],
+   "t": [
+    "اطلعيلي من تحت التخت… الغبرة هناك أنضف منك!"
+   ]
+  },
+  "dad.found.wardrobe~f": {
+   "who": "dad",
+   "style": "sarcastic",
+   "of": [
+    1
+   ],
+   "t": [
+    "افتح يا سمسم… لقيت حرامية الخزانة!"
+   ]
+  },
+  "dad.mess.water~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    1
+   ],
+   "t": [
+    "شو هالبحر؟! جيبي الممسحة قبل ما نغرق!"
+   ]
+  },
+  "dad.mess.tea~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    1
+   ],
+   "t": [
+    "كبّيتي الشاي؟! هاد الشاي اللي كنت ناطره!"
+   ]
+  },
+  "dad.mess.glass~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    1
+   ],
+   "t": [
+    "شو كسرتي؟! هاي من عند ستّك الله يرحمها!"
+   ]
+  },
+  "dad.tv.match~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    0,
+    1,
+    2
+   ],
+   "t": [
+    "وخّري! وخّري! الهجمة!",
+    "يا بنت! جول وإنتِ مخبّية الشاشة!",
+    "ابعدي عن الشاشة! الفيصلي بيلعب!"
+   ]
+  },
+  "dad.tease.neighbor~f": {
+   "who": "dad",
+   "style": "sarcastic",
+   "of": [
+    2
+   ],
+   "t": [
+    "بنت عمك بتشتغل وبتدرس… وإنتِ؟ بتصحي!"
+   ]
+  },
+  "dad.tease.pyjama~f": {
+   "who": "dad",
+   "style": "sarcastic",
+   "of": [
+    0,
+    2
+   ],
+   "t": [
+    "الساعة صارت الضهر وإنتِ لسا بالبيجاما؟!",
+    "غيّري هالبيجاما! صار لونها من كثر ما لابستيها!"
+   ]
+  },
+  "dad.tease.after~f": {
+   "who": "dad",
+   "style": "lecture",
+   "of": [
+    0,
+    1,
+    3
+   ],
+   "t": [
+    "لسا زعلانة؟ الزعل ما بيجلي صحون.",
+    "خلص… بس لا تعيديها. فاهمة؟",
+    "بكرا بتكبري وبتعرفي إنه أبوكي كان معه حق."
+   ]
+  },
+  "dad.search~f": {
+   "who": "dad",
+   "style": "mutter",
+   "of": [
+    4
+   ],
+   "t": [
+    "رح ألاقيكي… وين بدّك تروحي؟ البيت بيتي!"
+   ]
+  },
+  "dad.slipper.windup~f": {
+   "who": "dad",
+   "style": "chase",
+   "of": [
+    5
+   ],
+   "t": [
+    "امسكي!"
+   ]
+  },
+  "dad.gas.arrive~f": {
+   "who": "dad",
+   "style": "call",
+   "of": [
+    2
+   ],
+   "t": [
+    "يا بنت! الغاز! بسرعة!"
+   ]
+  },
+  "dad.gas.clang~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    1
+   ],
+   "t": [
+    "على مهلك عالجرّة! بدّك تفجّري البيت؟!"
+   ]
+  },
+  "dad.gas.done~f": {
+   "who": "dad",
+   "style": "lecture",
+   "of": [
+    0,
+    1
+   ],
+   "t": [
+    "سكّرتي الساعة منيح؟ شمّيتي ريحة؟… شمّي منيح!",
+    "افتحي الشبّاك شوي… وجرّبي الغاز."
+   ]
+  },
+  "dad.veg~f": {
+   "who": "dad",
+   "style": "sarcastic",
+   "of": [
+    0,
+    1
+   ],
+   "t": [
+    "بكم أخذتي البندورة؟… دينار؟! انضحك عليكي يا حبيبتي!",
+    "هاي بندورة ولا حجارة؟ ما بتعرفي تنقّي؟"
+   ]
+  },
+  "dad.tank.help~f": {
+   "who": "dad",
+   "style": "warm",
+   "of": [
+    0,
+    1
+   ],
+   "t": [
+    "تعالي يابا… امسكيلي الكشاف هون، خليني أشوف العوامة.",
+    "طلعتي؟ تعالي ساعديني، نوّريلي جوّا الخزان."
+   ]
+  },
+  "dad.tank.thanks~f": {
+   "who": "dad",
+   "style": "warm",
+   "of": [
+    0,
+    2
+   ],
+   "t": [
+    "الله يرضى عليكي يابا… والله إنك أخت رجال.",
+    "ما شاء الله عليكي… انزلي قبلي، وانتبهي عالدرج."
+   ]
+  },
+  "dad.roof.down~f": {
+   "who": "dad",
+   "style": "yell",
+   "of": [
+    0,
+    1,
+    2
+   ],
+   "t": [
+    "انزلي لتحت! والله لأطلعلك!",
+    "مفكّرة السطح بيحميكي؟ انزلي!",
+    "انزلي قبل ما أطلع… وإذا طلعت، الله يعينك!"
+   ]
+  },
+  "dad.thu~f": {
+   "who": "dad",
+   "style": "whisper",
+   "of": [
+    0,
+    2
+   ],
+   "t": [
+    "قعدتك! عدّلي قعدتك!",
+    "ابتسمي… ابتسمي!"
+   ]
+  },
+  "dad.car.hush~f": {
+   "who": "dad",
+   "style": "whisper",
+   "of": [
+    0,
+    2
+   ],
+   "t": [
+    "إنتِ ما شفتي إشي! مفهوم؟!",
+    "شو بتطّلعي؟ كنت بفحص الهوا!"
+   ]
+  },
+  "mom.thanks~f": {
+   "who": "mom",
+   "style": "warm",
+   "of": [
+    2
+   ],
+   "t": [
+    "هيك البنات الحنونات!"
+   ]
+  },
+  "mom.veg~f": {
+   "who": "mom",
+   "style": "firm",
+   "of": [
+    0,
+    1
+   ],
+   "t": [
+    "روحي جيبي كيلو بندورة وكيلو خيار من سيارة الخضرة… بسرعة قبل ما يروح!",
+    "سامعة؟ سيارة الخضرة برا! جيبيلي بندورة وخيار!"
+   ]
+  },
+  "mom.veg.thanks~f": {
+   "who": "mom",
+   "style": "warm",
+   "of": [
+    0
+   ],
+   "t": [
+    "يسلموا إيديكي… حطّيهم بدرج الثلاجة."
+   ]
+  },
+  "mom.ask.chop~f": {
+   "who": "mom",
+   "style": "warm",
+   "of": [
+    1
+   ],
+   "t": [
+    "تعالي يا روحي قطّعيلي هالبندورة، إيدي ما عادت تلحّق."
+   ]
+  },
+  "mom.ask.fridge~f": {
+   "who": "mom",
+   "style": "warm",
+   "of": [
+    1
+   ],
+   "t": [
+    "يمّا جيبيلي حبتين بندورة من الدرج… بسرعة قبل ما تحترق الطبخة!"
+   ]
+  },
+  "mom.ask.laundry~f": {
+   "who": "mom",
+   "style": "warm",
+   "of": [
+    1
+   ],
+   "t": [
+    "الغسالة خلّصت… انشري الغسيل قبل ما يتجعلك!"
+   ]
+  },
+  "mom.ask.trash~f": {
+   "who": "mom",
+   "style": "warm",
+   "of": [
+    1
+   ],
+   "t": [
+    "نزّلي الزبالة الله يرضى عليكي… ريحتها وصلت للجيران!"
+   ]
+  },
+  "mom.ask.onion~f": {
+   "who": "mom",
+   "style": "warm",
+   "of": [
+    1
+   ],
+   "t": [
+    "البصل بيبكّيني… قطّعيه إنتِ يا شاطرة."
+   ]
+  },
+  "mom.ask.water~f": {
+   "who": "mom",
+   "style": "warm",
+   "of": [
+    0
+   ],
+   "t": [
+    "يمّا جيبيلي كاسة مي… حلقي نشف من الطبخ."
+   ]
+  },
+  "mom.ask.laban~f": {
+   "who": "mom",
+   "style": "warm",
+   "of": [
+    0,
+    1
+   ],
+   "t": [
+    "جيبيلي علبة اللبن من الثلاجة يمّا.",
+    "اللبن يا حبيبتي… الرف الفوقاني، لا تقلبي الدنيا!"
+   ]
+  },
+  "mom.nag~f": {
+   "who": "mom",
+   "style": "cringe",
+   "of": [
+    1,
+    2
+   ],
+   "t": [
+    "طيب… طيب… أنا بعملها لحالي، وإنتِ ارتاحي يا حبيبتي!",
+    "إذا أنا جيت ولقيتك لسّا قاعدة… شو بعملك؟!"
+   ]
+  },
+  "mom.late~f": {
+   "who": "mom",
+   "style": "cringe",
+   "of": [
+    1
+   ],
+   "t": [
+    "روحي ارتاحي يا حبيبة أمك… أنا الخدّامة هون!"
+   ]
+  },
+  "mom.angry.eat~f": {
+   "who": "mom",
+   "style": "cringe",
+   "of": [
+    0,
+    1
+   ],
+   "t": [
+    "تاكلي قبل الغدا؟! وبعدين بتقولي مش جوعانة!",
+    "سدّيتي نفسك! والغدا لمين؟ للقطط؟!"
+   ]
+  },
+  "mom.angry.phone~f": {
+   "who": "mom",
+   "style": "cringe",
+   "of": [
+    0,
+    1
+   ],
+   "t": [
+    "حاطّة راسك بالتلفون وأمك بتموت بالشغل!",
+    "التلفون رح يطعميكي؟ تعالي ساعديني!"
+   ]
+  },
+  "mom.angry.run~f": {
+   "who": "mom",
+   "style": "cringe",
+   "of": [
+    0,
+    1
+   ],
+   "t": [
+    "شو مفكّرة المطبخ ملعب؟! رح توقّعي الطبخة!",
+    "على مهلك! بدّك تكبّي الطبيخ عالأرض؟!"
+   ]
+  },
+  "mom.angry.fridge~f": {
+   "who": "mom",
+   "style": "cringe",
+   "of": [
+    0,
+    1
+   ],
+   "t": [
+    "سكّري الثلاجة يا عيني! الكهربا مش ببلاش!",
+    "شو بتطلّعي بالثلاجة؟ رح يطلعلك جنّي؟!"
+   ]
+  },
+  "mom.cringe~f": {
+   "who": "mom",
+   "style": "cringe",
+   "of": [
+    0,
+    1,
+    2,
+    5,
+    6,
+    7
+   ],
+   "t": [
+    "الله يعين اللي رح يتجوزك!",
+    "البسي جاكيت! الدنيا برد!",
+    "كُلي! ضعفانة زي القلم!",
+    "بكرا بتتجوزي وبتعرفي قيمة أمك.",
+    "خلّيكي زي بنت خالتك… شاطرة ومؤدبة.",
+    "اسألي أبوكي."
+   ]
+  },
+  "dad.idle.big": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سيف! ستعشر سنة وواقف زي عمود الكهربا! تحرّك!",
+    "إنت الكبير… والكبير بيشتغل أول واحد!",
+    "يا سيف، أنا بعمرك كنت معلّم بورشة! يلا!"
+   ]
+  },
+  "dad.idle.kid": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "حمودة! شو واقف؟ روح رتّب ألعابك!",
+    "يا صغير… حتى إنت إلك شغل بهالبيت!",
+    "واقف زي الشاطر؟ الشاطر بيساعد أمه!"
+   ]
+  },
+  "dad.idle.sis": {
+   "who": "dad",
+   "style": "warm",
+   "t": [
+    "سلمى يا بابا… أمك لحالها بالمطبخ، يلا ساعديها.",
+    "حبيبتي، الوقفة ما بتخلّص شغل… يلا.",
+    "يا سلمى! البيت بدّه إيد… وإيدك أشطر إيد."
+   ]
+  },
+  "dad.run.big": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سيف! ستعشر سنة وبتركض زي الصغار؟!",
+    "يا زلمة شوي شوي! البيت بيهتز تحت رجليك!",
+    "طولك طول الباب وبتركض؟ بتكسّر الثريا!"
+   ]
+  },
+  "dad.run.sis": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سلمى! شوي شوي يا بابا… بتوقعي!",
+    "يا بنت على مهلك! وين الحريقة؟",
+    "امشي عادي يا سلمى! البيت مش ملعب!"
+   ]
+  },
+  "dad.sneak.big": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سيف… شو هالمشية؟ شو مخبّي عني؟",
+    "زلمة قدّي وبيمشي عروس أصابعه! شو عامل؟"
+   ]
+  },
+  "dad.sneak.kid": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "حمودة… شايفك! شو مخبّي ورا ظهرك؟",
+    "يا قرد… لوين متسحّب؟"
+   ]
+  },
+  "dad.sneak.sis": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "سلمى… ليش ماشية هيك؟ شو في يا بابا؟",
+    "حتى إنتِ صرتي تتسحّبي؟ من وين متعلمة؟"
+   ]
+  },
+  "dad.eat.big": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سيف! خلّصت الثلاجة لحالك! الباقي شو ياكلوا؟",
+    "بتوكل قد ثلاثة… وبتشتغل قد ربع واحد!"
+   ]
+  },
+  "dad.eat.sis": {
+   "who": "dad",
+   "style": "warm",
+   "t": [
+    "سلمى… قبل الغدا يا بابا؟ أمك بتزعل.",
+    "كُلي حبيبتي… بس عالطاولة، مش واقفة!"
+   ]
+  },
+  "dad.ps.big": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "التوجيهي عالأبواب وإنت بتلعب فيفا؟!",
+    "سيف! طفّيها! بكرا بتندم لما تطلع النتايج!"
+   ]
+  },
+  "dad.ps.kid": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "حمودة! مين سمحلك تمسك البلايستيشن؟!",
+    "ثمن سنين وصاير محترف ألعاب؟ طفّيها وروح اكتب واجبك!"
+   ]
+  },
+  "dad.phone.big": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سيف! التوجيهي ما بينجح بالتيك توك!",
+    "ستعشر سنة وعيونك راحت من هالشاشة!"
+   ]
+  },
+  "dad.talabat.big": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "من مصروفك هاد؟ ولا من جيبة أبوك؟!",
+    "سيف! بتطلب أكل وأمك طابخة؟ عيب عليك!"
+   ]
+  },
+  "dad.talabat.kid": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "حمودة وبيطلب طلبات؟! مين علّمك؟!",
+    "ثمن سنين ومعك مصاري تطلب؟ من وين؟!"
+   ]
+  },
+  "dad.talabat.sis": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "سلمى… أكل أمك مش عاجبك يا بابا؟",
+    "حتى إنتِ يا سلمى؟ طلبات؟!"
+   ]
+  },
+  "dad.cmd.ok.big": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "يسلمو يا سيف… هيك الزلام.",
+    "أخيراً يا سيف! بلّشت تنفع."
+   ]
+  },
+  "dad.cmd.ok.kid": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "شاطر يا حمودة! هيك الأبطال.",
+    "برافو يا صغير… إلك شلن."
+   ]
+  },
+  "dad.cmd.ok.sis": {
+   "who": "dad",
+   "style": "warm",
+   "t": [
+    "يسلمو إيديكي يا بابا.",
+    "الله يرضى عليكي يا سلمى… حبيبة أبوها."
+   ]
+  },
+  "dad.cmd.late.big": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سيف! ساعة عشان طلب؟ وإنت الكبير!",
+    "لو بعثت حمودة كان خلّص قبلك!"
+   ]
+  },
+  "dad.cmd.late.kid": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "حمودة! نسيت؟ ولا لعبت بالطريق؟",
+    "يا صغير… الطلب مش لعبة!"
+   ]
+  },
+  "dad.cmd.late.sis": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سلمى… تأخرتي يا بابا! نشف ريقي.",
+    "حتى إنتِ يا سلمى صرتي تنسي؟"
+   ]
+  },
+  "dad.praise.big": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "هيك يا سيف… بلّشت تصير زلمة.",
+    "مش عاطل يا كبير… مش عاطل."
+   ]
+  },
+  "dad.praise.kid": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "شاطر يا حمودة… شاطر!",
+    "ما شاء الله عالصغير… أحسن من الكبار!"
+   ]
+  },
+  "dad.praise.sis": {
+   "who": "dad",
+   "style": "warm",
+   "t": [
+    "برافو يا سلمى… إنتِ أشطر وحدة بالبيت.",
+    "يسلمو إيديكي يا بابا… هيك الشغل."
+   ]
+  },
+  "dad.found.big": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "سيف! زلمة قدّي ومتخبّي؟! عيب!",
+    "ستعشر سنة وبيلعب غمّيضة! اطلع!"
+   ]
+  },
+  "dad.found.kid": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "لقيتك يا حمودة! مفكّرها غمّيضة؟",
+    "اطلع يا صغير… شايف رجليك!"
+   ]
+  },
+  "dad.found.sis": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "سلمى؟! حتى إنتِ بتتخبّي من أبوكي؟",
+    "اطلعي يا بابا… شايف طرف فستانك!"
+   ]
+  },
+  "abed.hi.big": {
+   "who": "abed",
+   "style": "talk",
+   "t": [
+    "أهلاً سيف! شو… أبوك باعثك، ولا هربان منه؟",
+    "أهلين يا كبير! صوت أبوك واصلني لهون من الصبح."
+   ]
+  },
+  "abed.hi.kid": {
+   "who": "abed",
+   "style": "talk",
+   "t": [
+    "يا هلا بحمودة! شو يا بطل، كبرت ولا الباب صغر؟",
+    "أهلين حمودة! إيدك عن البونبون يا قرد."
+   ]
+  },
+  "abed.hi.sis": {
+   "who": "abed",
+   "style": "talk",
+   "t": [
+    "يا هلا بسلمى! نوّرت الدكانة يا عمو.",
+    "أهلين سلمى! كيف أمك؟ وكيف أعصاب أبوكي؟"
+   ]
+  },
+  "abed.find": {
+   "who": "abed",
+   "style": "talk",
+   "t": [
+    "الخبز جنب الباب، لسا سخن. واللبنة بالثلاجة آخر المحل.",
+    "خذ راحتك يا عمو. الخبز عاليمين واللبنة جوّا بالثلاجة."
+   ]
+  },
+  "abed.wait": {
+   "who": "abed",
+   "style": "grumble",
+   "t": [
+    "شو يا عمو، بتقرا كل العلب؟",
+    "خذ راحتك… الدكانة دكانتك، بس الكهربا علي أنا.",
+    "لا تفتح الثلاجة وتفكّر… فكّر أول، بعدين افتح."
+   ]
+  },
+  "abed.price": {
+   "who": "abed",
+   "style": "talk",
+   "t": [
+    "خبز ولبنة… دينار وخمسة وسبعين. خذ، هاي ربع باقي.",
+    "دينار وثلاث ارباع يا عمو. عدّ الباقي، أبوك بيعدّه."
+   ]
+  },
+  "abed.debt": {
+   "who": "abed",
+   "style": "grumble",
+   "t": [
+    "وقول لأبوك إنه دفتره خلص… بدنا نفتحله دفتر ثاني!",
+    "سلّم على أبوك وقله: خمسة وثلاثين دينار… وأنا مش مستعجل. بس مستعجل."
+   ]
+  },
+  "abed.dad": {
+   "who": "abed",
+   "style": "talk",
+   "t": [
+    "وقول لأبوك يوطّي صوته شوي، الزباين بيفكّروا في حرب.",
+    "الله يعينك عليه يا عمو… رجل طيب، بس صوته أطيب منه."
+   ]
+  },
+  "abed.chips": {
+   "who": "abed",
+   "style": "talk",
+   "t": [
+    "شيبس بالباقي؟ أنا ما شفت إشي… بس أبوك رح يشوف.",
+    "كُل قبل ما توصل الدار… وامسح ثمّك منيح."
+   ]
+  },
+  "abed.bye": {
+   "who": "abed",
+   "style": "talk",
+   "t": [
+    "مع السلامة يا عمو! وانتبه عالشارع.",
+    "الله معك! وسلّم على الوالدة."
+   ]
+  },
+  "dad.shop.change": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "رجّعت الباقي كامل؟! والله فاجأتني.",
+    "ربع دينار كامل… هيك الأمانة."
+   ]
+  },
+  "dad.shop.chips": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "وين الربع؟! عدّيت الباقي… في ربع ناقص!",
+    "شو هالفتافيت على قميصك؟! شيبس؟! بمصاريّ؟!"
+   ]
+  },
+  "boy.hi": {
+   "who": "boy",
+   "style": "shout",
+   "t": [
+    "تعال العب معنا! ناقصنا واحد!",
+    "وين يا نجم؟! يلا العب!"
+   ]
+  },
+  "boy.pass": {
+   "who": "boy",
+   "style": "shout",
+   "t": [
+    "خذها! شوط!",
+    "إلك إلك! باصيها!",
+    "يلا جول!"
+   ]
+  },
+  "boy.goal": {
+   "who": "boy",
+   "style": "shout",
+   "t": [
+    "جوووووول!",
+    "شو هالجول يا وحش!",
+    "جول! ولا ميسي!"
+   ]
+  },
+  "dad.shop.late": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "وينك؟! الخبز بدّه يوم؟! شو، عم تخبزه إنت؟!",
+    "ولك وين رحت؟! الدكانة قطع الشارع، مش العقبة!"
+   ]
+  },
+  "dad.door.open": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سكّر الباب وراك! مفكّر حالك ساكن بخيمة؟",
+    "مين ترك الباب مفتوح؟ إحنا بندفّي الحارة؟",
+    "الباب! إلك إيدين ولا لأ؟",
+    "ولك الباب بيتسكّر! مش ديكور هو!",
+    "إنتو مولودين بباص؟ سكّروا الباب!"
+   ]
+  },
+  "dad.door.open~f": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "سكّري الباب وراكي! مفكّرة حالك ساكنة بخيمة؟",
+    "الباب! إلك إيدين ولا لأ يا بنت؟"
+   ],
+   "of": [
+    0,
+    2
+   ]
+  },
+  "dad.door.slam": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "شوي شوي عالباب! هاد مش باب الجيران!",
+    "مين عم يهدّ البيت؟!",
+    "الباب إله مسكة! مسكة! بتنمسك!",
+    "خلعت الباب من محله!"
+   ]
+  },
+  "dad.door.knock": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "ليش الباب مسكّر؟ شو عم بيصير جوّا؟",
+    "افتح الباب! بهالبيت ما في باب بيتسكّر عليّ!",
+    "طق طق! أبوك عالباب!"
+   ]
+  },
+  "dad.bath": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "مين بالحمّام؟ صارلك ساعة!",
+    "إنت بتتحمّم ولا بتصوّر فيلم جوّا؟",
+    "اطلع! في ناس بدها تفوت!",
+    "المي بمصاري! اطلع!"
+   ]
+  },
+  "dad.bath.off": {
+   "who": "dad",
+   "style": "smug",
+   "t": [
+    "هيك بتطلع أسرع.",
+    "يلا… كمّل عالعتمة."
+   ]
+  },
+  "dad.tea.3": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "اعملّي كاسة شاي! وزيد السكر، ثلاث معالق!",
+    "شاي يابا! ثلاث معالق سكر، وما حدا يحكي لأمك!"
+   ]
+  },
+  "dad.tea.2": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "كاسة شاي! معلقتين سكر، لا زيادة ولا نقصان!",
+    "وين الشاي؟ معلقتين سكر بس!"
+   ]
+  },
+  "dad.tea.1": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "اعملّي شاي! معلقة سكر وحدة، الدكتور قال!",
+    "شاي! معلقة وحدة، هاد السكري ما بيمزح!"
+   ]
+  },
+  "dad.tea.0": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "شاي بدون سكر! ولا حبة! سامع؟",
+    "كاسة شاي سادة! بلا سكر!"
+   ]
+  },
+  "dad.tea.sweet": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "شو هاد؟ شاي ولا شربات؟!",
+    "بدك تجيبلي السكري إنت؟!",
+    "كبّيت السكرية كلها بالكاسة؟!"
+   ]
+  },
+  "dad.tea.bitter": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "وين السكر؟ هاد شاي ولا دوا؟!",
+    "مرّ! مثل يومي معكم!",
+    "بخلان بالسكر؟ مين اللي بيدفع حقه؟"
+   ]
+  },
+  "dad.tea.right": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "آه… هاد الشاي! مزبوط.",
+    "تسلم إيدك… على قد ما بدي.",
+    "أول مرة بتركّز بإشي بحكيلك إياه."
+   ]
+  },
+  "dad.ask": {
+   "who": "dad",
+   "style": "lecture",
+   "t": [
+    "كم مرة حكيتلك؟ ها؟ كم مرة؟",
+    "بتعرف أنا بعمرك شو كنت أعمل؟",
+    "مين اللي بيدفع الكهربا بهالبيت؟",
+    "مفكّرني مش شايفك؟",
+    "شو بدك تطلع بس تكبر؟",
+    "عم تسمعني ولا عم بحكي مع حيط؟",
+    "في إشي بيضحّك؟",
+    "وين كنت؟ وشو كنت تعمل؟"
+   ]
+  },
+  "dad.ask~f": {
+   "who": "dad",
+   "style": "lecture",
+   "t": [
+    "بتعرفي أنا بعمرك شو كنت أعمل؟",
+    "شو بدك تطلعي بس تكبري؟",
+    "عم تسمعيني ولا عم بحكي مع حيط؟",
+    "وين كنتي؟ وشو كنتي تعملي؟"
+   ],
+   "of": [
+    1,
+    4,
+    5,
+    7
+   ]
+  },
+  "dad.reply.good": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "إي هيك… هيك بدي إياك.",
+    "ماشي. بس آخر مرة.",
+    "الله يهديك.",
+    "مزبوط الحكي… يا ريت مزبوط الفعل."
+   ]
+  },
+  "dad.reply.excuse": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "آه طبعاً… دايماً مش إنت.",
+    "حجّة جديدة هاي؟ حلوة. بكتبها عندي.",
+    "وأنا المفروض أصدّق؟"
+   ]
+  },
+  "dad.reply.bad": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "بترد عليّ كمان؟!",
+    "شو قلت؟ عيدها! عيدها إذا بتقدر!",
+    "لسانك صار أطول منك!",
+    "بتتمسخر عليّ؟!"
+   ]
+  },
+  "dad.reply.bad~f": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "بتردّي عليّ كمان؟!",
+    "شو قلتي؟ عيديها! عيديها إذا بتقدري!",
+    "لسانك صار أطول منك!",
+    "بتتمسخري عليّ؟!"
+   ],
+   "of": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "dad.reply.silent": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "احكي! بلعت لسانك؟",
+    "ساكت؟ يعني معترف!",
+    "ما سمعت إشي! علّي صوتك!"
+   ]
+  },
+  "big.reply.ok": {
+   "who": "big",
+   "style": "reply",
+   "t": [
+    "حاضر يابا.",
+    "والله آخر مرة.",
+    "معك حق يابا."
+   ]
+  },
+  "big.reply.excuse": {
+   "who": "big",
+   "style": "reply",
+   "t": [
+    "مش أنا! والله مش أنا!",
+    "كنت بدرس!",
+    "أمي قالتلي."
+   ]
+  },
+  "big.reply.cheeky": {
+   "who": "big",
+   "style": "reply",
+   "t": [
+    "طيب ليش بتصرّخ؟",
+    "ماشي يا كبير.",
+    "بس خلصت؟"
+   ]
+  },
+  "big.ouch": {
+   "who": "big",
+   "style": "reply",
+   "t": [
+    "آخ! راسي!",
+    "آي! يابا!"
+   ]
+  },
+  "kid.reply.ok": {
+   "who": "kid",
+   "style": "reply",
+   "t": [
+    "حاضر يابا.",
+    "والله آخر مرة.",
+    "معك حق يابا."
+   ]
+  },
+  "kid.reply.excuse": {
+   "who": "kid",
+   "style": "reply",
+   "t": [
+    "مش أنا! والله مش أنا!",
+    "هو اللي قلّي!",
+    "كنت بدرس!"
+   ]
+  },
+  "kid.reply.cheeky": {
+   "who": "kid",
+   "style": "reply",
+   "t": [
+    "طيب ليش بتصرّخ؟",
+    "وجهك صار أحمر!",
+    "خلصت؟ بدي ألعب."
+   ]
+  },
+  "kid.ouch": {
+   "who": "kid",
+   "style": "reply",
+   "t": [
+    "آخ! راسي!",
+    "آي! يابا!"
+   ]
+  },
+  "sis.reply.ok": {
+   "who": "sis",
+   "style": "reply",
+   "t": [
+    "حاضر بابا.",
+    "والله آخر مرة.",
+    "معك حق بابا."
+   ]
+  },
+  "sis.reply.excuse": {
+   "who": "sis",
+   "style": "reply",
+   "t": [
+    "مش أنا! والله مش أنا!",
+    "كنت بدرس!",
+    "أمي قالتلي."
+   ]
+  },
+  "sis.reply.cheeky": {
+   "who": "sis",
+   "style": "reply",
+   "t": [
+    "طيب ليش بتصرّخ؟",
+    "ماشي يا كبير.",
+    "بس خلصت؟"
+   ]
+  },
+  "sis.ouch": {
+   "who": "sis",
+   "style": "reply",
+   "t": [
+    "آخ! راسي!",
+    "آي! بابا!"
+   ]
+  },
+  "dad.night.good": {
+   "who": "dad",
+   "style": "bedtime",
+   "t": [
+    "نام يابا نام… تعبت اليوم.",
+    "والله كبرت… وأنا مش منتبه.",
+    "الله يرضى عليك… تصبح على خير.",
+    "متغطّي منيح؟ الدنيا برد."
+   ]
+  },
+  "dad.night.good~f": {
+   "who": "dad",
+   "style": "bedtime",
+   "t": [
+    "نامي يا بابا نامي… تعبتي اليوم.",
+    "والله كبرتي… وأنا مش منتبه.",
+    "الله يرضى عليكي… تصبحي على خير.",
+    "متغطّية منيح؟ الدنيا برد."
+   ],
+   "of": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "dad.night.ok": {
+   "who": "dad",
+   "style": "bedtime",
+   "t": [
+    "أنا عارف إنك مش نايم… بكرا بنحكي.",
+    "التلفون تحت المخدّة، صح؟ نام.",
+    "يوم وعدّى… الحمد لله."
+   ]
+  },
+  "dad.night.ok~f": {
+   "who": "dad",
+   "style": "bedtime",
+   "t": [
+    "أنا عارف إنك مش نايمة… بكرا بنحكي.",
+    "التلفون تحت المخدّة، صح؟ نامي."
+   ],
+   "of": [
+    0,
+    1
+   ]
+  },
+  "dad.night.bad": {
+   "who": "dad",
+   "style": "mutter",
+   "t": [
+    "نام… نام. بكرا إلك حساب.",
+    "هالمرة عدّت… الجاي مش هيك."
+   ]
+  },
+  "mom.night": {
+   "who": "mom",
+   "style": "bedtime",
+   "t": [
+    "نام يا قلبي… أبوك بيحبك، بس ما بيعرف يحكيها.",
+    "لا تزعل منه… كل هالصريخ عشان خايف عليك.",
+    "تصبح على خير يا روحي."
+   ]
+  },
+  "mom.night~f": {
+   "who": "mom",
+   "style": "bedtime",
+   "t": [
+    "نامي يا قلبي… أبوكي بيحبك، بس ما بيعرف يحكيها.",
+    "لا تزعلي منه… كل هالصريخ عشان خايف عليكي.",
+    "تصبحي على خير يا روحي."
+   ],
+   "of": [
+    0,
+    1,
+    2
+   ]
+  },
+  "dad.socks": {
+   "who": "dad",
+   "style": "sarcastic",
+   "t": [
+    "جرابات عالأرض! هاي أرض ولا حبل غسيل؟",
+    "كل فردة بدولة! وين أختها هاي؟",
+    "بالجرابات بالحوش؟ أمك رح تجن."
+   ]
+  },
+  "dad.slide": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "هاي أرض ولا صالة تزلّج؟!",
+    "رح تكسر راسك وتقول من الأرض!",
+    "تزحلق تزحلق… لما تنكسر إيدك بنشوف!"
+   ]
+  },
+  "mom.socks": {
+   "who": "mom",
+   "style": "cringe",
+   "t": [
+    "جراباتك البيض! لسا غاسلتهم! يا ويلي عليهم!",
+    "برّا بالجرابات؟! شو بدي أعمل فيك أنا؟"
+   ]
+  },
+  "mom.slide": {
+   "who": "mom",
+   "style": "firm",
+   "t": [
+    "شوي شوي يمّا! رح تنكسر!"
+   ]
+  },
+  "mom.pairs": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "يمّا رتّبلي هالجرابات، كل فردة مع أختها.",
+    "هاي الغسّالة بتاكل الجرابات! والله بتاكلهم! تعال ساعدني."
+   ]
+  },
+  "mom.pairs.done": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "يا عمري! أول مرة بيطلعوا جوز جوز.",
+    "هاي الجرابة إلها سنتين ضايعة… وين لقيتها؟"
+   ]
+  },
+  "dad.back": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "وين كنت لهلأ؟!",
+    "إجيت؟ اشلح كندرتك عالباب!",
+    "سكّر الباب وراك!"
+   ]
+  },
+  "mom.back": {
+   "who": "mom",
+   "style": "warm",
+   "t": [
+    "إجيت يا عمري؟ الأكل جاهز."
+   ]
+  },
+  "dad.dodge": {
+   "who": "dad",
+   "style": "chase",
+   "t": [
+    "وطّيت؟! ما بتوطّي وأنا برمي!",
+    "مين علّمك هالحركة؟!",
+    "وقّف مكانك خليني أصيبك!"
+   ]
+  },
+  "dad.quiz": {
+   "who": "dad",
+   "style": "call",
+   "t": [
+    "سبعة بثمانية كم؟ بسرعة!",
+    "ستة بسبعة كم؟ لا تعدّ عأصابيعك!",
+    "تسعة بتسعة؟ يلا!",
+    "ثمانية بتسعة كم؟ بسرعة!"
+   ]
+  },
+  "dad.quiz.right": {
+   "who": "dad",
+   "style": "pleased",
+   "t": [
+    "مزبوط… حفظ ولا فهم؟",
+    "صح! طالع لأبوك."
+   ]
+  },
+  "dad.quiz.wrong": {
+   "who": "dad",
+   "style": "yell",
+   "t": [
+    "غلط! وبتقول درست؟!",
+    "غلط! جدول الضرب يا فهيم!"
+   ]
+  },
+  "dad.breath": {
+   "who": "dad",
+   "style": "mutter",
+   "t": [
+    "سامع نفَس… سامع نفَس حدا.",
+    "وينك… وينك…",
+    "شامم ريحة واحد ما خلّص شغله."
+   ]
+  }
+ }
 }

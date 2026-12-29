@@ -203,6 +203,7 @@ export class Dad extends Actor {
       return;
     }
     this.hearCd = g.now + 11;
+    if (ev.kind === 'slam') { this.say('dad.door.slam', { loud: true }); g.addAnger(this.cfg.quiet ? 5 : 3, 'door'); if (Math.random() < 0.35) this.investigate(ev.x, ev.z, true); return; }
     if (ev.kind === 'crash') { if (voiced('dad.noise.crash')) this.say('dad.noise.crash', { loud: true }); else this.say('dad.noise', { index: 4, loud: true }); this.investigate(ev.x, ev.z, true); g.addAnger(4, 'noise'); return; }
     if (this.cfg.quiet) { g.addAnger(4, 'noise'); if (voiced('dad.noise.quiet')) this.say('dad.noise.quiet', { loud: true }); else this.say('dad.noise', { index: 5, loud: true }); return; }
     if (ev.kind === 'ps' || ev.kind === 'use' || ev.kind === 'tv') { this.say('dad.noise'); this.investigate(ev.x, ev.z, false); }
@@ -748,8 +749,7 @@ export class Mom extends Actor {
     const pot = P.group(P.lathe([[0, 0], [0.105, 0], [0.11, 0.012], [0.112, 0.13], [0.118, 0.134], [0.118, 0.14], [0.104, 0.14], [0.1, 0.02], [0, 0.016]], steel, 24));
     for (const e of [-1, 1]) pot.add(P.rbox(0.03, 0.012, 0.07, 0.005, new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.5 }), 0, 0.118, e * 0.14));
     const stew = P.cyl(0.1, 0.1, 0.004, new THREE.MeshStandardMaterial({ color: 0xb5562a, roughness: 0.35 }), 0, 0.1, 0, 20); pot.add(stew);
-    pot.position.set(15.5, 0.957, 7.98); S.add(pot); K.pot = pot; K.potAt = new THREE.Vector3(15.5, 1.06, 7.98);
-    K.steam = [0, 1, 2].map((i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false })); m.userData.ph = i / 3; S.add(m); return m; });
+    pot.position.set(15.5, 0.987, 7.98); S.add(pot); K.pot = pot; K.potAt = new THREE.Vector3(15.5, 1.09, 7.98);
     // a wooden spoon (from where she holds it, along +X, to its bowl)
     const spoon = P.group(P.cyl(0.006, 0.007, 0.26, wood, 0.13, 0, 0, 8), P.ball(0.024, wood, 0.28, 0, 0, 0.45)); spoon.children[0].rotation.z = Math.PI / 2; K.spoon = spoon; S.add(spoon);
     K.knife = P.knife(); S.add(K.knife);
@@ -814,7 +814,6 @@ export class Mom extends Actor {
     else if (J.id === 'chop') aim(K.knife, 0.18);
     else if (J.id === 'wash') { K.plate.visible = K.sponge.visible = true; K.sponge.position.copy(tip); K.sponge.rotation.set(1.05, 0.2, 0); }
     else { K.cloth.visible = true; K.cloth.position.set(tip.x, 0.908, tip.z); }
-    const now = this.game.now; for (const s of K.steam) { const u = (now * 0.35 + s.userData.ph) % 1; s.position.set(K.potAt.x + Math.sin(u * 5 + s.userData.ph * 9) * 0.03, K.potAt.y + 0.05 + u * 0.45, K.potAt.z); s.scale.setScalar(0.6 + u * 1.6); s.material.opacity = 0.2 * (1 - u); }
   }
   // hands on her hips for a moment, then back to her pots
   huff() { const g = this.game; if (this.mode !== 'kitchen') return; this.endJob(); this.halt(); this.face(g.player.x, g.player.z); this.setPose('f_gestic_talk_angry_01'); g.later(2.8, () => { if (this.mode === 'kitchen') { this.pose = null; this.t = 0; } }); }

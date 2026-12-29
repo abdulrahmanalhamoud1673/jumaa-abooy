@@ -49,7 +49,7 @@ let woolN = null;
 export function carpetMesh(w, l, opt, low) {
   if (!woolN) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), im = g.createImageData(64, 64); for (let i = 0; i < 4096; i++) { const y = i >> 6, x = i & 63, k = Math.sin((y % 4) / 4 * 6.283), j = Math.sin(((x + (y >> 2) % 2 * 3) % 6) / 6 * 6.283); im.data.set([128 + j * 34 + rnd(-14, 14), 128 + k * 46 + rnd(-14, 14), 235, 255], i * 4); } g.putImageData(im, 0, 0); woolN = new THREE.CanvasTexture(c); woolN.wrapS = woolN.wrapT = THREE.RepeatWrapping; }
   const n = woolN.clone(); n.repeat.set(w * 9, l * 9); n.needsUpdate = true;
-  const k = low ? 0.67 : 1, m = new THREE.MeshStandardMaterial({ map: carpet({ ...opt, w: Math.round((opt.w || 768) * k / 2) * 2, h: Math.round((opt.h || 1152) * k / 2) * 2 }), normalMap: n, roughness: 1, alphaTest: 0.35 }); m.normalScale.set(0.8, 0.8);
+  const k = low ? 0.67 : 1, m = new THREE.MeshStandardMaterial({ map: carpet({ ...opt, w: Math.round((opt.w || 768) * k / 2) * 2, h: Math.round((opt.h || 1152) * k / 2) * 2 }), normalMap: n, roughness: 1, alphaTest: 0.35 }); m.defines.SOAK = ''; m.normalScale.set(0.8, 0.8);
   // a little thickness and a slightly tired edge
   const g = new THREE.PlaneGeometry(w, l, 14, 18), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = Math.abs(p.getX(i)) / (w / 2), v = Math.abs(p.getY(i)) / (l / 2), e = Math.max(u, v); p.setZ(i, (e > 0.99 ? 0 : 0.007) + (e > 0.85 && e < 0.99 ? Math.max(0, Math.sin(p.getX(i) * 5.1 + p.getY(i) * 7.3)) * 0.004 : 0)); } g.computeVertexNormals();
   const o = new THREE.Mesh(g, m); o.rotation.x = -Math.PI / 2; o.position.y = 0.004; o.receiveShadow = true; return o;
@@ -182,7 +182,8 @@ export class Details {
   plant(P, x, y, z, o = {}) {
     const n = Math.round((o.n || 16) * (this.low ? 0.7 : 1)), R = o.r || 0.3, H = o.h || 0.5, L = o.leaf || 0.16, C = o.c || [0x2f6b34, 0x3f8040, 0x4f9148, 0x27592c];
     for (let i = 0; i < n; i++) {
-      const a = i * 2.4 + rnd(0.5), k = Math.sqrt((i + 0.5) / n), r = R * k, h = H * (1 - 0.55 * k * k) * rnd(0.8, 1.1), ex = x + Math.cos(a) * r, ez = z + Math.sin(a) * r, ey = y + h;
+      let a = i * 2.4 + rnd(0.5); const k = Math.sqrt((i + 0.5) / n), r = R * k, B = o.room; if (B) { const q = r + L; if (x + Math.cos(a) * q < B[0] || x + Math.cos(a) * q > B[2]) a = Math.PI - a; if (z + Math.sin(a) * q < B[1] || z + Math.sin(a) * q > B[3]) a = -a; }      // (nothing grows through a wall)
+      const h = H * (1 - 0.55 * k * k) * rnd(0.8, 1.1), ex = x + Math.cos(a) * r, ez = z + Math.sin(a) * r, ey = y + h;
       P.t(0x5b7a3a, [[x, y, z], [x + Math.cos(a) * r * 0.4, y + h * 0.8, z + Math.sin(a) * r * 0.4], [ex, ey, ez]], 0.004, { n: 3 });
       const g = new THREE.PlaneGeometry(L * (o.w || 0.55), L, 2, 4), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const v = p.getY(j) / L + 0.5, u = p.getX(j) / (L * (o.w || 0.55) / 2), wd = Math.sin(Math.PI * Math.min(1, 0.08 + v * 0.94)) ** 0.7; p.setXYZ(j, u * wd * L * (o.w || 0.55) / 2, -v * v * L * 0.35 + Math.abs(u) * wd * L * 0.07, v * L); } g.computeVertexNormals();
       const b = g.clone(); b.index.array.reverse(); { const nn = b.attributes.normal; for (let j = 0; j < nn.count * 3; j++) nn.array[j] *= -1; } const col = C[i % C.length], tilt = rnd(-0.5, 0.2);
@@ -214,7 +215,7 @@ export class Details {
     this.pot(N, 10.58, 1.515, 0.1, 0.06, 0.1, 0xf4efe2, 'g'); this.plant(N, 10.58, 1.6, 0.1, { n: 12, r: 0.13, h: 0.12, leaf: 0.08, w: 0.8 });
     for (let k = 0; k < 3; k++) { const pts = [[10.56 + k * 0.03, 1.62, 0.14], [10.5 + k * 0.08, 1.58, 0.21], [10.49 + k * 0.09, 1.4, 0.22], [10.51 + k * 0.08, 1.2 - k % 2 * 0.12, 0.2]]; N.t(0x5b7a3a, pts, 0.003, { n: 3 }); for (let i = 0; i < 6; i++) N.s([0x4f9148, 0x3f8040][i % 2], 0.032, pts[2][0] + rnd(-0.03, 0.03), 1.5 - i * 0.05, 0.22 + rnd(-0.02, 0.02), { sz: 0.18, sy: 1.15, ry: rnd(-0.8, 0.8) }); }
     // floor plant by the arch
-    this.pot(this.on(0, 0, 0), 6.55, 0, 6.88, 0.17, 0.3, 0xe9e4d6, 'g'); this.plant(this.on(0, 0, 0), 6.55, 0.26, 6.88, { n: 26, r: 0.36, h: 0.95, leaf: 0.3, w: 0.62 }); w.solid(6.38, 6.6, 6.74, 7.05, 0.9);
+    this.pot(this.on(0, 0, 0), 6.55, 0, 6.88, 0.17, 0.3, 0xe9e4d6, 'g'); this.plant(this.on(0, 0, 0), 6.55, 0.26, 6.88, { room: [5.1, 6.6, 10.9, 11.9], n: 26, r: 0.36, h: 0.95, leaf: 0.3, w: 0.62 }); w.solid(6.38, 6.6, 6.74, 7.05, 0.9);
     // brass plates between the television and the door
     for (const [z, y, r] of [[9.45, 1.95, 0.15], [9.68, 1.68, 0.11], [9.42, 1.5, 0.09]]) this.plate(W, -z, y, r);
     this.socket(W, -7.1, 0.35); this.socket(W, -9.35, 0.35); W.t(0x1a1a1a, [[-7.1, 0.35, 0.02], [-7.18, 0.2, 0.05], [-7.3, 0.12, 0.05], [-7.5, 0.3, 0.03]], 0.004);
@@ -245,7 +246,7 @@ export class Details {
     const T = this.on(2.5, 0.452, 9.3); T.p('stitch', 0.2, 0.62, 0.02, 0.0015, 0, { rx: -Math.PI / 2 }); T.l(0xd9e4ea, [[0, 0.008], [0.06, 0.008], [0.075, 0.035], [0.085, 0.035], [0.075, 0], [0, 0]], -0.42, 0, 0.2, { k: 'g', n: 8 }); T.l(G, [[0, 0], [0.05, 0], [0.02, 0.02], [0.02, 0.05], [0.12, 0.07], [0.125, 0.08], [0.02, 0.06]], 0.02, 0.002, -0.05, { k: 'k', n: 22 }); for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 0.021 * Math.sqrt(i) * 0.9; T.s(i % 3 ? 0x4a2412 : 0x6b3a1c, 0.017, 0.02 + Math.cos(a) * r, 0.09 + (0.04 - r * 0.4) * 0.6, -0.05 + Math.sin(a) * r, { k: 'g', sx: 1.6, ry: a }); }
     // cushions worked by hand on the guests' armchairs
     for (const z of [7.55, 8.75]) { const q = this.on(4.42, 0.66, z, -Math.PI / 2); q.r(0x1a1414, 0.36, 0.36, 0.12, 0.055, 0, 0, 0.03, { rx: -0.25 }).p('stitch', 0.13, 0.3, 0, 0.012, 0.098, { rx: -0.25 }); }
-    this.pot(O, 4.62, 0, 6.95, 0.15, 0.3, 0x8a3a22); this.plant(O, 4.62, 0.27, 6.95, { n: 20, r: 0.24, h: 0.85, leaf: 0.34, w: 0.24, c: [0x3f6a3a, 0x5a8a4a, 0x7a9a55] }); w.solid(4.45, 6.62, 4.9, 7.08, 0.8);
+    this.pot(O, 4.62, 0, 6.95, 0.15, 0.3, 0x8a3a22); this.plant(O, 4.62, 0.27, 6.95, { room: [0.1, 6.6, 4.9, 11.9], n: 20, r: 0.24, h: 0.85, leaf: 0.34, w: 0.24, c: [0x3f6a3a, 0x5a8a4a, 0x7a9a55] }); w.solid(4.45, 6.62, 4.9, 7.08, 0.8);
     this.net(true, 12, -1, 1.5, 3.5); this.net(false, 0, 1, 8.4, 10);
   }
 
@@ -366,7 +367,7 @@ export class Details {
     // on the console: the bowl for coins, a doily, the bill nobody wants to open
     const C = this.on(5.9, 0.82, 6.25, Math.PI); C.p('lace', 0.3, 0.26, 0, 0.002, 0, { rx: -1.571 }).l(0x2f6a8a, [[0, 0], [0.04, 0], [0.075, 0.035], [0.07, 0.035], [0.035, 0.008], [0, 0.008]], 0.3, 0, 0.02, { k: 'g' }); for (let i = 0; i < 8; i++) C.c(i % 2 ? 0xb9bcc0 : G, 0.012, 0.012, 0.003, 0.3 + rnd(-0.03, 0.03), 0.012 + i * 0.002, 0.02 + rnd(-0.03, 0.03), { k: 'k', n: 12 }); C.box(0xf4f1ea, 0.16, 0.003, 0.09, 0.46, 0.003, -0.03, { ry: 0.4 });
     // the far end of the corridor
-    W.pic('petra', 0.6, 0.44, 0, 1.7, { c: 0x3a2414, f: 0.035 }); this.pot(O, 0.42, 0, 5.5, 0.17, 0.32, 0x2f5a6a, 'g'); this.plant(O, 0.42, 0.28, 5.5, { n: 24, r: 0.32, h: 0.85, leaf: 0.28, w: 0.6 }); w.solid(0.1, 5.28, 0.66, 5.72, 0.9);
+    W.pic('petra', 0.6, 0.44, 0, 1.7, { c: 0x3a2414, f: 0.035 }); this.pot(O, 0.42, 0, 5.5, 0.17, 0.32, 0x2f5a6a, 'g'); this.plant(O, 0.42, 0.28, 5.5, { room: [0.1, 4.6, 15.9, 6.4], n: 24, r: 0.32, h: 0.85, leaf: 0.28, w: 0.6 }); w.solid(0.1, 5.28, 0.66, 5.72, 0.9);
     this.socket(N, 7.2, 0.35); this.socket(S, -4.3, 0.35);
   }
 

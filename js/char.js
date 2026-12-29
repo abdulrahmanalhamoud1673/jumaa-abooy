@@ -93,9 +93,8 @@ export class Character {
     this.tilt.scale.setScalar(scale);
     this.tilt.add(this.model);
     this.root.add(this.tilt);
-    this.shadow = blob();
-    this.shadow.scale.setScalar(scale);
-    this.root.add(this.shadow);
+    // what keeps the feet on the floor: a dark soft patch under each sole (the rest of the shade people throw is js/light.js)
+    this.shadow = new THREE.Group(); this.soles = [blob(), blob()]; for (const s of this.soles) { s.material = s.material.clone(); s.scale.set(0.24 * scale, 0.44 * scale, 1); this.shadow.add(s); } this.root.add(this.shadow);
     this.bones = {};
     this.meshes = [];
     this.model.traverse((o) => {
@@ -103,7 +102,7 @@ export class Character {
       if (o.isMesh) {
         o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; this.meshes.push(o);
         // hair cards and lashes: front faces only (lit from behind, the backs of the strands show as pale stripes across the head)
-        for (const m of [].concat(o.material)) if (m.alphaTest > 0) { m.alphaTest = 0.35; m.side = THREE.FrontSide; }
+        for (const m of [].concat(o.material)) { if (m.defines) m.defines.PERSON = ''; if (m.alphaTest > 0) { m.alphaTest = 0.35; m.side = THREE.FrontSide; } else if (/_head$/.test(m.name) && !m.defines.SKIN) { m.defines.SKIN = '1.0'; m.needsUpdate = true; } }
       }
     });
     this.mixer = new THREE.AnimationMixer(this.model);
@@ -116,6 +115,8 @@ export class Character {
     this.look = null;                 // world Vector3 the head follows
     this.lookYaw = 0; this.lookPitch = 0;
     this.lean = 0; this.leanTarget = 0;
+    this.twist = 0; this.twistTo = 0;      // the chest turned from the hips (radians)
+    this.crouch = 0; this.crouchTo = 0;    // 0 upright .. 1 knees bent, stealing along
     this.talk = 0;                    // 0..1 mouth activity
     this.anger = 0;                   // 0..1 frown
     this.setupFace();
@@ -274,6 +275,25 @@ export class Character {
     this.aim(fo, ha, IK6.copy(hand).sub(IK1).normalize(), w);
   }
 
+  // knees bent: the hips come down and each foot stays where the walk had put it
+  bend(k) {
+    const B = this.bones; if (!B.L_Calf || !B.L_Foot) return;
+    const P = B.Pelvis.parent, drop = 0.17 * this.height * k;      // (Bip01: the clip sets its place afresh every frame)
+    const feet = this._feet || (this._feet = { L: new THREE.Vector3(), R: new THREE.Vector3() });
+    this.root.updateMatrixWorld(true);
+    for (const s of ['L', 'R']) B[s + '_Foot'].getWorldPosition(feet[s]);
+    P.getWorldPosition(IK1); IK1.y -= drop; P.parent.worldToLocal(IK1); P.position.copy(IK1); P.updateMatrixWorld(true);
+    for (const s of ['L', 'R']) {
+      const th = B[s + '_Thigh'], ca = B[s + '_Calf'], fo = B[s + '_Foot'];
+      const H = th.getWorldPosition(IK1), K = ca.getWorldPosition(IK2), F = fo.getWorldPosition(IK3), a = H.distanceTo(K), b = K.distanceTo(F);
+      const D = IK4.copy(feet[s]).sub(H); let d = D.length(); d = Math.max(Math.abs(a - b) + 0.01, Math.min((a + b) * 0.998, d)); D.normalize();
+      const x = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x)), pole = this.local(s === 'L' ? 0.12 : -0.12, 0, 1, IK5); pole.addScaledVector(D, -pole.dot(D)).normalize();
+      const q0 = fo.getWorldQuaternion(new THREE.Quaternion()), knee = IK2.copy(H).addScaledVector(D, x).addScaledVector(pole, h);
+      this.aim(th, ca, IK6.copy(knee).sub(H).normalize(), 1); ca.getWorldPosition(IK1); this.aim(ca, fo, IK6.copy(feet[s]).sub(IK1).normalize(), 1);
+      fo.parent.getWorldQuaternion(GP); fo.quaternion.copy(GP.invert().multiply(q0));           // (the sole stays flat)
+    }
+  }
+
   startThrow() { this.throwT = 0; }
   knockDown(dir = 1) { this.fallT = 0; this.fallDir = dir; }
   get down() { return this.fallT >= 0; }
@@ -298,6 +318,10 @@ export class Character {
     } else if (this.ovAction && this.ovTarget === 0) { this.ovAction.stop(); this.ovAction = null; }
 
     const B = this.bones;
+    this.crouch += (this.crouchTo - this.crouch) * Math.min(1, dt * 7);
+    if (this.crouch > 0.01 && this.fallT < 0 && !this.lying) this.bend(this.crouch);
+    this.twist += (this.twistTo - this.twist) * Math.min(1, dt * 9);
+    if (Math.abs(this.twist) > 0.01) { DQ.setFromAxisAngle(UP, this.twist * 0.55); this.rotateWorld(B.Spine1, DQ); DQ.setFromAxisAngle(UP, this.twist * 0.45); this.rotateWorld(B.Spine2, DQ); }
     // sneaking lean
     this.lean += (this.leanTarget - this.lean) * Math.min(1, dt * 8);
     if (Math.abs(this.lean) > 0.005) {
@@ -417,5 +441,6 @@ export class Character {
       this.zz.forEach((s, i) => { const t = (this.time * 0.4 + i / 3) % 1; s.visible = true; s.position.set(0.08 + t * 0.2 + Math.sin(t * 7 + i) * 0.025, 0.32 + t * 0.5, -H * 0.93 - 0.04); s.scale.setScalar(0.035 + t * 0.06); s.material.opacity = Math.sin(t * Math.PI) * 0.95; });
     } else if (this.cover && this.cover.visible) { this.cover.visible = false; for (const s of this.zz) s.visible = false; }
     this.shadow.visible = this.fallT < 0 && !this.lying;
+    if (this.shadow.visible && B.L_Foot) { const c = Math.cos(this.root.rotation.y), sn = Math.sin(this.root.rotation.y); ['L_Foot', 'R_Foot'].forEach((n, i) => { const e = B[n].matrixWorld.elements, dx = e[12] - this.root.position.x, dz = e[14] - this.root.position.z, up = e[13] - this.root.position.y - 0.08 * this.scale, s = this.soles[i]; s.position.set(dx * c - dz * sn, 0.012 + i * 0.0006, dx * sn + dz * c + 0.055 * this.scale); s.material.opacity = Math.max(0, 0.95 - Math.max(0, up) * 6); }); }
   }
 }

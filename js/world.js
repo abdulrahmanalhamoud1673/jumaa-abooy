@@ -13,6 +13,7 @@ import { Sky, SKIES } from './sky.js';
 import { Details, carpetMesh, fluffy } from './details.js';
 import { leaves as plantMats, crown, limb } from './plants.js';
 import { SunLight } from 'three/addons/lights/SunLight.js';
+import { Door, Doors, doorWood } from './doors.js';
 
 export const H = 2.9;            // ceiling height
 const WT = 0.16;                 // wall thickness
@@ -87,13 +88,13 @@ export class World {
     this.hides = [];
     this.seats = {};
     this.fragile = [];
-    this.windows = [];
+    this.windows = []; this.glows = [];      // (small lights that glow in the dark: js/air.js)
     this.rooms = ROOMS;
     this.wardrobes = {}; this.mirrors = [];
     this.points = [];             // every point light, for cullLights          // id -> { set(0..1), bay, inside, shelfY, railY }
     this.onDoor = null;           // (door) => sound
     this.M = this.materials();
-    this.M.curtain.side = this.M.curtainGold.side = THREE.DoubleSide;
+    this.M.curtain.side = this.M.curtainGold.side = THREE.DoubleSide; this.M.curtain.defines.THIN = '0.32'; Object.assign(this.M.curtainGold.defines, { THIN: '0.10', THIN_TINT: 'vec3( 1.0, 0.55, 0.4 )' });
     this.build();
     this.finish();
     this.buildNav();
@@ -104,12 +105,12 @@ export class World {
     return {
       wall: this.paint(0xf1e9d9),
       // what Amman houses are painted: warm beiges for the hall and the sitting rooms, a colour of their own for the bedrooms
-      paints: { hall: this.paint(0xdac39c), salon: this.paint(0xe2c9a4), living: this.paint(0xd6bd95), kitchen: this.paint(0xe6d8b8),
-        boys: this.paint(0xa8bfcc), sis: this.paint(0xe6bfbf), parents: this.paint(0xd5c0a2), bath: this.paint(0xe2e8e8) },
+      paints: { hall: this.paint(0xe9dcc2), salon: this.paint(0xecdcbe), living: this.paint(0xe9dcc3), kitchen: this.paint(0xefe6cf),
+        boys: this.paint(0xb4cbd9), sis: this.paint(0xecc9c9), parents: this.paint(0xe2d0b2), bath: this.paint(0xe6ecec) },
       skirt: texMat('marble', { size: 0.7, rough: 0.35, color: 0xe8dcc8 }), skirtMarble: texMat('marble', { size: 0.8, rough: 0.35 }),
       cornice: flatMat(0xf6f3ec, { rough: 0.9 }),
       ceiling: flatMat(0xf4f1ea, { rough: 0.95 }),
-      tiles: texMat('tiles', { size: 2.0, rough: 0.9, normal: 0.6 }),
+      tiles: Object.assign(texMat('tiles', { size: 2.0, rough: 0.42, normal: 0.35 }), { defines: { STANDARD: '', GRAIN: '0.16' } }),
       marble: texMat('marble', { size: 2.4, rough: 0.35 }),
       checker: texMat('checker', { size: 1.6, rough: 0.6 }),
       bathfloor: texMat('bathfloor', { size: 1.4, rough: 0.5 }),
@@ -152,7 +153,7 @@ export class World {
   // Painted plaster: flat colour with the plaster's bumps.
   paint(color) {
     const m = texMat('wall', { color, size: 2.2, normal: 0.5 }).clone();
-    m.map = null; m.roughnessMap = null; m.roughness = 0.92; m.userData.uvSize = 2.2;
+    m.map = null; m.roughnessMap = null; m.roughness = 0.92; m.userData.uvSize = 2.2; m.defines.GRAIN = '0.13';
     return m;
   }
 
@@ -299,7 +300,7 @@ export class World {
     pane.position.set(alongX ? mid : fixed, my, alongX ? fixed : mid);
     if (!alongX) pane.rotation.y = Math.PI / 2;
     this.live(pane);
-    this.windows.push(pane);
+    this.windows.push(pane); pane.userData.w = { alongX, at: fixed, a, b, y0, y1, inn: g.inside || 1 };
     const f = 0.05, F = this.M.white;
     const bar = (w, hgt, u, y) => (alongX ? this.box(F, w, hgt, 0.07, u, y, fixed) : this.box(F, 0.07, hgt, w, fixed, y, u));
     bar(len, f, mid, y0 + f / 2); bar(len, f, mid, y1 - f / 2);
@@ -322,7 +323,7 @@ export class World {
 curtainFor(x, z) {
     const r = Object.entries(ROOMS).find(([, q]) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1), k = r && r[0];
     const m = k === 'living' ? texMat('jacquard', { size: 0.6, color: 0xc9a79a }) : k === 'boys' ? texMat('sheet', { size: 0.6, color: 0x8fa9cf }) : k === 'sis' ? flatMat(0xe3a9bb, { rough: 0.95 }) : k === 'parents' ? flatMat(0xbfa37a, { rough: 0.8 }) : this.M.curtain;
-    m.side = THREE.DoubleSide; return m;
+    m.side = THREE.DoubleSide; if (!m.defines.THIN) Object.assign(m.defines, k === 'living' ? { THIN: '0.10', THIN_TINT: 'vec3( 1.0, 0.55, 0.4 )' } : { THIN: '0.42' }); return m;
   }
   // One curtain panel: pleated, caught by a tie-back so it sweeps toward its outer edge.
   drape(mat, alongX, u, off, w, dir) {
@@ -340,38 +341,7 @@ curtainFor(x, z) {
     this.push(mat, g);
   }
 
-  door(id, x, z, alongX, width, { room, swing = 1, hinge = -1, mat = this.M.oak, auto = true } = {}) {
-    const pivot = new THREE.Group(), lw = width - 0.04, cx = -hinge * (width / 2 - 0.02), hx = -hinge * (width - 0.11);
-    // a leaf with two raised panels a side and a lever handle on its rose
-    const wood = [uvBox(lw, 2.04, 0.04, 1.2).translate(cx, 1.02, 0)], metal = [], levers = [];
-    for (const f of [-1, 1]) {
-      for (const [py, ph] of [[1.44, 0.96], [0.52, 0.66]]) wood.push(uvRound(lw - 0.24, ph, 0.016, 0.007, 1.2).translate(cx, py, f * 0.021));
-      metal.push(new THREE.CylinderGeometry(0.027, 0.027, 0.012, 16).rotateX(Math.PI / 2).translate(hx, 1.02, f * 0.026),
-        new THREE.CylinderGeometry(0.014, 0.014, 0.008, 12).rotateX(Math.PI / 2).translate(hx, 0.91, f * 0.024));
-      // (the levers turn on their spindle: a part of their own)
-      levers.push(new THREE.CylinderGeometry(0.009, 0.009, 0.045, 8).rotateX(Math.PI / 2).translate(0, 0, f * 0.045), new THREE.CapsuleGeometry(0.0095, 0.1, 4, 8).rotateZ(Math.PI / 2).translate(hinge * 0.05, 0, f * 0.066));
-    }
-    const leaf = new THREE.Mesh(mergeGeometries(wood.map(plain)), mat);
-    leaf.castShadow = true; leaf.receiveShadow = true;
-    const handles = new THREE.Mesh(mergeGeometries(metal.map(plain)), this.M.gold), lever = new THREE.Mesh(mergeGeometries(levers.map(plain)), this.M.gold);
-    lever.position.set(hx, 1.02, 0);
-    pivot.add(leaf, handles, lever);
-    if (alongX) pivot.position.set(x + hinge * width / 2, 0, z);
-    else { pivot.position.set(x, 0, z + hinge * width / 2); pivot.rotation.y = -Math.PI / 2; }
-    this.live(pivot);
-    // frame
-    const F = this.M.walnut, t = WT + 0.04;
-    if (alongX) {
-      this.box(F, 0.06, 2.1, t, x - width / 2 - 0.03, 1.05, z); this.box(F, 0.06, 2.1, t, x + width / 2 + 0.03, 1.05, z);
-      this.box(F, width + 0.12, 0.06, t, x, 2.11, z);
-    } else {
-      this.box(F, t, 2.1, 0.06, x, 1.05, z - width / 2 - 0.03); this.box(F, t, 2.1, 0.06, x, 1.05, z + width / 2 + 0.03);
-      this.box(F, t, 0.06, width + 0.12, x, 2.11, z);
-    }
-    const d = { id, x, z, alongX, width, pivot, lever, hinge, press: 0, wait: 0, handleX: hx, base: pivot.rotation.y, open: 0, target: 0, hold: 0, swing: swing * hinge, room, auto, locked: false };
-    this.doors.push(d);
-    return d;
-  }
+  door(id, x, z, alongX, width, o = {}) { const d = new Door(this, id, x, z, alongX, width, { ...o, n: this.doors.length }); this.doors.push(d); return d; }
 
   light(room, x, z, { fancy = false, power = 1 } = {}) {
     const lamp = new THREE.PointLight(0xffe2b8, 0, 9.5, 1.6);
@@ -398,7 +368,7 @@ curtainFor(x, z) {
     }
     this.live(shade);
     const dev = { id: 'light_' + room, type: 'light', room, on: false, lamp, shadeMat, power: 26 * power, label: 'الضو' };
-    dev.set = (on) => { dev.on = on; lamp.intensity = on ? dev.power : 0; shadeMat.emissiveIntensity = on ? 2.2 : 0; };
+    dev.set = (on) => { dev.on = on; lamp.intensity = on ? dev.power * (this.lampK || 1) : 0; shadeMat.emissiveIntensity = on ? 2.2 * Math.max(0.45, this.lampK || 1) : 0; };
     this.devices[dev.id] = dev;
     return dev;
   }
@@ -464,14 +434,16 @@ curtainFor(x, z) {
     this.wall(5, 6.5, 5, 12, [{ a: 10, b: 11, kind: 'door' }]);
     this.wall(11, 6.5, 11, 12, [{ a: 9.8, b: 10.8, kind: 'arch' }]);
 
-    // doors (auto-opening leaves)
-    this.door('parents', 3.25, 4.5, true, 0.9, { room: 'parents', swing: -1 });
-    this.door('bath', 5.75, 4.5, true, 0.9, { room: 'bath', swing: -1 });
-    this.door('sis', 8.75, 4.5, true, 0.9, { room: 'sis', swing: -1 });
-    this.door('boys', 11.85, 4.5, true, 0.9, { room: 'boys', swing: -1 });
-    this.door('salon', 2.8, 6.5, true, 1.2, { room: 'salon', swing: 1, mat: M.walnut });
-    this.door('salon2', 5, 10.5, false, 1.0, { room: 'salon', swing: 1, mat: M.walnut });
-    this.door('main', 16, 5.5, false, 1.0, { room: 'yard', swing: -1, mat: M.walnut });
+    // the doors (js/doors.js)
+    const beech = doorWood('walnut', 0xe6cdb4, 0.44), dark = doorWood('walnut', 0x9d7a62, 0.4), front = doorWood('walnut', 0x7a5b48, 0.42);
+    this.door('parents', 3.25, 4.5, true, 0.9, { room: 'parents', swing: -1, wood: beech, signs: [['masha', 0.17, 0.17, 0.42, 1.52, 1]] });
+    this.door('bath', 5.75, 4.5, true, 0.9, { room: 'bath', swing: -1, wood: beech, glassTop: true, signs: [['bath', 0.17, 0.105, 0.42, 1.475, 1], ['bath2', 0.21, 0.14, 0.42, 1.2, -1, -0.03]] });
+    this.door('sis', 8.75, 4.5, true, 0.9, { room: 'sis', swing: -1, wood: beech, signs: [['sis', 0.32, 0.19, 0.423, 1.53, 1, 0, 0.004], ['sis2', 0.12, 0.074, 0.47, 1.33, 1, 0.07]] });
+    this.door('boys', 11.85, 4.5, true, 0.9, { room: 'boys', swing: -1, wood: beech, signs: [['boys', 0.24, 0.304, 0.42, 1.47, 1, 0.035]] });
+    this.door('salon', 2.8, 6.5, true, 1.2, { room: 'salon', swing: 1, wood: dark, style: 'glazed', double: true, signs: [['salon', 0.15, 0.1, 0.27, 0.8, -1]] });
+    this.door('salon2', 5, 10.5, false, 1.0, { room: 'salon', swing: 1, wood: dark, style: 'glazed' });
+    this.door('main', 16, 5.5, false, 1.0, { room: 'yard', swing: -1, wood: front, style: 'main', signs: [['main', 0.2, 0.213, 0.46, 1.2, 1, -0.03], ['home', 0.24, 0.109, 0.473, 1.655, -1, 0, 0.012]] });
+    this.doorman = new Doors(this);
 
     // lights + switches
     this.light('parents', 2.25, 2.25); this.lightSwitch('parents', 2.45, 4.5, true, -1);
@@ -602,7 +574,7 @@ curtainFor(x, z) {
     this.rbox(M.white, 0.36, 0.02, 0.16, 0.006, 4.8, 1.15, 0.19);
     this.lathe(flatMat(0x3f8f6a, { rough: 0.3 }), [[0, 0], [0.035, 0], [0.035, 0.14], [0.015, 0.17], [0.015, 0.2], [0, 0.2]], 4.72, 1.16, 0.19, 12); this.lathe(flatMat(0xd9a441, { rough: 0.3 }), [[0, 0], [0.03, 0], [0.03, 0.11], [0.012, 0.14], [0.012, 0.17], [0, 0.17]], 4.82, 1.16, 0.19, 12);
     this.rbox(flatMat(0xf2e9c8, { rough: 0.5 }), 0.08, 0.025, 0.055, 0.01, 4.91, 1.173, 0.2);
-    this.rbox(flatMat(0x7f9ecf, { rough: 1 }), 0.75, 0.015, 0.5, 0.006, 5.75, 0.008, 1.95);                                     // bath mat
+    { const m = flatMat(0x7f9ecf, { rough: 0.98 }); m.defines = { ...m.defines, SOAK: '' }; this.rbox(m, 0.75, 0.015, 0.5, 0.006, 5.75, 0.008, 1.95); }                                     // bath mat
     // vanity: cabinet with doors, a vessel basin on top, tall tap, mirror, glass shelf with the family's toothbrushes
     const S = this.at(4.85, 3.2, 1);
     S.rbox(M.white, 0.66, 0.78, 0.45, 0.02, 0, 0.42, 0).rbox(M.marble, 0.7, 0.03, 0.48, 0.01, 0, 0.825, 0).solid(-0.3, -0.23, 0.3, 0.23, 0.85);
@@ -902,9 +874,9 @@ curtainFor(x, z) {
     this.rbox(M.black, 0.02, 0.4, 0.44, 0.006, 15.295, 0.42, 8.1); this.cyl(M.steel, 0.01, 0.01, 0.42, 15.27, 0.68, 8.1, 8, Math.PI / 2);
     for (let i = 0; i < 4; i++) this.cyl(M.dark, 0.02, 0.022, 0.02, 15.292, 0.82, 7.92 + i * 0.12, 10, 0, Math.PI / 2);
     for (const [dx, dz] of [[-0.12, -0.12], [0.12, -0.12], [-0.12, 0.12], [0.12, 0.12]]) {
-      this.cyl(M.steel, 0.05, 0.055, 0.012, 15.62 + dx, 0.945, 8.1 + dz, 14);
-      const t = new THREE.TorusGeometry(0.075, 0.006, 5, 16); t.rotateX(Math.PI / 2); t.translate(15.62 + dx, 0.955, 8.1 + dz); this.push(M.black, t);
-      this.box(M.black, 0.17, 0.008, 0.012, 15.62 + dx, 0.958, 8.1 + dz); this.box(M.black, 0.012, 0.008, 0.17, 15.62 + dx, 0.958, 8.1 + dz);
+      this.cyl(M.steel, 0.062, 0.07, 0.006, 15.62 + dx, 0.943, 8.1 + dz, 22); this.cyl(M.steel, 0.04, 0.044, 0.012, 15.62 + dx, 0.952, 8.1 + dz, 20); this.cyl(M.dark, 0.036, 0.04, 0.006, 15.62 + dx, 0.961, 8.1 + dz, 20);
+      const t = new THREE.TorusGeometry(0.104, 0.0045, 6, 26); t.rotateX(Math.PI / 2); t.translate(15.62 + dx, 0.973, 8.1 + dz); this.push(M.black, t);
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, c = Math.cos(a), sn = Math.sin(a), b = new RoundedBoxGeometry(0.066, 0.008, 0.007, 1, 0.002); b.rotateY(-a); b.translate(15.62 + dx + c * 0.074, 0.982, 8.1 + dz + sn * 0.074); this.push(M.black, b); this.cyl(M.black, 0.005, 0.006, 0.04, 15.62 + dx + c * 0.104, 0.96, 8.1 + dz + sn * 0.104, 6); }
     }
     this.rbox(M.steel, 0.5, 0.08, 0.62, 0.012, 15.66, 1.72, 8.1); this.rbox(M.steel, 0.3, 0.5, 0.3, 0.012, 15.76, 2.0, 8.1);
     this.spots.kettle = { id: 'kettle', x: 15.02, z: 8.38, face: Math.PI / 2, room: 'kitchen', label: 'الغاز' };
@@ -964,7 +936,7 @@ curtainFor(x, z) {
     const lantern = flatMat(0xfff1c8, { emissive: 0xffd58a, emissiveIntensity: 0.9, rough: 0.4 });
     this.rbox(M.cream, 6.3, 0.07, 0.32, 0.02, 19.05, 1.93, -0.03); this.rbox(M.cream, 6.3, 0.07, 0.32, 0.02, 19.05, 1.93, 12.03);
     this.rbox(M.cream, 0.32, 0.07, 4.8, 0.02, 22.03, 1.93, 2.45); this.rbox(M.cream, 0.32, 0.07, 4.8, 0.02, 22.03, 1.93, 9.55);
-    for (const pz of [4.86, 7.14]) { this.box(M.stone, 0.36, 2.15, 0.36, 22.03, 1.075, pz); this.rbox(M.cream, 0.46, 0.08, 0.46, 0.025, 22.03, 2.19, pz); this.sph(lantern, 0.1, 22.03, 2.33, pz); }
+    for (const pz of [4.86, 7.14]) { this.box(M.stone, 0.36, 2.15, 0.36, 22.03, 1.075, pz); this.rbox(M.cream, 0.46, 0.08, 0.46, 0.025, 22.03, 2.19, pz); this.sph(lantern, 0.1, 22.03, 2.33, pz); this.glows.push({ p: [22.03, 2.33, pz], c: 0xffc47a, r: 0.9, k: { night: 1.1, evening: 0.7 } }); }
     // the two leaves hang on their piers and swing into the yard
     this.gate = { leaves: [], k: 0, target: 0 };
     for (const [hz, dir] of [[5.04, 1], [6.96, -1]]) {
@@ -988,7 +960,7 @@ curtainFor(x, z) {
     this.spots.gate = { id: 'gate', x: 21.3, z: 6.0, face: Math.PI / 2, room: 'yard', label: 'بوابة الدار' };
     // front step
     this.rbox(M.marble, 0.6, 0.06, 1.4, 0.015, 16.35, 0.03, 5.5); this.rbox(flatMat(0x6b3a22, { rough: 1 }), 0.4, 0.012, 0.7, 0.005, 16.36, 0.066, 5.5);
-    this.rbox(M.dark, 0.09, 0.2, 0.09, 0.02, 16.16, 2.05, 4.7); this.sph(lantern, 0.06, 16.18, 2.0, 4.7);
+    this.rbox(M.dark, 0.09, 0.2, 0.09, 0.02, 16.16, 2.05, 4.7); this.sph(lantern, 0.06, 16.18, 2.0, 4.7); this.glows.push({ p: [16.2, 2.0, 4.7], c: 0xffc47a, r: 0.7, k: { night: 1.0, evening: 0.6 } });
     // the family car (live: it gets washed)
     const fam = makeCar('sedan', { color: 0xf4f4f2, low: this.low, plate: '12-34567' });
     fam.group.position.set(19.3, 0, 3.35); fam.setClean(0); this.live(fam.group);
@@ -1066,7 +1038,8 @@ curtainFor(x, z) {
 
   // ---------- time of day ----------
   setTime(tod) {
-    this.tod = tod;
+    this.tod = tod; this.lampK = { day: 0.26, morning: 0.32, evening: 0.5, night: 1 }[tod];      // (a lamp that fills a room at night hardly shows at noon)
+    for (const d of Object.values(this.devices)) if (d.type === 'light') d.set(d.on);
     const T = SKIES[tod], real = !!(this.gi && this.gi.ready), d = new THREE.Vector3(...T.sun).normalize();
     if (this.sun.target) this.sun.position.copy(this.sun.target.position).addScaledVector(d, 90); else this.sun.position.copy(d);
     this.sun.color.copy(T.sunC); this.sun.intensity = T.sunI;
@@ -1267,33 +1240,6 @@ curtainFor(x, z) {
     if (actors[0]) { this.cullT = (this.cullT || 0) - dt; if (this.cullT <= 0) { this.cullT = 0.3; this.cullLights(actors[0].x, actors[0].z); } }
     const G = this.gate;
     if (G) { G.k += (G.target - G.k) * Math.min(1, dt * 3.2); for (const l of G.leaves) l.g.rotation.y = -l.dir * 1.42 * G.k; }
-    for (const d of this.doors) {
-      let near = false, who = null;
-      if (d.auto && !d.locked) {
-        // someone close (a little further once it is already open, so it does not flap), or the camera looking through it
-        for (const a of actors) {
-          const dx = a.x - d.x, dz = a.z - d.z, perp = Math.abs(d.alongX ? dz : dx), along = Math.abs(d.alongX ? dx : dz);
-          if (d.target) { if (dx * dx + dz * dz < 2.1 * 2.1) { near = true; break; } continue; }
-          // shut: it opens for whoever walks up to it (not for someone passing along the wall), sooner the faster they come
-          const L = a.doorWas || (a.doorWas = {}), was = L[d.id]; L[d.id] = perp;
-          const v = was == null ? 0 : (was - perp) / Math.max(dt, 1e-3);
-          if (along < d.width / 2 + 0.1 && (perp < 0.5 || (v > 0.15 && perp < Math.min(1.5, 0.62 + 0.32 * v)))) { near = true; who = a; a.doorV = v; break; }
-        }
-        if (!near && view) {
-          const [ax, az, bx, bz] = view, pa = d.alongX ? az - d.z : ax - d.x, pb = d.alongX ? bz - d.z : bx - d.x;
-          if (pa * pb < 0) { const t = pa / (pa - pb), along = d.alongX ? ax + (bx - ax) * t - d.x : az + (bz - az) * t - d.z; near = Math.abs(along) < d.width / 2 + 0.25; }
-        }
-      }
-      if (near) { d.hold = 2.4; if (d.target === 0) { d.wait = who ? 0.12 : 0; d.press = 1; d.push = who ? Math.min(2.5, who.doorV || 0) : 0; if (this.onDoor) this.onDoor(d, true, who); } d.target = 1; } else if (d.hold > 0) d.hold -= dt; else { if (d.target === 1 && this.onDoor) this.onDoor(d, false); d.target = 0; }
-      // a leaf with weight: it gathers speed, swings, and comes to rest without a jolt (no overshoot, no shiver at the ends)
-      // (the lever goes down under the hand first, then the leaf comes)
-      if (d.wait > 0) { d.wait -= dt; d.lever.rotation.z = -d.hinge * 0.5 * Math.min(1, (0.12 - d.wait) / 0.08); continue; }
-      if (d.press > 0) { d.press = Math.max(0, d.press - dt * 3.5); d.lever.rotation.z = -d.hinge * 0.5 * Math.min(1, d.press * 1.6); }
-      const k = d.target ? 30 + 16 * (d.push || 0) : 26, acc = (d.target - d.open) * k - (d.vel || 0) * 2 * Math.sqrt(k) * 0.96;      // (pushed harder by someone in a hurry)
-      d.vel = (d.vel || 0) + acc * Math.min(dt, 0.05);
-      d.open = Math.max(0, Math.min(1, d.open + d.vel * Math.min(dt, 0.05)));
-      if ((d.open === 0 && d.vel < 0) || (d.open === 1 && d.vel > 0)) d.vel = 0;
-      d.pivot.rotation.y = d.base + d.open * 1.65 * d.swing;
-    }
+    this.doorman.update(dt, actors, view);
   }
 }

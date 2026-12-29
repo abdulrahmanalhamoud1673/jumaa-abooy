@@ -6,6 +6,7 @@ import { Particles } from './fx.js';
 import { sfx } from './audio.js';
 import * as P from './props.js';
 import { texMat } from './assets.js';
+import { U } from './light.js';
 import { ACT, FX_SECS } from './actions.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -18,11 +19,20 @@ const T1 = V(0, 0, 0), T2 = V(0, 0, 0), HX = V(0, 0, 0), HY = V(0, 0, 0), HZ = V
 
 export { FX_SECS };
 
+const FLAME = { uT: { value: 0 }, tN: U.giNoise };
+const flameMat = (n, k, uK) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { ...FLAME, uK, uN: { value: n }, uS: { value: k } },
+  vertexShader: 'varying vec2 vQ; uniform float uT, uK; void main() { vQ = uv; vec3 p = position; p.xz *= 1.0 + 0.06 * sin( uT * 19.0 + uv.x * 44.0 ) * uv.y; p.y *= 0.35 + 0.65 * uK; gl_Position = projectionMatrix * modelViewMatrix * vec4( p, 1.0 ); }',
+  fragmentShader: `varying vec2 vQ; uniform sampler2D tN; uniform float uT, uK, uN, uS;
+    void main() { float a = vQ.x * uN, c = abs( fract( a ) - 0.5 ) * 2.0, id = floor( a ), n = texture2D( tN, vec2( vQ.x * 1.7, vQ.y * 0.22 - uT * 0.85 ) ).b, f = texture2D( tN, vec2( id * 0.137, uT * 0.31 ) ).b;
+      float h = ( 0.62 + 0.5 * f ) * ( 1.0 - c * c * 0.55 ), y = vQ.y / h, w = 1.0 - c, e = smoothstep( 1.0, 0.45, y + ( n - 0.5 ) * 0.7 ) * smoothstep( 0.0, 0.34, w );
+      vec3 col = mix( vec3( 0.10, 0.30, 1.0 ), vec3( 0.36, 0.72, 1.0 ), smoothstep( 0.15, 0.75, y ) ) + vec3( 1.0, 0.45, 0.10 ) * smoothstep( 0.62, 0.95, y ) * smoothstep( 0.62, 0.8, f ) * 0.9; col += vec3( 0.5, 0.8, 1.0 ) * smoothstep( 0.22, 0.0, y ) * 0.5;
+      gl_FragColor = vec4( col * e * uS * uK, 1.0 ); }` });
+
 export class Stations {
   constructor(game) {
     this.g = game; this.scene = game.scene; this.w = game.world;
     this.root = new THREE.Group(); this.scene.add(this.root);
-    this.fx = new Particles(this.scene);
+    this.fx = new Particles(this.scene); this.fx.onWet = (x, z) => { const a = this.g.app.air; if (a) a.wet(x + (Math.random() - 0.5) * 0.06, z + (Math.random() - 0.5) * 0.06, 0.1 + Math.random() * 0.12, 0.28); };
     this.tweens = []; this.t = 0; this.cur = null; this.stay = null;
     this.cooler(); this.stove(); this.chopBoard(); this.kitchenSink(); this.bath(); this.washer(); this.clothesLine(); this.bins(); this.yardTap();
     this.carKit(); this.sweeping(); this.plants(); this.desks(); this.fridge(); this.table(); this.bedMess(); this.misc();
@@ -62,14 +72,18 @@ export class Stations {
   setBottle(v) { const c = this.C; c.level = v; c.water.scale.y = Math.max(0.05, v); c.water.position.y = 1.11 + 0.15 * Math.max(0.05, v); }
 
   stove() {
-    const flame = this.add(new THREE.Group(), 15.5, 0.948, 8.22);
-    const fm = new THREE.MeshStandardMaterial({ color: 0x1a3cff, emissive: 0x3a7dff, emissiveIntensity: 3, transparent: true, opacity: 0.85 });
-    for (let i = 0; i < 10; i++) flame.add(P.mesh(new THREE.ConeGeometry(0.011, 0.04, 5), fm, Math.cos(i / 10 * 6.283) * 0.055, 0.02, Math.sin(i / 10 * 6.283) * 0.055));
-    flame.children.forEach((c) => { c.castShadow = false; }); flame.visible = false;
-    const kettle = this.add(P.kettle(), 15.5, 0.957, 8.22, -Math.PI / 2), dallah = this.add(P.dallah(), 15.5, 0.957, 8.22, -Math.PI / 2);
+    const burner = (x, z, low) => {
+      const f = this.add(new THREE.Group(), x, 0.955, z), uK = { value: 0 };
+    const ring = (r0, r1, h, n, k) => { const g = new THREE.CylinderGeometry(r1, r0, h, 60, 6, true); g.translate(0, h / 2, 0); const m = new THREE.Mesh(g, flameMat(n, k, uK)); m.renderOrder = 6; m.castShadow = false; f.add(m); return m; };
+      if (low) { ring(0.042, 0.066, 0.022, 20, 1); ring(0.041, 0.055, 0.015, 20, 0.8); } else { ring(0.043, 0.098, 0.044, 20, 1.15); ring(0.042, 0.078, 0.034, 20, 1); ring(0.041, 0.06, 0.02, 20, 0.8); }
+      f.visible = false; f.glow = 0; f.uK = uK; return f;
+    };
+    const flame = burner(15.5, 8.22); this.simmer = burner(15.5, 7.98, true);      // (the second one is mom's pot, always just simmering)
+    const fl = this.flameLight = new THREE.PointLight(0x5f8cff, 0, 1.2, 1.8); fl.position.set(15.42, 1.03, 8.22); fl.visible = false; this.scene.add(fl); this.w.points.push(fl);
+    const kettle = this.add(P.kettle(), 15.5, 0.987, 8.22, -Math.PI / 2), dallah = this.add(P.dallah(), 15.5, 0.987, 8.22, -Math.PI / 2);
     dallah.visible = false;
     const tray = this.add(new THREE.Group(), 15.52, TOP + 0.004, 8.68); tray.visible = false;
-    this.K = { flame, kettle, dallah, tray, home: V(15.5, 0.957, 8.22), glasses: [] };
+    this.K = { flame, kettle, dallah, tray, home: V(15.5, 0.987, 8.22), glasses: [] };
     // mansaf waits by the stove on Fridays
     this.mansaf = this.add(P.mansaf(), 15.58, TOP + 0.004, 9.5); this.mansaf.visible = false;
   }
@@ -407,11 +421,15 @@ export class Stations {
   update(dt, viewH, fov) {
     this.t += dt;
     for (const tw of [...this.tweens]) { tw.t += dt; const k = Math.min(1, tw.t / tw.dur); tw.fn(k); if (k >= 1) { this.tweens = this.tweens.filter((q) => q !== tw); tw.done && tw.done(); } }
-    this.fx.update(dt, viewH, fov);
+    { const p = this.g.player, r = p && this.w.roomAt(p.x, p.z), lamp = r && this.w.devices['light_' + r]; this.fx.update(dt, viewH, fov, Math.max({ day: 1, morning: 0.95, evening: 0.78 }[this.w.tod] || 0.24, lamp && lamp.on ? 0.82 : 0)); }
+    if (this.simmer.visible && (this.simT = (this.simT || 0) - dt) <= 0) { this.simT = 0.17; const a = Math.random() * 6.28; this.fx.emit('steam', { x: 15.5 + Math.cos(a) * 0.05, y: 1.13, z: 7.98 + Math.sin(a) * 0.05 }, { x: 0.02, y: 0.3, z: 0 }, 0.09, 0.5); }
     // laundry sways
     for (const s of this.L.slots) if (s.m) { s.m.rotation.x = Math.sin(this.t * 1.3 + s.x * 2) * 0.09; s.m.rotation.z = Math.sin(this.t * 0.9 + s.x) * 0.03; }
     const K = this.K;
-    if (K.flame.visible) K.flame.children.forEach((c, i) => { c.scale.y = 0.8 + Math.sin(this.t * 30 + i * 2) * 0.3; });
+    { const F = K.flame, s2 = this.simmer, mk = this.g.mom && this.g.mom.K; FLAME.uT.value = this.t;
+      if ((this.gasT = (this.gasT || 0) - dt) <= 0) { this.gasT = 0.7; this.noGas = (this.g.tasks || []).some((t) => !t.done && t.steps.some((s) => s.pick === 'gasEmpty')); }
+      s2.visible = !!(mk && mk.pot.visible && !this.noGas); for (const f of [F, s2]) { const on = f.visible ? 1 : 0; f.glow += (on - f.glow) * Math.min(1, dt * (on ? 14 : 30)); f.uK.value = f.glow; }
+      this.flameLight.intensity = F.glow * (0.07 + 0.012 * Math.sin(this.t * 23) + 0.008 * Math.sin(this.t * 41)); }
     // washer
     const W = this.W; W.door.rotation.y += ((W.open ? -1.9 : 0) - W.door.rotation.y) * Math.min(1, dt * 8);
     W.swirl.visible = W.on > 0; W.led.material.emissiveIntensity = W.on > 0 ? 3 : 0;

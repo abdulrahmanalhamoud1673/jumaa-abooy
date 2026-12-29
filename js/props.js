@@ -351,7 +351,7 @@ const BUILD = {
   plate() { return plate(true); },
   vase() { const g = group(); for (let i = 0; i < 7; i++) { const m = mesh(new THREE.TetrahedronGeometry(0.04 + Math.random() * 0.045), mat(0x2c6b8f, { rough: 0.2 }), Math.cos(i) * 0.13, 0.03, Math.sin(i * 1.7) * 0.13); m.rotation.set(i, i * 2, i * 3); g.add(m); } return g; },
   juice: () => spill(0xe07b1a, true), teaspill: () => spill(0x7a3410, false),
-  waterspill: () => spill(0xa9d8f5, false, 0.45), coffeespill: () => spill(0x2e1b0e, false), labanspill: () => spill(0xf6f4ee, false, 0.95),
+  waterspill: () => spill(0xc9dde6, false, 0.14), coffeespill: () => spill(0x2e1b0e, false, 0.92), labanspill: () => spill(0xf6f4ee, false, 0.95),
   kunafaspill: () => splat(0xd98a2b, [0xe8a23a, 0xc7711f, 0x6a8f3a]), mansafspill: () => splat(0xf1ecdc, [0x6a3c1e, 0x7a4a26, 0xf7f3e6, 0xf7f3e6]),
 };
 // food on the floor: a smear with lumps of what it was
@@ -361,10 +361,26 @@ function splat(color, lumps) {
   return g;
 }
 export function rag() { return mesh(new RoundedBoxGeometry(0.17, 0.018, 0.13, 1, 0.008), clothMat(0xe8c93a)); }
+// What was in the glass, on the floor: blobs that ran together and drops thrown clear of them, thin and light at the
+// lip, deep in the middle, with a rounded edge that catches the light. One picture per drink.
+const POOLS = new Map(), POOL = 0.84;
+function poolMat(color, opacity) {
+  const key = color + '/' + opacity; let M = POOLS.get(key); if (M) return M;
+  const N = 224, H = new Float32Array(N * N), B = [[0, 0, 0.17]]; let sd = color % 977 + 5; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let i = 0; i < 7; i++) { const a = i * 0.9 + r() * 0.5, q = 0.09 + r() * 0.1; B.push([Math.cos(a) * q, Math.sin(a) * q, 0.07 + r() * 0.05]); }
+  for (let i = 0; i < 15; i++) { const a = r() * 6.283, q = 0.25 + r() * 0.13; B.push([Math.cos(a) * q, Math.sin(a) * q, 0.007 + r() * r() * 0.022]); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const px = (x / (N - 1) - 0.5) * POOL, py = (y / (N - 1) - 0.5) * POOL; let f = 0; for (const b of B) { const dx = px - b[0], dy = py - b[1]; f += Math.exp(-(dx * dx + dy * dy) / (b[2] * b[2]) * 0.8); } H[y * N + x] = f; }
+  const cv = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; }, c1 = cv(), c2 = cv(), g1 = c1.getContext('2d'), g2 = c2.getContext('2d'), I = g1.createImageData(N, N), J = g2.createImageData(N, N), C = new THREE.Color(color), cr = [C.r, C.g, C.b], st = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, lip = (x, y) => Math.sqrt(st(0.40, 0.72, H[Math.min(N - 1, Math.max(0, y)) * N + Math.min(N - 1, Math.max(0, x))]));
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const o = (y * N + x) * 4, f = H[y * N + x], a = st(0.40, 0.46, f), deep = st(0.45, 1.5, f), nx = (lip(x - 1, y) - lip(x + 1, y)) * 2.4, ny = (lip(x, y - 1) - lip(x, y + 1)) * 2.4, l = 1 / Math.hypot(nx, ny, 1);
+    for (let k = 0; k < 3; k++) I.data[o + k] = 255 * Math.pow(Math.min(1, cr[k] * (1.45 - 0.6 * deep)), 1 / 2.2); I.data[o + 3] = 255 * a * opacity * (0.6 + 0.4 * deep);
+    J.data[o] = 127.5 + 127.5 * nx * l; J.data[o + 1] = 127.5 - 127.5 * ny * l; J.data[o + 2] = 127.5 + 127.5 * l; J.data[o + 3] = 255;
+  }
+  g1.putImageData(I, 0, 0); g2.putImageData(J, 0, 0); const map = new THREE.CanvasTexture(c1), nm = new THREE.CanvasTexture(c2); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = nm.anisotropy = 4;
+  M = new THREE.MeshStandardMaterial({ map, normalMap: nm, roughness: 0.05, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }); M.defines.NOWET = ''; POOLS.set(key, M); return M;
+}
 function spill(color, cup, opacity = 0.82) {
-  const s = new THREE.Shape();
-  for (let i = 0; i <= 18; i++) { const a = i / 18 * Math.PI * 2, r = 0.24 + Math.sin(i * 2.3) * 0.07 + Math.cos(i * 1.3) * 0.05; if (i) s.lineTo(Math.cos(a) * r, Math.sin(a) * r); else s.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
-  const m = mesh(new THREE.ShapeGeometry(s), new THREE.MeshStandardMaterial({ color, roughness: 0.08, transparent: true, opacity }), 0, 0.009, 0); m.rotation.x = -Math.PI / 2; m.castShadow = false;
+  const m = mesh(new THREE.PlaneGeometry(POOL, POOL), poolMat(color, opacity), 0, 0.017, 0); m.rotation.x = -Math.PI / 2; m.castShadow = false;
   const g = group(m);
   if (cup) { const c = lathe([[0, 0], [0.028, 0], [0.034, 0.1], [0.032, 0.1]], MAT.glass, 12); c.rotation.z = 1.45; c.position.set(0.2, 0.03, 0.1); g.add(c); }
   return g;

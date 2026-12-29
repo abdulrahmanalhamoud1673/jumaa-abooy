@@ -180,7 +180,7 @@ function interior(kind) {
 }
 
 function materials(w) {
-  const M = { low: w.low };
+  const M = { low: w.low, world: w };
   M.asphalt = std({ map: ctex(256, 256, (g, W, H) => { speckle(g, W, H, '#4a4a4c', 9000, ['#3d3d3f', '#58585a', '#444446', '#626264', '#525254']); g.globalAlpha = 0.07; g.fillStyle = '#222'; for (let i = 0; i < 9; i++) { g.beginPath(); g.ellipse(Math.random() * W, Math.random() * H, 20 + Math.random() * 40, 8 + Math.random() * 20, Math.random() * 3, 0, 7); g.fill(); } g.globalAlpha = 1; }), roughness: 0.95 }, 6);
   M.pave = texMat('pavers', { size: 1.5, color: 0xd6d0c6 });
   M.paveRed = texMat('pavers', { size: 1.5, color: 0xc89880 });
@@ -205,17 +205,50 @@ function materials(w) {
   M.rock = flatMat(0xa89c88, { rough: 1 }); M.rubber = flatMat(0x18181a, { rough: 0.9 });
   M.terracotta = flatMat(0xb5633c, { rough: 0.9 }); M.wood = flatMat(0x8a6a45, { rough: 0.9 }); M.plastic = flatMat(0xf2f2ee, { rough: 0.5 }); M.plasticRed = flatMat(0xc23a2c, { rough: 0.5 });
   M.domeMat = std({ color: 0x3f8a72, roughness: 0.35, metalness: 0.35 }); M.gold = flatMat(0xd4b25a, { rough: 0.3, metal: 0.9 });
-  // glass: curtains behind it (cream, white, rose, grey-blue) or blinds; a lit window glows through its curtains
+  // four rooms seen from a window, painted flat: a sitting room, a kitchen, a bedroom, a room full of books
+  const rooms = ctex(512, 512, (g) => {
+    const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    const room = (ox, oy, wall, draw) => { g.save(); g.beginPath(); g.rect(ox, oy, 256, 256); g.clip(); g.translate(ox, oy); R(wall, 0, 0, 256, 256); draw(); R('#8a7560', 0, 246, 256, 10); R('rgba(255,255,255,.5)', 0, 0, 256, 7); g.restore(); };
+    room(0, 0, '#d9c6a2', () => { for (const [x, y, w, h] of [[60, 50, 40, 30], [112, 38, 56, 44], [180, 52, 34, 28]]) { R('#6b4526', x - 4, y - 4, w + 8, h + 8); R('#c9b48c', x, y, w, h); R('#7d8f8a', x + 6, y + 8, w - 12, h - 16); } R('#7c1f22', 40, 158, 176, 60); R('#8f2a2c', 30, 176, 26, 52); R('#8f2a2c', 200, 176, 26, 52); for (const x of [62, 116, 166]) R('#a13a38', x, 164, 44, 30); R('#3a2415', 40, 226, 176, 12); R('#c9a45a', 18, 120, 10, 110); R('#fff0c8', 4, 92, 38, 32); });
+    room(256, 0, '#e7e2d2', () => { g.strokeStyle = 'rgba(0,0,0,.12)'; for (let x = 0; x < 256; x += 16) { g.beginPath(); g.moveTo(x, 104); g.lineTo(x, 160); g.stroke(); } for (let y = 104; y < 160; y += 14) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); } R('#a9713f', 0, 34, 186, 66); R('#a9713f', 0, 166, 186, 82); for (let i = 0; i < 4; i++) { g.strokeStyle = '#6f4523'; g.strokeRect(4 + i * 46, 38, 40, 58); g.strokeRect(4 + i * 46, 174, 40, 70); } R('#d9d3c4', 0, 158, 190, 9); R('#f2f2ee', 196, 60, 54, 190); R('#c9c9c4', 196, 124, 54, 3); R('#3a3d40', 70, 134, 34, 24); R('#cc3b2d', 24, 142, 12, 16); });
+    room(0, 256, '#b9cbd4', () => { R('#7a4c2a', 10, 40, 82, 210); g.strokeStyle = '#4d2e18'; g.strokeRect(12, 44, 38, 200); g.strokeRect(52, 44, 38, 200); R('#5d3a22', 120, 120, 122, 60); R('#e8e4da', 112, 176, 140, 34); R('#5f7fb0', 112, 198, 140, 46); R('#f7f4ec', 126, 162, 44, 20); R('#f7f4ec', 190, 162, 44, 20); R('#6b4526', 156, 44, 52, 40); R('#d6b98a', 160, 48, 44, 32); });
+    room(256, 256, '#e2d4ba', () => { R('#6b4526', 24, 30, 208, 220); const C = ['#8a2f2a', '#2f5a8a', '#3f7a4a', '#c79a3a', '#5b4a7a', '#d8d0bc', '#274050']; let s = 5; for (let j = 0; j < 5; j++) { R('#3a2415', 32, 38 + j * 42, 192, 36); let x = 34; while (x < 216) { s = (s * 137 + 11) % 997; const w = 5 + s % 8, h = 22 + s % 12; if (s % 9) R(C[s % 7], x, 74 + j * 42 - h, w, h); x += w + 1; } } });
+  }, { wrap: false });
+  const roomK = M.roomK = { value: new THREE.Vector3(0.16, 0.16, 0.17) };
+  // what stands behind a pane: the ray goes on into the room and stops at a wall, the floor or the ceiling
+  const behind = (m) => {
+    m.onBeforeCompile = (sh) => {
+      lightPatch(sh); sh.uniforms.tRoom = { value: rooms }; sh.uniforms.uRoomK = roomK;
+      sh.fragmentShader = 'uniform sampler2D tRoom; uniform vec3 uRoomK;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+        vec4 cu = texture2D( map, vMapUv ); vec3 rmE = vec3( 0.0 );
+        {
+          vec3 P = giWorld( -vViewPosition ), N = normalize( ( vec4( normalize( vNormal ), 0.0 ) * viewMatrix ).xyz ), X = normalize( cross( vec3( 0.0, 1.0, 0.0 ), N ) ), px = dFdx( P ), py = dFdy( P );
+          vec2 ux = vec2( dFdx( vMapUv.x ), dFdy( vMapUv.x ) ), uy = vec2( dFdx( vMapUv.y ), dFdy( vMapUv.y ) ), ax = vec2( dot( px, X ), dot( py, X ) ), ay = vec2( px.y, py.y );
+          float W = clamp( length( ax ) / max( length( ux ), 1e-6 ), 0.4, 6.0 ), H = clamp( length( ay ) / max( length( uy ), 1e-6 ), 0.4, 6.0 ), sx = dot( ax, ux ) < 0.0 ? -1.0 : 1.0;
+          vec2 q = vec2( ( vMapUv.x - 0.5 ) * W * sx, ( vMapUv.y - 0.5 ) * H ); vec3 c = P - X * q.x - vec3( 0.0, q.y, 0.0 ); float id = fract( sin( dot( floor( c * 1.3 + 0.5 ), vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 );
+          vec3 e = normalize( P - cameraPosition ), d = vec3( dot( e, X ), e.y, max( -dot( e, N ), 0.02 ) ), o = vec3( q, 0.0 ); float hw = W * 0.5 + 0.55 + id * 0.5, fl = -H * 0.5 - 0.85, ce = H * 0.5 + 0.5, D = 2.6 + id * 1.4;
+          float tx = ( ( d.x > 0.0 ? hw : -hw ) - o.x ) / ( abs( d.x ) < 1e-4 ? 1e-4 : d.x ), ty = ( ( d.y > 0.0 ? ce : fl ) - o.y ) / ( abs( d.y ) < 1e-4 ? 1e-4 : d.y ), tz = D / d.z, t = min( tz, min( tx, ty ) ); vec3 h = o + d * t, k = vec3( 0.80, 0.70, 0.54 ) + ( fract( id * vec3( 7.0, 13.0, 19.0 ) ) - 0.5 ) * 0.2;
+          if ( t == tz ) { vec2 r = vec2( ( h.x + hw ) / ( 2.0 * hw ), ( h.y - fl ) / ( ce - fl ) ) * 0.49 + 0.005; r += vec2( step( 0.5, fract( id * 4.0 ) ), step( 0.5, id ) ) * 0.5; k = texture2D( tRoom, r ).rgb; k *= k; }
+          else if ( t == ty ) k = d.y > 0.0 ? vec3( 0.86, 0.84, 0.78 ) : mix( vec3( 0.36, 0.25, 0.17 ), vec3( 0.42, 0.12, 0.10 ), step( abs( h.x ), hw * 0.6 ) * step( abs( h.z - D * 0.5 ), D * 0.28 ) );
+          vec3 lp = vec3( 0.0, ce - 0.25, D * 0.55 ); float dl = length( h - lp ), on = max( emissive.r, max( emissive.g, emissive.b ) );
+          // by day the window is what lights it, after dark its own lamp, or only the television
+          rmE = k * ( uRoomK * mix( 1.7, 0.45, clamp( h.z / D, 0.0, 1.0 ) ) + ( id > 0.72 ? vec3( 0.25, 0.42, 0.9 ) * on * ( 0.55 + 0.45 * sin( giTime * 7.0 + id * 90.0 ) * sin( giTime * 2.3 ) ) : emissive ) * 1.5 / ( 0.35 + dl * dl * 0.55 ) );
+          rmE += on * ( id > 0.72 ? 0.0 : 1.0 ) * emissive * smoothstep( 0.2, 0.0, length( cross( d, lp - o ) ) ) * step( 0.0, dot( d, lp - o ) ) * 1.6;
+        }
+        diffuseColor.rgb *= cu.rgb * cu.a; rmE = mix( rmE, cu.rgb * emissive * 0.30, cu.a );`)
+        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = rmE;').replace('void main() {', 'uniform float giTime;\nvoid main() {');
+    };
+    m.customProgramCacheKey = () => 'room'; return m;
+  };
+  // glass: curtains behind it (cream, white, rose, grey-blue), and between them the room; a lit window glows through its curtains
   const curtain = (col, sheer) => ctex(64, 64, (g, W, H) => {
-    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#3a4652'); gr.addColorStop(1, '#25303a'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.fillStyle = sheer; g.globalAlpha = 0.35; g.fillRect(14, 0, 36, H); g.globalAlpha = 1;
-    g.fillStyle = col; g.fillRect(0, 0, 15, H); g.fillRect(49, 0, 15, H);
-    g.fillStyle = 'rgba(0,0,0,0.13)'; for (const x of [4, 9, 53, 58]) g.fillRect(x, 0, 2, H);
-    g.fillStyle = 'rgba(255,255,255,0.10)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(26, 0); g.lineTo(0, 30); g.fill();
+    g.clearRect(0, 0, W, H); g.fillStyle = sheer; g.globalAlpha = 0.16; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+    // two curtains, drawn in folds and caught at the sides
+    for (const s of [0, 1]) for (let x = 0; x < 19; x++) { const f = 0.8 + 0.2 * Math.sin(x * 1.35), X = s ? W - 1 - x : x; g.fillStyle = col; g.fillRect(X, 0, 1, H * (x < 13 ? 1 : 0.42 - (x - 13) * 0.05)); g.fillStyle = `rgba(0,0,0,${(0.42 * (1 - f)).toFixed(3)})`; g.fillRect(X, 0, 1, H); }
   }, { wrap: false });
   const cur = [['#d8cab0', '#efe8da'], ['#ecebe5', '#f5f5f2'], ['#c4a196', '#e8d8d0'], ['#9eabb8', '#dfe5ea'], ['#b59f78', '#e9e0cc']].map(([a, b]) => curtain(a, b));
-  M.glass = cur.map((t) => std({ map: t, roughness: 0.1, metalness: 0.35 }));
-  M.glassLit = cur.map((t, i) => { const m = std({ map: t, emissiveMap: t, emissive: i === 3 ? 0xcfdcff : 0xffd29a, emissiveIntensity: 0, roughness: 0.1, metalness: 0.3 }); m.userData.night = 1.25; return m; });
+  M.glass = cur.map((t) => behind(std({ map: t, emissive: 0x000000, roughness: 0.1, metalness: 0.2 })));
+  M.glassLit = cur.map((t, i) => { const m = behind(std({ map: t, emissive: i === 3 ? 0xcfdcff : 0xffc27c, emissiveIntensity: 0, roughness: 0.1, metalness: 0.2 })); m.userData.night = 0.5; return m; });
   M.stairLit = std({ color: 0x3a4550, emissive: 0xfff1d0, emissiveIntensity: 0, roughness: 0.2 }); M.stairLit.userData.night = 0.9;
   M.door = std({ color: 0x2b3238, roughness: 0.15, metalness: 0.5 });
   M.shutter = std({ map: ctex(32, 64, (g, W, H) => { g.fillStyle = '#d9cfb8'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(0,0,0,0.16)'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1); }), roughness: 0.6 });
@@ -342,6 +375,7 @@ function lampPost(K, M, x, z, dirs, h = 8.5, pools) {
     const ex = x + dx * 1.7, ez = z + dz * 1.7;
     K.bar(M.steel, x, z, ex, ez, 0.06, 0.06, h - 0.15); K.bar(M.steel, x + dx * 0.2, z + dz * 0.2, x + dx * 1.1, z + dz * 1.1, 0.04, 0.04, h - 0.45);
     K.box(M.dark, Math.abs(dx) ? 0.7 : 0.26, 0.1, Math.abs(dx) ? 0.26 : 0.7, ex, h - 0.18, ez); K.box(M.lampLens, Math.abs(dx) ? 0.6 : 0.2, 0.02, Math.abs(dx) ? 0.2 : 0.6, ex, h - 0.24, ez);
+    if (M.world) M.world.glows.push({ p: [ex, h - 0.3, ez], c: 0xffc070, r: 2.1, k: { night: 1.3 } });
     if (pools) { const g = new THREE.PlaneGeometry(13, 13); g.rotateX(-Math.PI / 2); pools.geo(M.pool, g, ex, ROAD_Y + 0.03 + Math.random() * 0.004, ez); }
   }
 }
@@ -408,6 +442,7 @@ function roofStuff(K, M, b, top) {
   // parapet
   K.box(wall, w, 1.0, 0.2, (x0 + x1) / 2, top + 0.5, z0 + 0.1); K.box(wall, w, 1.0, 0.2, (x0 + x1) / 2, top + 0.5, z1 - 0.1);
   K.box(wall, 0.2, 1.0, d - 0.4, x0 + 0.1, top + 0.5, (z0 + z1) / 2); K.box(wall, 0.2, 1.0, d - 0.4, x1 - 0.1, top + 0.5, (z0 + z1) / 2);
+  K.box(M.slab, w - 0.36, 0.04, d - 0.36, (x0 + x1) / 2, top + 0.02, (z0 + z1) / 2);
   K.box(M.trim, w + 0.1, 0.08, 0.3, (x0 + x1) / 2, top + 1.04, z0 + 0.1); K.box(M.trim, w + 0.1, 0.08, 0.3, (x0 + x1) / 2, top + 1.04, z1 - 0.1);
   // the stair head with its door, in a corner
   const sx = b.stairs === 'e' ? x1 - 2.0 : x0 + 2.0, sz = z0 + 2.0;
@@ -544,8 +579,8 @@ export function buildCity(w) {
   // our block: the villa next door, the empty plot, the flats to the west and the south
   add({ x0: -15.5, z0: -14.0, x1: -2.0, z1: -2.2, fl: 3, front: 'n', mat: M.stone[1] });                                         // NW1
   add({ x0: -16.0, z0: 0.8, x1: -3.4, z1: 11.4, fl: 4, front: 'w', mat: M.stone[0] });                                           // W1
-  add({ x0: -15.5, z0: 15.6, x1: 6.0, z1: 26.0, fl: 4, front: 's', mat: M.stone[3] });                                           // S1
-  add({ x0: 10.6, z0: 15.4, x1: 21.0, z1: 26.8, fl: 3, front: 'e', mat: M.stone[2], door: 1 });                                  // S2
+  add({ x0: -15.5, z0: 15.6, x1: 6.0, z1: 26.0, fl: 1, front: 's', mat: M.stone[3] });                                           // S1  (low, both of these: the sun comes over them and in at our south windows)
+  add({ x0: 10.6, z0: 15.4, x1: 21.0, z1: 26.8, fl: 1, front: 'e', mat: M.stone[2], door: 1, stairs: 'e' });                     // S2
   add({ x0: -15.5, z0: 30.5, x1: 4.0, z1: 40.6, fl: 3, front: 's', mat: M.stone[4] });                                           // S3
   add({ x0: 8.4, z0: 30.4, x1: 20.6, z1: 38.6, fl: 3, front: 'e', mat: M.stone[0], shops: { e: [['food', 0, 0.62], ['shut', 0.62, 1]], n: [['phone', 0.55, 1]] } });   // S4, the falafel corner
   // across the lane: the supermarket on the corner, the flats opposite the gate, the barber
@@ -635,6 +670,8 @@ export function buildCity(w) {
   // ---- walls between the plots that face us
   K.box(M.stone[1], 0.22, 1.9, 12.4, -1.1, 0.95, 6.0); K.box(M.trim, 0.3, 0.06, 12.5, -1.1, 1.93, 6.0);       // W1 and us
   K.box(M.stone[1], 22.2, 1.9, 0.22, 10.9, 0.95, 13.5); K.box(M.trim, 22.3, 0.06, 0.3, 10.9, 1.93, 13.5);     // the flats to the south and us
+  // bougainvillea and jasmine over it, where our south windows look out
+  for (const [x, y, r, k, n] of [[1.75, 1.85, 0.5, 'flower', 34], [2.7, 1.6, 0.4, 'hedge', 22], [3.5, 1.75, 0.46, 'flower', 28], [6.4, 1.9, 0.52, 'flower', 34], [7.3, 1.5, 0.36, 'hedge', 20], [8.4, 1.55, 0.36, 'flower', 24], [9.5, 1.85, 0.5, 'flower', 34], [12.8, 1.85, 0.5, 'flower', 30], [13.6, 1.5, 0.36, 'hedge', 20], [14.4, 1.75, 0.45, 'flower', 28]]) shrub(K, M, x, y, 13.34, r, k, n);
   K.bar(M.stone[2], 22.05, 13.6, 22.05, 28.4, 0.18, 1.4, 0.7); K.bar(M.rail, 22.05, 13.6, 22.05, 28.4, 0.02, 0.5, 1.65);    // S2 on the lane
   K.bar(M.stone[2], 31.05, -2.0, 31.05, 4.8, 0.18, 1.3, 0.65); K.bar(M.stone[2], 31.05, 6.2, 31.05, 8.2, 0.18, 1.3, 0.65); K.bar(M.stone[2], 31.05, 11.8, 31.05, 13.2, 0.18, 1.3, 0.65);   // E2's front wall, its gate, the car gate
   for (const [a, c] of [[-2.0, 4.8], [6.2, 8.2], [11.8, 13.2]]) { K.bar(M.trim, 31.05, a, 31.05, c, 0.24, 0.06, 1.33); K.bar(M.rail, 31.05, a, 31.05, c, 0.02, 0.5, 1.6); }
@@ -691,7 +728,7 @@ export function buildCity(w) {
   K.build(group, farG); P.build(group, farG);
   w.cityM = M; w.cityGroup = group; w.cityFarGroup = farG;
   // the shop signs again once the web font is here (the first drawing used whatever was at hand)
-  if (document.fonts && document.fonts.load) document.fonts.load(AR(60)).then(() => { for (const t of SIGNS) t.userData.redraw && t.userData.redraw(); }).catch(() => {});
+  if (document.fonts && document.fonts.load) document.fonts.load(AR(60)).then(() => { for (const t of SIGNS) t.userData.redraw && t.userData.redraw(); w.signsNew = true; }).catch(() => {});
 }
 const wall2 = (M) => M.stone[1];
 
@@ -842,7 +879,7 @@ export function cityTime(w, tod) {
   const k = tod === 'night' ? 1 : tod === 'evening' ? 0.3 : 0, M = w.cityM;
   if (M) {
     for (const m of M.night) m.emissiveIntensity = (m.userData.night || 1) * k;
-    M.pool.opacity = M.pool.userData.night * (tod === 'night' ? 1 : 0);
+    M.pool.opacity = M.pool.userData.night * (tod === 'night' ? 1 : 0); M.roomK.value.set(...{ day: [0.17, 0.17, 0.18], morning: [0.14, 0.13, 0.13], evening: [0.07, 0.055, 0.05], night: [0.0006, 0.0008, 0.0014] }[tod]);
     for (const m of M.glows) m.emissiveIntensity = tod === 'night' ? 1.0 : 0.55;
   }
   if (w.citySigns) for (const m of Object.values(w.citySigns)) if (m.userData.glow) m.emissiveIntensity = tod === 'night' ? 1.1 : m.userData.glow;

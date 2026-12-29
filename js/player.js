@@ -7,6 +7,7 @@ import { lerpAngle } from './char.js';
 import { H } from './world.js';
 import { shawarma } from './props.js';
 import { STAIR, ROOF_Y, stairY } from './roof.js';
+import { Eyes } from './eyes.js';
 
 const HOLD = { tea: 'tray', coffee: 'tray', cups: 'tray', kunafa: 'tray', mansaf: 'tray', laundry: 'basket', clothes: 'basket', wet: 'basket', water: 'cup', trash: 'bag', talabat: 'bag', shopbag: 'bag', labaneh: 'cup',  veg: 'bag', gasEmpty: 'cyl', gasFull: 'cylFull', slipper: 'side' };
 
@@ -42,7 +43,10 @@ export class Player {
       ? { idle: 'f_idle_neutral_01', walk: 'f_walk_neutral_01', run: 'f_run_neutral_01', sneak: 'm_walk_slow_01' }
       : { idle: 'm_idle_neutral_01', walk: 'm_walk_fast_01', run: 'm_run_neutral_01', sneak: 'm_walk_slow_01' };
     this.pose = null;
+    this.stride = 0; this.side = 0;
+    this.eyes = new Eyes(this); if (this.eyes.on) this.pitch = 0.05;
   }
+  get fp() { return this.eyes.on; }
   get x() { return this.char.pos.x; }
   get z() { return this.char.pos.z; }
   get room() { return this.game.world.roomAt(this.x, this.z); }
@@ -57,9 +61,10 @@ export class Player {
   update(dt) {
     const g = this.game, c = this.char, w = g.world;
     // camera look
-    const sens = input.touch ? 0.0042 : 0.0026;
+    const fp = this.eyes.on, sens = input.touch ? (fp ? 0.0044 : 0.0042) : fp ? 0.0023 : 0.0026;
     this.yaw -= input.lookX * sens;
-    this.pitch = Math.max(-0.35, Math.min(1.1, this.pitch + input.lookY * sens));
+    this.pitch = Math.max(fp ? -1.25 : -0.35, Math.min(fp ? 1.3 : 1.1, this.pitch + input.lookY * sens));
+    if (this.hide && this.hide.eye && fp) { const a = this.hide.look, d = Math.atan2(Math.sin(this.yaw - a), Math.cos(this.yaw - a)), m = this.hide.turn || 0.8; if (Math.abs(d) > m) this.yaw = a + Math.sign(d) * m; this.pitch = Math.max(-0.5, Math.min(0.5, this.pitch)); }
 
     let mx = 0, my = 0;
     const canMove = this.state === 'free' && !c.down;
@@ -84,11 +89,16 @@ export class Player {
       // stick is camera-relative: forward = away from the camera
       const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
       const dx = fx * my - fz * mx, dz = fz * my + fx * mx;
-      const dl = Math.hypot(dx, dz) || 1, ease = Math.min(1, dt * 11);
+      const dl = Math.hypot(dx, dz) || 1, ease = Math.min(1, dt * (this.slip ? 3.2 : 11));
+      if (fp && my < 0.3) speed *= my < -0.3 ? 0.78 : 0.9;                          // (backwards and sideways you are slower)
       // ease into the new speed and direction instead of snapping to them
       this.vx += (dx / dl * speed - this.vx) * ease; this.vz += (dz / dl * speed - this.vz) * ease;
       c.pos.x += this.vx * dt; c.pos.z += this.vz * dt;
-      if (Math.hypot(this.vx, this.vz) > 0.2) c.heading = Math.atan2(this.vx, this.vz);
+      if (fp) {
+        // the body faces where you look; the legs take the way you go, the waist turns between them
+        const want = this.yaw + Math.PI, a = Math.atan2(this.vx, this.vz) - want, ma = Math.atan2(Math.sin(a), Math.cos(a)); this.back = Math.abs(ma) > (this.back ? 1.65 : 1.85);
+        const legs = Math.max(-0.95, Math.min(0.95, this.back ? ma - Math.sign(ma) * Math.PI : ma)); c.heading = want + legs; c.twistTo = -legs; this.side = mx;
+      } else if (Math.hypot(this.vx, this.vz) > 0.2) c.heading = Math.atan2(this.vx, this.vz);
       this.collide();
       this.idleTime = 0;
       if (this.phoneOut) this.phone(false);
@@ -97,9 +107,22 @@ export class Player {
       const v = Math.hypot(this.vx, this.vz);
       if (v > 0.05 && canMove) { const k = Math.max(0, 1 - dt * 12); this.vx *= k; this.vz *= k; c.pos.x += this.vx * dt; c.pos.z += this.vz * dt; this.collide(); } else { this.vx = this.vz = 0; if (this.level === 'stairs') this.collide(); }
       if (this.state === 'free' && !this.act) this.idleTime += dt; else this.idleTime = 0;
+      this.side = 0;
+      if (fp && this.state === 'free' && !c.down) {
+        // standing, you look about with your head first; the feet follow once it is too far round (at once with something in your hands)
+        const want = this.yaw + Math.PI, d = Math.atan2(Math.sin(want - c.heading), Math.cos(want - c.heading)), lim = this.carrying || this.phoneOut || this.act || this.pose ? 0.02 : 0.8;
+        if (!this.focus) { if (Math.abs(d) > lim) this.turnTo = true; if (this.turnTo) { c.heading = want; if (Math.abs(Math.atan2(Math.sin(want - c.root.rotation.y), Math.cos(want - c.root.rotation.y))) < 0.12) this.turnTo = false; } }
+        const t = this.focus ? 0 : Math.max(-0.7, Math.min(0.7, Math.atan2(Math.sin(want - c.root.rotation.y), Math.cos(want - c.root.rotation.y)))); c.twistTo = t * 0.55;
+      }
     }
+    if (!fp || this.state !== 'free') c.twistTo = 0;
     // on a phone the camera swings round behind you by itself as you walk; a drag still takes over
-    if (input.touch && this.moving && canMove && !this.focus && this.lookIdle > 0.7 && my > -0.35) {
+    if (fp) {
+      // one thumb is enough: pushed forward and to a side, the view comes round with you; and it levels out while you walk
+      const steer = input.touch && this.moving && canMove && !this.focus && this.lookIdle > 0.25 && my > 0.12 ? -mx * (this.running ? 1.7 : 1.35) * Math.min(1, my * 1.6 + 0.2) : 0;
+      this.yawVel += (steer - this.yawVel) * Math.min(1, dt * 6);
+      if (this.moving && canMove && this.lookIdle > 1.1) this.pitch += (0.05 - this.pitch) * Math.min(1, dt * 0.9);
+    } else if (input.touch && this.moving && canMove && !this.focus && this.lookIdle > 0.7 && my > -0.35) {
       const want = c.heading + Math.PI, d = Math.atan2(Math.sin(want - this.yaw), Math.cos(want - this.yaw));
       const rate = Math.max(-1.0, Math.min(1.0, d * 1.5)) * Math.min(1, mag * 1.3);
       this.yawVel += (rate - this.yawVel) * Math.min(1, dt * 5);
@@ -110,12 +133,14 @@ export class Player {
     if (this.limp > 0) this.limp -= dt;
 
     // animation
-    c.leanTarget = this.workLean != null ? this.workLean : this.sneaking && this.state === 'free' ? 0.42 : 0;
+    const low = this.sneaking && this.state === 'free' && !this.pose;
+    c.leanTarget = this.workLean != null ? this.workLean : low ? (this.moving ? 0.3 : 0.12) : 0;
+    c.crouchTo = low && this.moving ? 1 : 0;
     this.lookIdle = input.lookX || input.lookY ? 0 : (this.lookIdle || 0) + dt;
     if (!this.pose && !c.down) {
       if (this.moving) {
         const name = this.sneaking ? this.anims.sneak : this.running ? this.anims.run : this.limp > 0 ? 'm_walk_bruised' : this.anims.walk;
-        c.play(name, { speed: Math.max(0.5, speed / this.clipSpeed(name)), fade: 0.18 });
+        c.play(name, { speed: Math.max(0.5, speed / this.clipSpeed(name)) * (fp && this.back ? -1 : 1), fade: 0.18 });
       } else c.play(this.sneaking ? 'm_crouch_idle' : this.anims.idle, { fade: 0.25 });
     }
     c.carry = false;
@@ -124,8 +149,8 @@ export class Player {
 
     // footsteps + noise
     if (this.moving && !c.down) {
-      this.stepT -= dt * (this.running ? 3.4 : this.sneaking ? 1.2 : 2.1);
-      if (this.stepT <= 0) { this.stepT = 1; if (!this.sneaking) sfx.step(null, this.running ? 1.5 : 0.7); }
+      const st0 = Math.floor(this.stride); this.stride += dt * (this.running ? 3.3 : this.sneaking ? 1.45 : 2.15) * Math.max(0.55, Math.min(1.1, mag * 1.15)) * (this.level === 'stairs' ? 0.8 : 1);
+      if (Math.floor(this.stride) !== st0) { if (!this.sneaking) sfx.step(null, this.running ? 1.5 : 0.7); if (g.app.air && c.pos.y < 0.3) g.app.air.step(this, this.x, this.z, c.heading); }
       this.noiseT -= dt;
       if (this.noiseT <= 0) {
         this.noiseT = 0.35;
@@ -262,7 +287,10 @@ export class Player {
 
   // ---------- camera ----------
   camera(cam, dt) {
+    if (this.eyes.on) { this.eyes.camera(cam, dt); return; }
     const c = this.char, w = this.game.world;
+    // the view opens out when you run and draws in when you creep
+    const base = innerWidth < innerHeight ? 78 : 62, wide = this.running && this.moving ? 9 : this.crouched ? -4 : this.focus ? -3 : 0; this.fovK = (this.fovK || 0) + (wide - (this.fovK || 0)) * Math.min(1, dt * (wide > 0 ? 3.2 : 4.5)); const fov = Math.round((base + this.fovK) * 20) / 20; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
     if (this.camOverride) {
       cam.position.lerp(this.camOverride.pos, Math.min(1, dt * 5));
       V.copy(this.camOverride.look); cam.lookAt(V);

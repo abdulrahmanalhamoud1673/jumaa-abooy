@@ -14,6 +14,7 @@ import { Mishaps, RUN_RISK } from './mishap.js';
 import { Street } from './street.js';
 import { Tv } from './tv.js';
 import { Outfit } from './outfit.js';
+import { Feet } from './feet.js';
 import { Cctv } from './cctv.js';
 import { Delivery } from './delivery.js';
 import { Vendors } from './vendors.js';
@@ -33,7 +34,7 @@ const SELF = {
   sis: { bed: 'bed_sis', bedSide: [8.5, 1.6], desk: 'desk_sis', wardrobe: 'wardrobe_sis', pile: [9.1, 3.4], room: 'sis' },
 };
 const ROLES = { big: { sis: 'snitch', kid: 'chaos' }, kid: { sis: 'snitch', big: 'chaos' }, sis: { big: 'snitch', kid: 'chaos' } };
-const GV = new THREE.Vector3(), GH = new THREE.Vector3(), GX = new THREE.Vector3(), GR = new THREE.Vector3(), GB = new THREE.Vector3(), GS = new THREE.Vector3(), GE = new THREE.Vector3(), GL = new THREE.Vector3();
+const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), GV = new THREE.Vector3(), GH = new THREE.Vector3(), GX = new THREE.Vector3(), GR = new THREE.Vector3(), GB = new THREE.Vector3(), GS = new THREE.Vector3(), GE = new THREE.Vector3(), GL = new THREE.Vector3();
 function vaseMesh(big) {
   const g = new THREE.Group(), s = big ? 1.7 : 1;
   const body = new THREE.Mesh(new THREE.LatheGeometry([[0.03, 0], [0.09, 0.03], [0.11, 0.14], [0.06, 0.26], [0.04, 0.3], [0.06, 0.33]].map(([x, y]) => new THREE.Vector2(x * s, y * s)), 14), flatMat(0x2c6b8f, { rough: 0.2 }));
@@ -74,19 +75,20 @@ export class Game {
     this.city = new City(this);
     this.market = new Market(this);
     this.ball = new Football(this);
-    for (const k of ['big', 'kid', 'sis']) if (this.chars[k]) this.chars[k].outfit = new Outfit(this.chars[k]);
-    // doors are heard only from nearby: the whole family walks through them all day
-    this.world.onDoor = (d, opening, who) => {
-      const p = this.player; if (!p) return;
-      // whoever opens it puts a hand to the handle on their side of it
-      if (opening && who && who.char && !who.carrying) {
-        const side = d.pivot.worldToLocal(GH.set(who.x, 1, who.z)).z > 0 ? 1 : -1, at = d.pivot.localToWorld(new THREE.Vector3(d.handleX + d.hinge * 0.05, 1.02, side * 0.075));
-        if (who === p) { if (p.state === 'free' && !p.phoneOut) p.tap(at); }
-        else if (!who.char.reach.R.on) { who.char.reachTo('R', at, 0.8); this.later(0.42, () => { if (who.char.reach.R.on && who.char.reach.R.pos.distanceTo(at) < 0.01) who.char.reachTo('R', null); }); }
-      }
-      if (Math.hypot(d.x - p.x, d.z - p.z) > 8) return;
-      const pos = { x: d.x, y: 1, z: d.z }; if (opening) sfx.door(pos); else sfx.doorShut(pos);
+    for (const k of ['big', 'kid', 'sis']) if (this.chars[k]) { this.chars[k].outfit = new Outfit(this.chars[k]); this.chars[k].feet = new Feet(this.chars[k]); }
+    // doors are heard only from nearby: the whole family walks through them all day (js/doors.js)
+    const by = (d) => ({ x: d.x, y: 1, z: d.z }), near = (d) => this.player && Math.hypot(d.x - this.player.x, d.z - this.player.z) < 8;
+    this.world.onDoor = (d, opening, who, style) => { if (near(d) && !opening) sfx.doorShut(by(d), style === 'sneak'); if (opening && style === 'sneak' && near(d)) sfx.creak(by(d), 0.35); };
+    this.world.onLatch = (d) => { if (near(d)) { sfx.latch(by(d), d.style === 'sneak'); if (d.style !== 'sneak') sfx.creak(by(d), 0.55, d.id === 'parents' ? 1.5 : 1); } };
+    // thrown open at a run: the whole house hears it
+    this.world.onBang = (d, who) => {
+      if (near(d)) sfx.doorSlam(by(d));
+      if (who !== this.player) return; const p = this.player; p.eyes.jolt((d.hinge < 0 ? 1 : -1) * 0.035, 0.05); this.stations.fx.burst && this.stations.fx.burst('mist', new THREE.Vector3(d.hx, 2.0, d.hz), 5);
+      this.stats.slams = (this.stats.slams || 0) + 1; this.noise(d.x, d.z, 8 * p.t.noise, 'slam', 'player');
     };
+    // and left standing open: dad finds it
+    this.world.onDoorLeft = (d, by2) => { if (by2 === this.dad && this.dad.calm && !this.flags.guests && this.now > (this.doorCd || 0)) { this.doorCd = this.now + 40; this.dad.say('dad.door.open', { loud: true }); this.addAnger(3, 'door'); } };
+    this.world.doorman.dad = this.chars.dad;
     this.active = false; this.paused = false; this.now = 0;
     this.timers = [];
     this.save = this.loadSave();
@@ -126,6 +128,7 @@ export class Game {
     for (const d of w.doors) d.locked = false;
     // clear the floor
     this.clearProps();
+    for (const s of this.projectiles || []) this.scene.remove(s.mesh, s.streak); if (this.app.air) this.app.air.clear();
     this.messes = []; this.pickups = []; this.projectiles = []; this.mishaps.reset(); this.street.reset(seg); this.delivery.reset(); this.vendors.reset(seg); this.roof.reset(seg); this.chat.reset(seg); this.city.reset(seg); this.market.reset(); this.ball.reset();
     this.vases = w.fragile.map((f) => { const m = vaseMesh(f.big); m.position.set(f.x, f.y, f.z); this.props.add(m); return { ...f, mesh: m, broken: false }; });
     if (p.carrying) { this.scene.remove(p.carrying.mesh); p.carrying = null; }
@@ -298,7 +301,7 @@ export class Game {
     this.messes.push(m);
     return m;
   }
-  removeMess(m) { this.mishaps.clearExtra(m); if (m.pickup) this.removePickup(m.pickup); else this.props.remove(m.mesh); this.messes = this.messes.filter((k) => k !== m); this.tasks = this.tasks.filter((t) => t.mess !== m); }
+  removeMess(m) { if (!m.portable && this.app.air) this.app.air.wet(m.x, m.z, 0.5, -0.62); this.mishaps.clearExtra(m); if (m.pickup) this.removePickup(m.pickup); else this.props.remove(m.mesh); this.messes = this.messes.filter((k) => k !== m); this.tasks = this.tasks.filter((t) => t.mess !== m); }
   onMessSeen(m) {
     const dad = this.dad, pk = this.playerKey;
     if (this.flags.guests) { this.debt += 6; return; }
@@ -573,8 +576,19 @@ export class Game {
     const v = new THREE.Vector3(tx - from.x, 0, tz - from.z).normalize().multiplyScalar(speed);
     v.y = (ty - from.y) / t + 0.5 * 4 * t;
     const mesh = makeItem('slipper'); mesh.position.copy(from); this.scene.add(mesh);
-    this.projectiles.push({ mesh, v, alive: true, age: 0 });
+    this.projectiles.push({ mesh, v, alive: true, age: 0, streak: this.streak(from) });
     sfx.whoosh({ x: from.x, y: from.y, z: from.z });
+  }
+  // what a shutter makes of something flying: a soft ribbon behind it, as long as the way it came in the last moment
+  streak(from) {
+    const n = 10, g = new THREE.BufferGeometry(), idx = []; for (let i = 0; i < n - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(idx);
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); const uv = new Float32Array(n * 4); for (let i = 0; i < n; i++) uv.set([i / (n - 1), 0, i / (n - 1), 1], i * 4); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uC: { value: new THREE.Color(0x5f86c9) }, uA: { value: 1 } }, vertexShader: 'varying vec2 vQ; void main() { vQ = uv; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }', fragmentShader: 'varying vec2 vQ; uniform vec3 uC; uniform float uA; void main() { float e = 1.0 - pow( abs( vQ.y * 2.0 - 1.0 ), 2.5 ), t = 1.0 - vQ.x; gl_FragColor = vec4( mix( uC, vec3( 0.93 ), 0.35 * t ), e * t * t * 0.62 * uA ); }' }));
+    m.frustumCulled = false; m.renderOrder = 7; m.trail = Array.from({ length: n }, () => from.clone()); this.scene.add(m); return m;
+  }
+  pull(s, dt) {
+    const T = s.streak.trail, a = s.streak.geometry.attributes.position, c = this.camera.position, d = V1.copy(s.mesh.position).sub(T[0]), n = T.length; T.pop(); T.unshift(s.mesh.position.clone()); void dt;
+    for (let i = 0; i < n; i++) { const p = T[i], q = V2.copy(c).sub(p).cross(d).normalize().multiplyScalar(0.075 * (1 - i / n * 0.55)); a.setXYZ(i * 2, p.x + q.x, p.y + q.y, p.z + q.z); a.setXYZ(i * 2 + 1, p.x - q.x, p.y - q.y, p.z - q.z); } a.needsUpdate = true;
   }
   updateProjectiles(dt) {
     const p = this.player, w = this.world;
@@ -582,7 +596,7 @@ export class Game {
       if (!s.alive) continue;
       s.age += dt; s.v.y -= 4 * dt;
       const m = s.mesh, ox = m.position.x, oz = m.position.z;
-      m.position.addScaledVector(s.v, dt); m.rotation.x += dt * 16; m.rotation.z += dt * 9;
+      m.position.addScaledVector(s.v, dt); m.rotation.x += dt * 16; m.rotation.z += dt * 9; if (dt > 0) this.pull(s, dt);
       const dx = m.position.x - ox, dz = m.position.z - oz, len = Math.hypot(dx, dz);
       const top = p.crouched ? p.eye * 0.62 : p.eye + 0.22;
       // swept test: at 13 m/s the slipper covers more than a body width per frame
@@ -597,7 +611,7 @@ export class Game {
         this.addAnger(-14); this.later(0.5, () => this.dad.say('dad.slipper.hit', { loud: true })); this.dad.throwCd = 2.6;
       } else if (len > 0 && w.ray(ox, oz, dx / len, dz / len, len + 0.05, Math.max(0.3, m.position.y)) < len + 0.04) { stop = true; m.position.set(ox, m.position.y, oz); sfx.thud({ x: ox, y: 1, z: oz }); } else if (m.position.y < 0.04) stop = true;
       if (stop || s.age > 3) {
-        s.alive = false; this.scene.remove(m);
+        s.alive = false; this.scene.remove(m, s.streak); s.streak.geometry.dispose(); s.streak.material.dispose();
         const [x, z] = w.nearestFree(m.position.x, m.position.z);
         this.spawnPickup('slipper', x, z);
         if (!hit) { this.stats.dodged++; this.addAnger(1.5, 'miss'); this.later(0.3, () => this.dad.say('dad.slipper.miss', { loud: true })); }
