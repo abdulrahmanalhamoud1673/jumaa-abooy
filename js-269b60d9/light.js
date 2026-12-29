@@ -13,7 +13,7 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 export const TODS = ['morning', 'day', 'evening', 'night'];
 export const SPEC = { size: 128, mips: 5, sizes: [128, 64, 32, 16, 16] };
 export const SDF = { min: V3(-0.32, -0.08, -0.32), n: [283, 43, 158], cell: 0.08, max: 1.0 };
-export const MAP = { x0: -1, z0: -1, w: 960, h: 560, cell: 0.025 };       // which room each spot of the plan is in
+export const MAP = { x0: -1, z0: -1, w: 960, h: 561, cell: 0.025 };       // which room each spot of the plan is in; its last row holds the doorways and windows
 export const OUT = { min: V3(-4, 0.3, -20), max: V3(33.5, 9.3, 44), n: V3(26, 6, 43) };
 const NR = 10, OUTDOOR = 8;
 export const SHOPR = 9, SHOPB = [31.5, 39.62, -15.97, -3.23, 3.3];        // Abu al-Abd's, across the lane
@@ -94,33 +94,48 @@ float giOcclusion( vec3 p, vec3 n ) {
   o += max( 0.0, 0.11 - giDist( p + n * 0.17 ) ) * 1.7; o += max( 0.0, 0.27 - giDist( p + n * 0.34 ) ) * 0.95; o += max( 0.0, 0.52 - giDist( p + n * 0.6 ) ) * 0.42; o += max( 0.0, 0.82 - giDist( p + n * 0.9 ) ) * 0.2;
   return exp( -2.4 * o );
 }
-// from a lamp in one room to a spot in the next: only by the door between them, past the edge of its leaf
-float giThrough( int a, int b, vec2 L, vec2 P ) {
+// From a lamp in one room to a spot in the next: by the hole in the wall between them, in the shape of that hole, its edge as soft
+// as the lamp is wide. (The table: from, to, where the wall stands, and what it is: 1 door, 2 arch, 3 window, 4 bathroom window, +128 along x.)
+float giHole( int k, vec3 L, vec3 P, inout float tg ) {
+  vec4 a = texelFetch( giMap, ivec2( k * 2, ${MAP.h - 1} ), 0 ) * 255.0, b = texelFetch( giMap, ivec2( k * 2 + 1, ${MAP.h - 1} ), 0 ) * 255.0; if ( b.b < 0.5 ) return 0.0;
+  vec3 g = vec3( a.r * 256.0 + a.g, a.b * 256.0 + a.a, b.r * 256.0 + b.g ) / 2048.0; bool ax = b.b > 127.5; float kind = ax ? b.b - 128.0 : b.b;
+  vec2 h = kind < 1.5 ? vec2( -9.0, 2.05 ) : kind < 2.5 ? vec2( -9.0, 2.3 ) : kind < 3.5 ? vec2( 0.97, 2.18 ) : vec2( 1.67, 2.13 );
+  float l = ax ? L.z : L.x, d = ( ax ? P.z : P.x ) - l; if ( abs( d ) < 1e-3 ) return 0.0;
+  vec2 t = clamp( ( g.z + vec2( -0.08, 0.08 ) - l ) / d, 0.0, 1.0 ), s = 0.015 + 0.17 * ( 1.0 - t ), y = L.y + ( P.y - L.y ) * t, u = ax ? L.x + ( P.x - L.x ) * t : L.z + ( P.z - L.z ) * t;
+  vec2 m = smoothstep( - s, s, u - g.x ) * smoothstep( - s, s, g.y - u ) * smoothstep( - s, s, y - h.x ) * smoothstep( - s, s, h.y - y );
+  tg = ( 1.0 - 0.5 * ( t.x + t.y ) ) * distance( L, P ); return min( m.x, m.y ) * ( kind > 2.5 ? 0.7 : 1.0 );
+}
+float giThrough( int a, int b, vec3 Lw, vec3 Pw, inout float tg ) {
   int lo = min( a, b ), hi = max( a, b ), k = -1;
-  if ( hi == ${OUTDOOR} ) { if ( lo != 4 ) return 1.0; k = 6; } else if ( hi > ${OUTDOOR} ) return 1.0; else if ( lo < 4 ) { if ( hi != 4 ) return 0.0; k = lo; } else if ( lo == 4 && hi == 5 ) return giDoor[ 4 ]; else if ( lo == 5 && hi == 6 ) k = 5; else return 1.0;
-  if ( giDoor[ k ] < 0.004 ) return 0.0;
-  vec2 A = giLeaf[ k ].xy, e = giLeaf[ k ].zw - A, d = P - L, r = A - L; float q = d.x * e.y - d.y * e.x; if ( abs( q ) < 1e-5 ) return giDoor[ k ];
-  float s = ( r.x * e.y - r.y * e.x ) / q, t = ( r.x * d.y - r.y * d.x ) / q; if ( s < 0.0 || s > 1.0 ) return 1.0;
-  return max( smoothstep( 1.0, 1.0 + 0.05 + 0.3 * ( 1.0 - s ), t ), 1.0 - smoothstep( -0.05, 0.0, t ) );
+  if ( hi > ${OUTDOOR} ) return 1.0;
+  if ( hi == ${OUTDOOR} ) k = lo == 4 ? 6 : 10 + lo * 2 + ( Pw.z < 0.0 || Pw.z > 12.0 ? 0 : 1 );      // (a window in a long wall, or in a short one)
+  else if ( lo < 4 ) k = hi == 4 ? lo : -1; else if ( lo == 4 ) k = hi == 5 ? 4 : hi == 6 ? 7 : 8; else if ( lo == 5 ) k = hi == 6 ? 5 : -1; else k = 9;
+  if ( k < 0 || ( k < 7 && giDoor[ k ] < 0.004 ) ) return 0.0;
+  float m = giHole( k, Lw, Pw, tg ); if ( k > 6 || m < 0.003 ) return m;
+  // past the edge of its leaf
+  vec2 L = Lw.xz, P = Pw.xz, A = giLeaf[ k ].xy, e = giLeaf[ k ].zw - A, d = P - L, r = A - L; float q = d.x * e.y - d.y * e.x; if ( abs( q ) < 1e-5 ) return m * giDoor[ k ];
+  float s = ( r.x * e.y - r.y * e.x ) / q, t = ( r.x * d.y - r.y * d.x ) / q; if ( s < 0.0 || s > 1.0 ) return m;
+  return m * max( smoothstep( 1.0, 1.0 + 0.05 + 0.3 * ( 1.0 - s ), t ), 1.0 - smoothstep( -0.05, 0.0, t ) );
 }
 // how much of a lamp reaches p: walk towards it through the distance field
 float giLampShadow( vec3 p, vec3 l, vec3 n ) {
-  if ( p.x < -0.2 || p.x > 22.2 || p.y > 3.0 || p.z < -0.2 || p.z > 12.2 ) return 1.0;
+  bool away = p.x < -0.2 || p.x > 22.2 || p.y > 3.0 || p.z < -0.2 || p.z > 12.2;      // (in the street, on the roof: a lamp in the house shows there by its window and no other way)
   vec2 ms = vec2( ${(MAP.w * MAP.cell).toFixed(2)}, ${(MAP.h * MAP.cell).toFixed(2)} ), mo = vec2( ${MAP.x0.toFixed(1)}, ${MAP.z0.toFixed(1)} );
-  int la = int( texture2D( giMap, ( l.xz - mo ) / ms ).r * 255.0 + 0.5 ), pa = int( texture2D( giMap, ( ( p + n * 0.05 ).xz - mo ) / ms ).r * 255.0 + 0.5 ); float door = 1.0;
-  if ( la != pa ) { door = giThrough( la, pa, l.xz, p.xz ); if ( door < 0.003 ) return 0.0; }
-  // (starting clear of the surface itself, which the coarse field cannot tell from something standing on it; the lamp is a
-  // wide frosted bowl, so what it throws is wide and soft too)
-  p += n * 0.09; vec3 d = l - p; float L = length( d ), s = 1.0; d /= L; float end = L - 0.45, up = max( dot( d, n ), 0.02 ), t = clamp( 0.2 / up, 0.2, end * 0.75 );
-  for ( int i = 0; i < GI_STEPS; i ++ ) {
-    if ( t >= end ) break; float h = giDist( p + d * t ), w = 0.07 + 0.34 * t * ( 1.0 - t / L );
-    s = min( s, ( h + 0.05 ) / min( w, ( 0.09 + t * up ) * 0.6 ) );
-    if ( s < 0.04 ) break; t += clamp( h * 0.55, 0.09, 0.45 );
+  int la = int( texture2D( giMap, ( l.xz - mo ) / ms ).r * 255.0 + 0.5 ), pa = away ? ${OUTDOOR} : int( texture2D( giMap, ( ( p + n * 0.05 ).xz - mo ) / ms ).r * 255.0 + 0.5 ); float door = 1.0, tg = -9.0;
+  if ( la != pa ) door = giThrough( la, pa, l, p, tg );
+  if ( ! away && door > 0.003 ) {
+    // (starting clear of the surface itself, which the coarse field cannot tell from something standing on it; the lamp is a
+    // wide frosted bowl, so what it throws is wide and soft too)
+    p += n * 0.09; vec3 d = l - p; float L = length( d ), s = 1.0; d /= L;
+    float end = tg > 0.0 ? tg - 0.45 : L - 0.45, up = max( dot( d, n ), 0.02 ), t = max( 0.2, min( 0.2 / up, end * 0.75 ) );      // (as far as the hole in the wall: its frame is worked out above)
+    for ( int i = 0; i < GI_STEPS; i ++ ) {
+      if ( t >= end || s < 0.04 ) break; float h = giDist( p + d * t ), w = tg > 0.0 ? 0.06 + 0.2 * t / L : 0.07 + 0.34 * t * ( 1.0 - t / L );
+      s = min( s, ( h + 0.05 ) / min( w, ( 0.09 + t * up ) * 0.6 ) ); t += clamp( h * 0.55, 0.09, 0.45 );
+    }
+    s = clamp( s, 0.0, 1.0 ); s = s * s * ( 3.0 - 2.0 * s );
+    door *= la != pa ? s : mix( mix( 0.72, 0.16, smoothstep( 0.35, 0.9, n.y ) ), 1.0, s );      // (in the lamp's own room walls and ceilings only hint at it: there the coarse field shows)
   }
-  s = clamp( s, 0.0, 1.0 ); s = s * s * ( 3.0 - 2.0 * s );
-  // a lamp in the next room comes in by the door or not at all
-  if ( la != pa ) return door * s * smoothstep( 0.6, 0.95, t / end );      // (a walk that ran out of steps never got there)
-  return mix( mix( 0.72, 0.16, smoothstep( 0.35, 0.9, n.y ) ), 1.0, s );      // (walls and ceilings only hint at it: there the coarse field shows)
+  return door;
 }
 void giWhere( vec3 p, vec3 n, out int a, out int b, out float w ) {
   a = ${OUTDOOR}; b = ${OUTDOOR}; w = 0.0;
@@ -128,9 +143,10 @@ void giWhere( vec3 p, vec3 n, out int a, out int b, out float w ) {
   if ( q.x > 31.2 && q.x < 39.7 && q.z > -16.0 && q.z < -3.2 && q.y < 3.32 && q.y > -0.05 ) { b = 9; w = smoothstep( 31.2, 32.0, q.x ); if ( w > 0.98 ) { a = 9; w = 0.0; } return; }
   if ( q.y > 3.0 ) return;
   vec2 u = ( q.xz - vec2( ${MAP.x0.toFixed(1)}, ${MAP.z0.toFixed(1)} ) ) / vec2( ${(MAP.w * MAP.cell).toFixed(2)}, ${(MAP.h * MAP.cell).toFixed(2)} );
-  if ( u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0 ) return;
-  vec4 m = texture2D( giMap, u ) * 255.0; a = int( m.r + 0.5 ); b = int( m.g + 0.5 ); w = q.y < 2.12 || abs( n.y ) > 0.7 ? m.b / 255.0 : 0.0;
-  int dn = int( m.a + 0.5 ); if ( dn > 0 ) w *= giDoor[ dn - 1 ];
+  if ( u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > ${(1 - 1 / MAP.h).toFixed(5)} ) return;
+  vec4 m = texture2D( giMap, u ) * 255.0; a = int( m.r + 0.5 ); b = int( m.g + 0.5 ); int dn = int( m.a + 0.5 );
+  w = q.y < ( dn > 0 ? 2.1 : 2.32 ) ? m.b / 255.0 : 0.0;      // (over the doorway there is wall: a ceiling knows nothing of the next room)
+  if ( dn > 0 ) w *= giDoor[ dn - 1 ];
 }
 vec2 giOct( vec3 d ) { d /= abs( d.x ) + abs( d.y ) + abs( d.z ); vec2 e = d.y >= 0.0 ? d.xz : ( 1.0 - abs( d.zx ) ) * vec2( d.x >= 0.0 ? 1.0 : -1.0, d.z >= 0.0 ? 1.0 : -1.0 ); return e * 0.5 + 0.5; }
 vec3 giSpecTap( int layer, vec2 uv, float mip, float lamp ) {
@@ -276,12 +292,16 @@ const HAZE = /* glsl */`
 `;
 
 // Every standard material goes through here (the ones with a shader patch of their own call it first: outfit.js, city.js).
-export function patch(sh) { for (const k of Object.keys(U)) sh.uniforms[k] = U[k]; }
+// Smoothed edges work a sliver out at the middle of the pixel, even where that lies past the sliver, and past a closed door is the
+// lit room behind it: sparks along every moulding. "centroid" keeps each value inside its own shape.
+const IN = 'varying vec3 vViewPosition;';
+export function patch(sh) { for (const k of Object.keys(U)) sh.uniforms[k] = U[k]; for (const s of ['vertexShader', 'fragmentShader']) sh[s] = sh[s].replace(IN, 'centroid ' + IN); }
 export let steps = 10;
 let installed = false;
 export function install(low) {
   if (installed) return; installed = true;
   const C = THREE.ShaderChunk; steps = low ? 6 : 16;
+  for (const k of ['color_pars', 'normal_pars', 'shadowmap_pars']) for (const s of ['_vertex', '_fragment']) C[k + s] = C[k + s].replace(/varying (vec[34]) /g, 'centroid varying $1 ');
   C.lights_pars_begin += `\n#ifdef STANDARD\n#define GI_STEPS ${steps}\n#define GI_MEN ${low ? 4 : 6}\n${PARS}\n#endif\n#ifndef GI_EXTRA\n#define GI_EXTRA\n#endif\n#ifndef GI_BACK\n#define GI_BACK 0.0\n#endif\n`;
   C.lights_fragment_begin = C.lights_fragment_begin.replaceAll("directLight.visible && receiveShadow", "directLight.visible");      // (everything stands in the shade of the walls, people too)
   C.lights_fragment_maps += MAIN;
@@ -317,8 +337,9 @@ export function install(low) {
 }
 
 // ---------- reading the baked files ----------
+const VER = (import.meta.url.match(/\/js-(\w+)\//) || [])[1];      // (published copies: tools/build_public.py)
 async function inflate(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error(url);
+  const r = await fetch(VER ? url + '?v=' + VER : url); if (!r.ok) throw new Error(url);
   return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
 }
 const half = THREE.DataUtils.toHalfFloat;
@@ -346,6 +367,13 @@ export class GI {
         d[o + 1] = other; d[o + 2] = Math.round(127.5 * t * t * (3 - 2 * t)); d[o + 3] = dn;
       }
     }
+    // the table of holes in the walls: doors in their own order, 7 to 9 the arches, from 10 two windows for each room (along x, along z)
+    const row = (MAP.h - 1) * MAP.w * 4, q = (v) => Math.round(v * 2048), hole = (k, alongX, a, b, w, kind) => { d.set([q(a) >> 8, q(a) & 255, q(b) >> 8, q(b) & 255, q(w) >> 8, q(w) & 255, kind + (alongX ? 128 : 0), 255], row + k * 8); };
+    d.fill(0, row); for (const g of this.w.openings || []) {
+      const i = this.w.doors.findIndex((o) => o.alongX === g.alongX && Math.abs((g.alongX ? o.z : o.x) - g.at) < 0.1 && Math.abs((g.alongX ? o.x : o.z) - (g.a + g.b) / 2) < 0.1), m = (g.a + g.b) / 2, [r0, r1] = [-0.2, 0.2].map((e) => (g.alongX ? at(m, g.at + e) : at(g.at + e, m))).sort((x, y) => x - y);
+      if (i >= 0) hole(i, g.alongX, g.a, g.b, g.at, 1); else hole(r0 === 4 ? (r1 === 6 ? 7 : 8) : 9, g.alongX, g.a, g.b, g.at, 2);
+    }
+    for (const p of this.w.windows || []) { const g = p.userData.w; if (!g) continue; const m = (g.a + g.b) / 2, r = g.alongX ? at(m, g.at + g.inn * 0.2) : at(g.at + g.inn * 0.2, m); if (r < OUTDOOR) hole(10 + r * 2 + (g.alongX ? 0 : 1), g.alongX, g.a, g.b, g.at, g.y0 > 1.3 ? 4 : 3); }
     const t = new THREE.DataTexture(d, MAP.w, MAP.h); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; U.giMap.value = t; this.planData = d;
   }
   async load() {

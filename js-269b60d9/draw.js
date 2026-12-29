@@ -94,6 +94,13 @@ void main() {
   gl_FragColor.rgb += ( ign( gl_FragCoord.xy + fract( uT ) * 61.0 ) - 0.5 ) / 160.0;
 }`;
 
+// a small second picture (the gate camera, the house cameras): the same curve and grade, ready for the screen
+const SMALL = /* glsl */`
+varying vec2 vUv; uniform sampler2D tMap; uniform float uExp, uHour;
+#include <common>
+#include <tonemapping_pars_fragment>
+void main() { gl_FragColor = sRGBTransferOETF( vec4( giGrade( AgXToneMapping( max( texture2D( tMap, vUv ).rgb, 0.0 ) * uExp ), uHour, 1.26, 1.16, 1.09 ), 1.0 ) ); }`;
+
 // The phone has no second pass, so the same grade rides at the end of each surface's own shading: three calls this one
 // for CustomToneMapping. Its colours then match the computer's.
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', /* glsl */`
@@ -148,8 +155,12 @@ export class Draw {
   }
 
   // the eye: wide open indoors at night, narrow in the noon street
+  want(p, max = 7) {
+    const w = this.app.world, gi = w.gi, b = gi && gi.ready ? gi.brightness(p) : 0.6;
+    return THREE.MathUtils.clamp(0.36 / Math.pow(Math.max(b, 0.002), 1.08), 0.5, max) * ({ morning: 1.04, evening: 0.76, night: p.y < 3 && p.x > -0.1 && p.x < 16.1 && p.z > -0.1 && p.z < 12.1 ? 0.82 : 1 }[w.tod] || 1);      // (sunset is shown a little under, the way a camera keeps its colours)
+  }
   eye(dt, cam) {
-    const gi = this.app.world.gi, b = gi && gi.ready ? gi.brightness(cam.position) : 0.6, want = THREE.MathUtils.clamp(0.36 / Math.pow(Math.max(b, 0.002), 1.08), 0.5, 7) * ({ morning: 1.04, evening: 0.76, night: cam.position.y < 3 && cam.position.x > -0.1 && cam.position.x < 16.1 && cam.position.z > -0.1 && cam.position.z < 12.1 ? 0.82 : 1 }[this.app.world.tod] || 1);      // (sunset is shown a little under, the way a camera keeps its colours)
+    const want = this.want(cam.position);
     const s = this.exp == null || dt <= 0 ? 1 : 1 - Math.exp(-dt * (want < this.exp ? 2.6 : 1.5)); if (this.exp == null) this.exp = want; else this.exp += (want - this.exp) * s;
     return this.exp;
   }
@@ -177,7 +188,8 @@ export class Draw {
     if (!this.low) { const c = w.sun.shadow.camera, near = cam.position.y < 3 && cam.position.x > -1 && cam.position.x < 16.5; c.far += ((near ? 20 : 80) - c.far) * (dt > 0 ? Math.min(1, dt * 3) : 1); }      // (indoors the shadow map is kept for the room)
     if (this.app.vista) this.app.vista.frame();
     r.toneMappingExposure = this.exp + 16 * HOUR[w.tod]; if (this.app.mode === 'play') this.mir.frame(cam);
-    this.app.exposed = this.exp;
+    this.app.exposed = w.eye = this.exp;
+    const tv = w.devices.tv; if (tv && tv.on) tv.mat.emissiveIntensity = THREE.MathUtils.clamp(2.3 / this.exp, 0.25, 5);      // (a screen is as bright as it is set, whatever the eye does)
     if (this.low || !this.T) {
       r.setRenderTarget(null); r.render(sc, cam);
       const s = w.sun.shadow; if (this.volDue && this.app.air && s.map && s.map.depthTexture) { this.volDue = false; this.app.air.volume(s.map.depthTexture, s.matrix, true); }
@@ -202,6 +214,41 @@ export class Draw {
     f.uBack.value.copy(vp).invert().premultiply(pv); f.uShut.value = dt > 0 && pp.distanceTo(cam.position) < 0.7 ? Math.min(1, 0.0083 / dt) : 0; pv.copy(vp); pp.copy(cam.position);
     this.run(M.fin, null);
   }
-  // the little gate camera
-  plain(cam) { const r = this.r, k = r.toneMapping; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = this.exp + 16 * HOUR[this.app.world.tod]; r.setRenderTarget(null); r.render(this.app.scene, cam); r.toneMapping = k; }
+  // The scene once more, small, through another camera. It has to be drawn by the very programs the main picture uses: a target with
+  // settings of its own has every surface built a second time, and the game stands still for seconds the first time it is seen.
+  // the gate camera, straight into its corner of the screen (main.js has set the frame)
+  plain(cam) {
+    const r = this.r, hour = HOUR[this.app.world.tod], e = this.want(cam.position);
+    if (this.low || !this.T) { r.toneMappingExposure = e + 16 * hour; r.setRenderTarget(null); r.render(this.app.scene, cam); return; }
+    const v = r.getCurrentViewport(this.v4 || (this.v4 = new THREE.Vector4())); this.graded(cam, this.gate || (this.gate = {}), v.z, v.w, e, null);
+  }
+  // one picture for a screen inside the house: q.tex is left holding it
+  shot(cam, q, W, H, exp) {
+    const r = this.r;
+    if (this.low || !this.T) {
+      const pr = r.getPixelRatio(), size = r.getDrawingBufferSize(this.v2 || (this.v2 = new THREE.Vector2()));
+      if (!q.tex) { q.tex = new THREE.FramebufferTexture(W, H); q.tex.minFilter = q.tex.magFilter = THREE.LinearFilter; }
+      r.setRenderTarget(null); r.toneMappingExposure = exp + 16 * HOUR[this.app.world.tod]; r.setScissorTest(true); r.setScissor(0, 0, W / pr, H / pr); r.setViewport(0, 0, W / pr, H / pr);
+      r.render(this.app.scene, cam); r.copyFramebufferToTexture(q.tex); r.setScissorTest(false); r.setViewport(0, 0, size.x / pr, size.y / pr);
+    } else { if (!q.rt) { q.rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false }); q.tex = q.rt.texture; } this.graded(cam, q, W, H, exp, q.rt); r.setRenderTarget(null); }
+  }
+  // a picture to keep: the faces on the cards, the frames on the walls
+  photo(cam, W, H, exp, bg) {
+    const r = this.r, sc = this.app.scene, keep = sc.background, sm = r.shadowMap; sc.background = new THREE.Color(bg); sm.needsUpdate = true; let w = W, h = H, px;
+    if (this.low || !this.T) {
+      const pr = r.getPixelRatio(), size = r.getDrawingBufferSize(this.v2 || (this.v2 = new THREE.Vector2())), k = Math.min(1, size.x / W, size.y / H), gl = r.getContext(); w = Math.floor(W * k); h = Math.floor(H * k); px = new Uint8Array(w * h * 4);
+      r.setRenderTarget(null); r.toneMappingExposure = exp; r.setScissorTest(true); r.setScissor(0, 0, w / pr, h / pr); r.setViewport(0, 0, w / pr, h / pr); r.render(sc, cam); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); r.setScissorTest(false); r.setViewport(0, 0, size.x / pr, size.y / pr);
+    } else {
+      const q = { rt: new THREE.WebGLRenderTarget(W, H, { depthBuffer: false }) }; px = new Uint8Array(W * H * 4); this.graded(cam, q, W, H, exp, q.rt, 0); r.readRenderTargetPixels(q.rt, 0, 0, W, H, px); r.setRenderTarget(null); q.rt.dispose(); q.hdr.dispose();
+    }
+    sc.background = keep; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), im = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+    g.putImageData(im, 0, 0); if (w < W) { const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; c2.getContext('2d').drawImage(cv, 0, 0); g.drawImage(c2, 0, 0, w, h, 0, 0, W, H); }
+    return cv;
+  }
+  graded(cam, q, W, H, exp, to, hour = HOUR[this.app.world.tod]) {
+    const r = this.r, m = this.M.small || (this.M.small = pass(SMALL, { tMap: { value: null }, uExp: { value: 1 }, uHour: { value: 0 }, toneMappingExposure: { value: 1 } }));
+    if (!q.hdr || q.hdr.width !== W || q.hdr.height !== H) { if (q.hdr) q.hdr.dispose(); q.hdr = rt(W, H, { depthBuffer: true, samples: 4 }); }
+    r.setRenderTarget(q.hdr); r.clear(); r.render(this.app.scene, cam); m.uniforms.tMap.value = q.hdr.texture; m.uniforms.uExp.value = exp; m.uniforms.uHour.value = hour; this.run(m, to);
+  }
 }

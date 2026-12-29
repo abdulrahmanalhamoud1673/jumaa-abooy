@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sfx } from './audio.js';
+import { gloss } from './cars.js';
 import { lanePut, laneStart, laneEnd } from './city.js';
 import { Outfit, WARDROBE } from './outfit.js';
 
@@ -106,8 +107,8 @@ function mats() {
     capLogo: m({ map: capLogo, transparent: true, alphaTest: 0.3, roughness: 0.8 }),
     bag: m({ color: ORANGE, roughness: 0.62 }), bagLogo: m({ map: bagTex, roughness: 0.62 }),
     boxSide: m({ map: boxFace('side'), roughness: 0.45 }), boxBack: m({ map: boxFace('back'), roughness: 0.45 }), boxFront: m({ map: boxFace('front'), roughness: 0.45 }), boxLid: m({ map: boxFace('lid'), roughness: 0.45 }),
-    paint: new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.3, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.16 }),
-    shell: new THREE.MeshPhysicalMaterial({ color: PEARL, roughness: 0.3, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.16, side: THREE.DoubleSide }),
+    paint: gloss({ color: 0xffffff, vertexColors: true, roughness: 0.3, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.16 }),
+    shell: gloss({ color: PEARL, roughness: 0.3, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.16, side: THREE.DoubleSide }),
     trim: m({ color: BLACK, roughness: 0.72 }), seat: m({ color: 0x101011, roughness: 0.58 }), grip: m({ color: 0x19191a, roughness: 0.88 }),
     alu: m({ color: 0xa9adb1, roughness: 0.33, metalness: 0.85 }), case: m({ color: 0x63676c, roughness: 0.42, metalness: 0.6 }),
     alloy: m({ color: 0x1c1d20, roughness: 0.34, metalness: 0.55 }), lip: m({ color: 0xd6d9dc, roughness: 0.16, metalness: 1 }),
@@ -554,4 +555,4 @@ export class Delivery {
 }
 
 // shared with the trucks in the lane (vendors.js)
-export { loft, spline, grid, rod, tube, mesh, paint };
+export { loft, spline, grid, rod, tube, mesh, paint, mats as scooterMats };

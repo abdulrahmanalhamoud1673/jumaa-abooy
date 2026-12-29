@@ -2,9 +2,12 @@
 // cut-out shapes rather than boxes, so a glass looks like a glass and a shirt like a shirt.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { flatMat } from './assets.js';
 import { talabatBag } from './delivery.js';
 import { gasCylinder, vegBag } from './vendors.js';
+import { clothGeo, heapGeo, rimGeo, fabric } from './cloth.js';
+export { fabric };
 
 export const mat = (color, o) => flatMat(color, o);
 const two = (m) => { const c = m.clone(); c.side = THREE.DoubleSide; return c; };
@@ -38,46 +41,27 @@ export function canvasTex(w, h, draw) {
 }
 
 // ---------- clothes ----------
-const SHAPES = {
-  shirt: [[-0.07, 0], [-0.21, 0], [-0.35, -0.09], [-0.29, -0.2], [-0.19, -0.14], [-0.2, -0.5], [0.2, -0.5], [0.19, -0.14], [0.29, -0.2], [0.35, -0.09], [0.21, 0], [0.07, 0], [0, -0.05]],
-  pants: [[-0.17, 0], [0.17, 0], [0.19, -0.64], [0.04, -0.64], [0, -0.2], [-0.04, -0.64], [-0.19, -0.64]],
-  towel: [[-0.2, 0], [0.2, 0], [0.2, -0.56], [-0.2, -0.56]],
-  thobe: [[-0.06, 0], [-0.2, 0], [-0.34, -0.1], [-0.28, -0.22], [-0.18, -0.16], [-0.24, -0.86], [0.24, -0.86], [0.18, -0.16], [0.28, -0.22], [0.34, -0.1], [0.2, 0], [0.06, 0], [0, -0.06]],
-  sock: [[-0.04, 0], [0.04, 0], [0.04, -0.17], [0.13, -0.2], [0.13, -0.26], [-0.04, -0.26]],
-  scarf: [[-0.13, 0], [0.13, 0], [0.15, -0.44], [0, -0.52], [-0.15, -0.44]],
-};
-const geoCache = {};
 export const CLOTH_COLORS = [0x1f55b0, 0xa82f2f, 0xe8e4da, 0x2f7a48, 0xd0669a, 0xd9a520, 0x4a3a78, 0x23262e, 0xd06f1f, 0x4f95c4];
 export const CLOTH_KINDS = ['shirt', 'pants', 'towel', 'shirt', 'thobe', 'scarf', 'pants', 'sock'];
-// A garment hanging from its top edge (origin at the top centre), flat in XY.
-export function garment(kind = 'shirt', color = 0x2f6fd0) {
-  if (!geoCache[kind]) {
-    const s = new THREE.Shape(SHAPES[kind].map(([x, y]) => new THREE.Vector2(x, y)));
-    // a little thickness and a soft edge, so it reads as cloth and not paper
-    const g = new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.004, bevelSegments: 2, curveSegments: 4 });
-    g.translate(0, 0, -0.006);
-    geoCache[kind] = g;
-  }
-  const m = mesh(geoCache[kind], clothMat(color)); m.userData.kind = kind; return m;
-}
-export function randomGarment(i = Math.floor(Math.random() * 99)) { return garment(CLOTH_KINDS[i % CLOTH_KINDS.length], CLOTH_COLORS[(i * 7 + 3) % CLOTH_COLORS.length]); }
+// A garment hanging from its top edge (origin at the top centre), or lying where it was dropped (js/cloth.js).
+export function garment(kind = 'shirt', color = 0x2f6fd0, lie = false) { const m = mesh(clothGeo(kind, lie), fabric(color)); m.receiveShadow = true; m.userData.kind = kind; return m; }
+export function randomGarment(i = Math.floor(Math.random() * 99), lie = false) { return garment(CLOTH_KINDS[i % CLOTH_KINDS.length], CLOTH_COLORS[(i * 7 + 3) % CLOTH_COLORS.length], lie); }
 export function peg(color = 0xe2b23a) { return mesh(new THREE.BoxGeometry(0.014, 0.05, 0.02), mat(color, { rough: 0.6 })); }
 
 // Laundry basket; userData.fill(0..1) shows more or fewer clothes inside.
+let hamper = null;
 export function basket(fill = 1, wet = false) {
-  const g = group(lathe([[0, 0.005], [0.2, 0.005], [0.25, 0.3], [0.262, 0.3]], MAT.basket, 20));
-  const rim = mesh(new THREE.TorusGeometry(0.256, 0.014, 6, 22), mat(0x356bbb, { rough: 0.5 }), 0, 0.3, 0); rim.rotation.x = Math.PI / 2; g.add(rim);
-  for (let i = 0; i < 9; i++) g.add(mesh(new THREE.BoxGeometry(0.012, 0.2, 0.004), mat(0x2c5aa0), Math.cos(i / 9 * 6.283) * 0.227, 0.16, Math.sin(i / 9 * 6.283) * 0.227));
-  const clothes = [];
-  if (!geoCache.lump) {            // a crumpled piece: a ball with creases pressed into it
-    const lg = new THREE.SphereGeometry(0.105, 12, 9), q = lg.attributes.position;
-    for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), k = 1 + 0.2 * Math.sin(x * 55 + y * 31) * Math.cos(z * 47 + y * 23) + 0.1 * Math.sin(z * 90 + x * 40); q.setXYZ(i, x * k, y * k, z * k); }
-    lg.computeVertexNormals(); geoCache.lump = lg;
+  if (!hamper) {                   // a round plastic one: rows of slots in its side, a rolled lip, an ear to hold on each side
+    const body = [new THREE.LatheGeometry([[0, 0.009], [0.195, 0.009], [0.245, 0.29], [0.256, 0.302], [0.266, 0.298], [0.265, 0.286], [0.252, 0.284], [0.201, 0.002], [0, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 30)], holes = [];
+    for (const s of [-1, 1]) body.push(new THREE.TorusGeometry(0.05, 0.0085, 6, 12, Math.PI).rotateZ(-Math.PI / 2).rotateX(Math.PI / 2).scale(s * 0.75, 1, 1).translate(s * 0.262, 0.293, 0));
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 26; i++) { const y = 0.062 + j * 0.054, a = (i + (j % 2) / 2) / 26 * Math.PI * 2; holes.push(new THREE.BoxGeometry(0.021, 0.037, 0.0125).rotateX(0.175).translate(0, y, 0.1985 + y * 0.177).rotateY(a)); }
+    hamper = [mergeGeometries(body.map((q) => q.toNonIndexed())), mergeGeometries(holes)];
   }
-  for (let i = 0; i < 7; i++) {
-    const col = new THREE.Color(CLOTH_COLORS[(i * 7 + 3 + (wet ? 4 : 0)) % CLOTH_COLORS.length]); if (wet) col.multiplyScalar(0.72);
-    const c = i === 6 ? garment('shirt', col.getHex()) : mesh(geoCache.lump, clothMat(col.getHex())), a = i * 2.4, rr = i === 0 || i === 6 ? 0.02 : 0.105;
-    if (i === 6) { c.scale.setScalar(0.5); c.rotation.set(-1.45, 0.6, 0); c.position.set(0.02, 0.335, 0.12); } else { c.scale.set(1, 0.62, 0.9); c.rotation.set(i * 0.7, i * 1.9, i * 0.4); c.position.set(Math.cos(a) * rr, 0.11 + i * 0.036, Math.sin(a) * rr); }
+  const g = group(mesh(hamper[0], MAT.basket), mesh(hamper[1], mat(0x16355f, { rough: 0.8 }))); g.children[1].castShadow = false;
+  const clothes = [];
+  for (let i = 0; i < 7; i++) {        // (the last one hangs over the edge)
+    const c = mesh(i === 6 ? rimGeo('shirt', 0.258) : heapGeo(['shirt', 'towel', 'pants', 'scarf', 'shirt', 'pants'][i]), fabric(CLOTH_COLORS[(i * 7 + 3 + (wet ? 4 : 0)) % CLOTH_COLORS.length], wet)), a = i * 2.4, rr = i === 0 ? 0.02 : 0.06; c.receiveShadow = true;
+    if (i === 6) { c.position.set(0, 0.303, 0); c.rotation.y = 0.4; } else { c.rotation.set(-Math.PI / 2 + Math.sin(i * 2.1) * 0.16, Math.cos(i * 1.7) * 0.16, i * 1.9); c.position.set(Math.cos(a) * rr, 0.05 + i * 0.043, Math.sin(a) * rr); }
     g.add(c); clothes.push(c);
   }
   const heap = ball(0.17, clothMat(wet ? 0x7d8fb0 : 0xd9d6cf), 0, 0.14, 0, 0.6); g.add(heap);

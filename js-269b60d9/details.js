@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { patch, U } from './light.js';
+import { jersey, fabric } from './cloth.js';
 
 const F = '"Cairo","Segoe UI",sans-serif', AM = '"Amiri","Traditional Arabic","Segoe UI",serif';
 let seed = 7; const rnd = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const t = seed / 2147483647; return b === undefined ? t * a : a + t * (b - a); };
@@ -293,7 +294,7 @@ export class Details {
     S.p('table', 0.4, 0.29, -13.2, 1.62, 0.006); S.p('draw1', 0.21, 0.15, -13.45, 1.3, 0.006, { rz: 0.05 });
     // coat hook with the team shirt and the school bag under it
     S.r(0x6b4423, 0.44, 0.06, 0.018, 0.006, -10.98, 1.7, 0.01); for (const x of [-11.12, -10.86]) S.t(0xb9bcc0, [[x, 1.7, 0.018], [x, 1.68, 0.05], [x, 1.71, 0.06]], 0.005, { k: 'k' });
-    S.r(0x0e2f55, 0.34, 0.5, 0.05, 0.03, -11.12, 1.42, 0.05).r(0x0e2f55, 0.14, 0.2, 0.045, 0.02, -11.32, 1.57, 0.05, { rz: -0.5 }).r(0x0e2f55, 0.14, 0.2, 0.045, 0.02, -10.93, 1.57, 0.05, { rz: 0.5 }).r(0xd9b13b, 0.345, 0.05, 0.052, 0.01, -11.12, 1.4, 0.05);
+    { const j = new THREE.Mesh(jersey(0x12386b, 0xe2b63c, 0xe2b63c), fabric(0xffffff)); j.position.set(11.12, 1.655, 4.375); j.rotation.y = Math.PI; j.scale.setScalar(1.12); j.castShadow = j.receiveShadow = true; w.live(j); S.t(0xb9bcc0, [[-11.3, 1.648, 0.04], [-11.12, 1.695, 0.042], [-10.94, 1.648, 0.04]], 0.0035, { k: 'k' }).t(0xb9bcc0, [[-11.12, 1.692, 0.042], [-11.118, 1.712, 0.045], [-11.13, 1.726, 0.05], [-11.114, 1.732, 0.055]], 0.003, { k: 'k' }); }
     const B = (x, z, c, ry) => { const q = this.on(x, 0, z, ry); q.r(c, 0.32, 0.42, 0.17, 0.07, 0, 0.21, 0).r(c, 0.25, 0.2, 0.07, 0.03, 0, 0.14, 0.1).box(0xd9d9d6, 0.2, 0.006, 0.006, 0, 0.215, 0.137, { k: 'k' }).t(0x17181b, [[-0.04, 0.41, -0.03], [0, 0.46, -0.03], [0.04, 0.41, -0.03]], 0.008).t(c, [[-0.1, 0.38, -0.08], [-0.13, 0.25, -0.14], [-0.1, 0.06, -0.09]], 0.014).t(c, [[0.1, 0.38, -0.08], [0.13, 0.25, -0.14], [0.1, 0.06, -0.09]], 0.014); }; this.schoolBag = B; B(10.86, 4.22, 0x2f4a7a, 3.0);
     // the floor the way dad finds it
     this.shoe(O, 12.55, 4.1, 0xc4302b, 0.6); this.shoe(O, 14.7, 0.75, 0x2f6fd0, -0.4); for (const [x, z, a, c] of [[12.15, 2.95, 0.4, 0xf4f1ea], [12.32, 3.1, 1.6, 0xf4f1ea], [14.45, 2.35, 2.2, 0x3a3d44]]) O.r(c, 0.07, 0.022, 0.15, 0.011, x, 0.012, z, { ry: a }).r(c, 0.065, 0.022, 0.09, 0.011, x + Math.cos(a) * 0.05, 0.013, z - Math.sin(a) * 0.05, { ry: a + 1.3 });

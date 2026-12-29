@@ -1,6 +1,5 @@
 // Boot: load, build the house and the family, run the menus and the frame loop.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { A, loadAll } from './assets.js';
 import { World, ROOMS, H } from './world.js';
 import { GI, U as LIGHT, install as installLight } from './light.js';
@@ -16,6 +15,9 @@ import { initAudio, setListener, setVolume, preload, suspend } from './audio.js'
 import { ui } from './ui.js';
 import { TRAITS } from './player.js';
 import { DAYS } from './days.js';
+import { scooterMats } from './delivery.js';
+import { truckMats } from './vendors.js';
+import { makeItem } from './props.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -33,7 +35,6 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 installLight(low);                                     // (before any material is made)
 const scene = new THREE.Scene();
-const studio = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;      // (for the portraits on the cards)
 const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.08, 470);
 
 // A quarter step down when frames run long, a small step back up when there is room to spare.
@@ -90,64 +91,86 @@ function menuScene(on, fly) {
   if (fly) app.title.start();
 }
 
-// people photographed in a studio of their own: for the pick screen, and for the frames on the walls
-function shoot(cast, eye, at, fov, w, h, bg = 0x2c2218) {
-  const rt = new THREE.WebGLRenderTarget(w, h, { colorSpace: THREE.SRGBColorSpace, samples: 4 });
-  const s = new THREE.Scene(); s.background = new THREE.Color(bg); s.environment = studio; s.environmentIntensity = 0.5;
-  s.add(new THREE.HemisphereLight(0xffffff, 0x6b5a45, 1.2));
-  const l = new THREE.DirectionalLight(0xffe6c4, 3); l.position.set(1.5, 2.5, 3); s.add(l);
-  const home = cast.map(([key, x, z, ry, clip]) => {
-    const c = app.chars[key], p = c.root.parent, v = c.root.visible; c.place(x, z, ry); c.root.rotation.y = ry; c.root.visible = true; c.play(clip || (key === 'mom' ? 'f_idle_neutral_01' : 'm_idle_neutral_01')); c.update(0.4); s.add(c.root); return [c, p, v];
+// People photographed for the pick screen and for the frames on the walls: in the game's own scene and its own kind of light, by a camera
+// that sees nobody else (a layer of their own). A studio with other lamps in it would have every person's clothes built twice.
+const SHOT = 5;
+function shoot(cast, eye, at, fov, w, h, bg = 0x2c2218, exp = 1.15) {
+  const W = app.world, lamps = [], tag = (o, on) => o.traverse((q) => { if (on) q.layers.enable(SHOT); else q.layers.disable(SHOT); });
+  const home = cast.map(([key, x, z, ry, frown = 0, shout = 0]) => {
+    const c = app.chars[key], v = c.root.visible; c.place(x, z, ry); c.root.rotation.y = ry; c.root.visible = true; c.play(key === 'mom' ? 'f_idle_neutral_01' : 'm_idle_neutral_01');
+    c.anger = frown; c.talk = shout; c.mouth = shout ? 1 : null; c.blinkT = 9; c.blink = 0; c.update(0.4); c.talk = 0; c.mouth = null; tag(c.root, true); return [c, v];
   });
-  const cam = new THREE.PerspectiveCamera(fov, w / h, 0.1, 20); cam.position.set(...eye); cam.lookAt(...at);
-  const gk = LIGHT.giK.value; LIGHT.giK.value = 0; renderer.toneMappingExposure = 1;
-  renderer.setRenderTarget(rt); renderer.render(s, cam); LIGHT.giK.value = gk;
-  const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px);
-  renderer.setRenderTarget(null); rt.dispose();
-  for (const [c, p, v] of home) { (p || scene).add(c.root); c.root.visible = v; }
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  const g = cv.getContext('2d'), img = g.createImageData(w, h);
-  for (let y = 0; y < h; y++) img.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
-  g.putImageData(img, 0, 0);
+  scene.traverse((o) => { if (o.isLight) { lamps.push([o, o.intensity]); o.layers.enable(SHOT); if (o.isPointLight || o.isSpotLight) o.intensity = 0; } });
+  const sun = W.sun, d = new THREE.Vector3(1.5, 2.5, 3).normalize(); sun.position.copy(sun.target ? sun.target.position : V0).addScaledVector(d, sun.target ? 90 : 1); sun.color.setHex(0xffe6c4); sun.intensity = 3.4;
+  W.hemi.color.setHex(0xffffff); W.hemi.groundColor.setHex(0x9a8468); W.hemi.intensity = 2.3;
+  const gk = LIGHT.giK.value, gs = LIGHT.giSpecK.value; LIGHT.giK.value = LIGHT.giSpecK.value = 0;
+  const cam = new THREE.PerspectiveCamera(fov, w / h, 0.1, 20); cam.position.set(...eye); cam.lookAt(...at); cam.layers.set(SHOT); cam.updateMatrixWorld();
+  const cv = app.look.photo(cam, w, h, exp, bg);
+  LIGHT.giK.value = gk; LIGHT.giSpecK.value = gs; for (const [o, k] of lamps) { o.intensity = k; o.layers.disable(SHOT); }
+  for (const [c, v] of home) { tag(c.root, false); c.root.visible = v; }
   return cv;
 }
-function portrait(key) { const top = app.chars[key].height; return shoot([[key, 0, 0, 0.25]], [0.25, top - 0.22, 2.25], [0, top - 0.28, 0], 24, 300, 330).toDataURL('image/jpeg', 0.85); }
+const V0 = new THREE.Vector3();
+// (the cards: head and shoulders, wide enough for a low screen, a wall of their own colour behind)
+function portrait(key) { const top = app.chars[key].height; return shoot([[key, 0, 0, 0.32]], [0.12, top - 0.17, 2.3], [0, top - 0.235, 0], 14.6, 640, 300, { big: 0x3f566e, kid: 0x4c6b46, sis: 0x7c4a5e }[key]).toDataURL('image/jpeg', 0.88); }
+// dad's face over the meter, one for each mood it names: the brows come down, the wall behind him reddens, and in the end he shouts
+function faces() {
+  const top = app.chars.dad.height;
+  return [[0, 0, 0x5d7a58, 0], [0.45, 0, 0x7d7048, 0.08], [0.8, 0, 0x94602f, 0.2], [1, 0.35, 0x9a3a20, 0.34], [1, 1, 0xa01c14, 0.5]].map(([frown, shout, bg, red]) => {
+    const cv = shoot([['dad', 0, 0, 0.18, frown, shout]], [0.05, top - 0.13, 2.2], [0, top - 0.155, 0], 9.6, 160, 160, bg), g = cv.getContext('2d'); g.globalCompositeOperation = 'soft-light'; g.fillStyle = `rgba(255,30,10,${red})`; g.fillRect(0, 0, 160, 160); return cv.toDataURL('image/jpeg', 0.88);
+  });
+}
 // the pictures on the walls are of them
 function album() {
   const d = app.world.details, T = (k) => app.chars[k].height;
-  d.photo('family', shoot([['dad', -0.28, 0, 0.12], ['mom', 0.32, 0, -0.12], ['big', -0.92, -0.18, 0.2], ['sis', 0.92, -0.12, -0.25], ['kid', 0.02, 0.5, 0]], [0, 1.45, 4.3], [0, 1.12, 0], 30, 640, 460, 0x6b5a44));
-  for (const [k, bg] of [['dad', 0x54606a], ['mom', 0x7a6250], ['big', 0x4a5e78], ['kid', 0x6f7f55], ['sis', 0x8a6472]]) { const t = T(k); d.photo('p_' + k, shoot([[k, 0, 0, 0.2]], [0.1, t - 0.12, 2.3], [0, t - 0.2, 0], 19, 200, 250, bg)); }
-  d.photo('wedding', shoot([['dad', -0.24, 0, 0.3], ['mom', 0.26, 0.04, -0.3]], [0, 1.45, 3.6], [0, 1.2, 0], 25, 300, 390, 0x8a7658), 0.85);
+  d.photo('family', shoot([['dad', -0.28, 0, 0.12], ['mom', 0.32, 0, -0.12], ['big', -0.92, -0.18, 0.2], ['sis', 0.92, -0.12, -0.25], ['kid', 0.02, 0.5, 0]], [0, 1.45, 4.3], [0, 1.12, 0], 30, 640, 460, 0x8f7a5e, 1.5));
+  for (const [k, bg] of [['dad', 0x54606a], ['mom', 0x7a6250], ['big', 0x4a5e78], ['kid', 0x6f7f55], ['sis', 0x8a6472]]) { const t = T(k); d.photo('p_' + k, shoot([[k, 0, 0, 0.2]], [0.1, t - 0.12, 2.3], [0, t - 0.2, 0], 19, 200, 250, bg, 1.4)); }
+  d.photo('wedding', shoot([['dad', -0.24, 0, 0.3], ['mom', 0.26, 0.04, -0.3]], [0, 1.45, 3.6], [0, 1.2, 0], 25, 300, 390, 0x9a8668, 1.4), 0.85);
+}
+
+// what only turns up later (the truck, the scooter, something spilt): its paint is mixed now, so nobody waits for it when it comes
+function swatches() {
+  const g = new THREE.Group(), chip = new THREE.PlaneGeometry(0.01, 0.01); g.position.y = -90;
+  for (const M of [scooterMats(), truckMats()]) for (const m of Object.values(M)) if (m.isMaterial) { const q = new THREE.Mesh(chip, m); q.castShadow = q.receiveShadow = true; g.add(q); }
+  // (the load on the truck: many of one thing, with and without colours of their own)
+  const T = truckMats(); for (const m of [T.cyl, T.crate, T.melon]) for (const tint of [0, 1]) { const q = new THREE.InstancedMesh(chip, m, 1); q.castShadow = q.receiveShadow = true; q.setMatrixAt(0, new THREE.Matrix4()); if (tint) q.setColorAt(0, new THREE.Color(1, 1, 1)); g.add(q); }
+  const bare = chip.clone(); bare.deleteAttribute('normal');      // (a shape without normals counts as another program)
+  g.add(new THREE.Mesh(chip, app.look.mir.mat)); const [veil, ...beams] = app.air.chips(); g.add(new THREE.Mesh(chip, veil)); for (const m of [app.game.streakMat(), ...beams]) g.add(new THREE.Mesh(bare, m));
+  for (const o of [{}, { depthTest: false, sizeAttenuation: false, fog: false }]) g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(document.createElement('canvas')), transparent: true, ...o })));
+  for (const k of ['juice', 'waterspill', 'kunafaspill']) g.add(makeItem(k));
+  scene.add(g); return g;
 }
 
 async function boot() {
   fit();
-  await loadAll((p) => ui.loading(p * 0.9));
+  const mark = (n) => performance.mark('boot:' + n);      // (where the start goes: performance.getEntriesByType('mark'))
+  await loadAll((p) => ui.loading(p * 0.9)); mark('files');
   ui.loading(0.93, 'عم نفرش الصالون…');
   await new Promise((r) => setTimeout(r, 30));
   app.world = new World(scene, { low });
   const gi = new GI(app.world, ROOMS, H);
   try { if (!q.has('nogi')) await gi.load(); } catch (e) { console.warn('no baked light', e); }
-  app.world.gi = gi; app.world.setTime('day');
+  app.world.gi = gi; app.world.setTime('day'); mark('house');
   app.look = new Draw(app, low); app.air = new Air(app); app.pigeons = new Pigeons(app); app.vista = new Vista(app); app.title = new Title(app);
   for (const key of Object.keys(A.models)) {
     const c = new Character(key, { scale: key === 'big' ? 0.93 : 1 });
     scene.add(c.root); app.chars[key] = c;
   }
-  app.game = new Game(app);
+  app.game = new Game(app); mark('people');
   ui.loading(0.97, 'أبوك لبس الشبشب…');
-  const portraits = {};
-  for (const k of Object.keys(TRAITS)) portraits[k] = portrait(k);
-  ui.dadFace(portrait('dad'));
-  album();
   if (low) app.setLow(true, false);       // a phone starts light without that becoming the saved choice for this address
   $('optLow').checked = low;
   if (touchDevice) { input.touch = true; ui.bindTouch(); }
   initInput(canvas);
-  menuScene(true, true);
   // have the shaders ready before the first picture (the browser does several at a time)
   ui.loading(0.98, 'أمك عم تعمل شاي…'); await new Promise((r) => setTimeout(r, 30));
-  try { await app.look.warm(camera); } catch (e) { console.warn('warm', e); }
+  const later = swatches();
+  try { await app.look.warm(camera); } catch (e) { console.warn('warm', e); } scene.remove(later); mark('paint');
+  const portraits = {};
+  for (const k of Object.keys(TRAITS)) portraits[k] = portrait(k);
+  ui.dadFaces(faces());
+  album(); mark('photos');
+  menuScene(true, true);
 
   ui.pickCards(TRAITS, portraits, (key) => { app.who = key; app.showWeek(); });
   $('btnStart').onclick = () => {

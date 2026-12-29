@@ -12,12 +12,16 @@ export const ui = {
 
   anger(v, debt) {
     $('angerBar').firstElementChild.style.width = Math.min(100, v) + '%';
-    let label = MOODS[0][1];
-    for (const [t, l] of MOODS) if (v >= t) label = l;
+    let label = MOODS[0][1], mood = 0;
+    MOODS.forEach(([t, l], i) => { if (v >= t) { label = l; mood = i; } });
+    if (mood !== this.mood && this.faces) {
+      const f = $('dadFace'), up = this.mood != null && mood > this.mood; this.mood = mood; f.style.backgroundImage = `url(${this.faces[Math.min(mood, this.faces.length - 1)]})`;
+      f.className = 'm' + mood; if (up) { f.getBoundingClientRect(); f.classList.add('pop'); }
+    }
     $('angerLabel').textContent = debt ? `${label} · مسجّل عليك ${debt}` : label;
     $('anger').classList.toggle('hot', v >= 85);
   },
-  dadFace(url) { $('dadFace').style.backgroundImage = `url(${url})`; },
+  dadFaces(urls) { this.faces = urls; this.mood = null; },
   clock(day, minutes, late) {
     $('dayName').textContent = day;
     const h = Math.floor(minutes / 60), m = Math.floor(minutes % 60);
@@ -92,7 +96,7 @@ export const ui = {
     $('cards').innerHTML = '';
     for (const [key, t] of Object.entries(traits)) {
       const el = document.createElement('div'); el.className = 'pcard';
-      el.innerHTML = `<img src="${portraits[key] || ''}" alt=""><h3>${t.name}</h3><div class="role">${t.role}</div><ul>${t.good.map((g) => `<li class="good">${g}</li>`).join('')}${t.bad.map((g) => `<li class="bad">${g}</li>`).join('')}</ul>`;
+      el.innerHTML = `<div class="ph"><img src="${portraits[key] || ''}" alt=""></div><h3>${t.name}</h3><div class="role">${t.role}</div><ul>${t.good.map((g) => `<li class="good">${g}</li>`).join('')}${t.bad.map((g) => `<li class="bad">${g}</li>`).join('')}</ul>`;
       el.onclick = () => onPick(key);
       $('cards').appendChild(el);
     }

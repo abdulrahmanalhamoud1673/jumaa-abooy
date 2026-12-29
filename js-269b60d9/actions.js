@@ -247,7 +247,7 @@ export const ACT = {
     begin(S, x) { const W = S.W; W.on = 0; W.open = 1; sfx.door({ x: 6.3, y: 0.5, z: 2.4 }); S.focus(x.p, W.mouth); squat(x); const b = P.basket(0, true); b.position.copy(basketBeside(x)); S.root.add(b); x.d.b = b; },
     tick(S, x, u) {
       const n = 5, [i, f] = split(u, n, 0.08, 0.94), to = V(x.d.b.position.x, 0.36, x.d.b.position.z), mouth = S.W.mouth;
-      if (!x.d.gm || x.d.gi !== i) { if (x.d.gm) S.root.remove(x.d.gm); x.d.gm = P.randomGarment(i + 3); x.d.gm.material = P.clothMat(new THREE.Color(x.d.gm.material.color).multiplyScalar(0.7).getHex()); x.d.gm.scale.setScalar(0.5); S.root.add(x.d.gm); x.d.gi = i; x.d.b.userData.fill(i / n); }
+      if (!x.d.gm || x.d.gi !== i) { if (x.d.gm) S.root.remove(x.d.gm); x.d.gm = P.randomGarment(i + 3); x.d.gm.material = P.fabric(P.CLOTH_COLORS[((i + 3) * 7 + 3) % P.CLOTH_COLORS.length], true); x.d.gm.scale.setScalar(0.5); S.root.add(x.d.gm); x.d.gi = i; x.d.b.userData.fill(i / n); }
       const hand = f < 0.4 ? arc(to, mouth, f / 0.4, 0.1) : arc(mouth, to, (f - 0.4) / 0.6, 0.2);
       x.d.gm.visible = f >= 0.4; x.d.gm.position.copy(hand); x.d.gm.position.y -= 0.08; x.d.gm.rotation.set(f * 4, f * 3, 0.4);
       if (f >= 0.4 && x.d.fl !== i) { x.d.fl = i; sfx.flap(); S.fx.burst('splash', mouth, 3, 0.5, 0.2); }
@@ -313,7 +313,8 @@ export const ACT = {
       c.pos.x += (sx - 0.05 - c.pos.x) * Math.min(1, dt * 3.5); c.pos.z += (L.z - 0.62 - c.pos.z) * Math.min(1, dt * 5);
       x.d.b.position.set(c.pos.x - 0.42, 0, c.pos.z + 0.12);
       const bk = V(x.d.b.position.x, 0.38, x.d.b.position.z), line = V(sx, L.y, L.z), chest = V(c.pos.x, c.height * 0.7, c.pos.z + 0.28);
-      if (x.d.i !== i) { x.d.i = i; x.d.gm = s.m; x.d.pegs = s.pegs.slice(); if (s.m) { x.d.took.push([slot, s.m.userData.kind, s.m.material.color.getHex()]); s.m = null; s.pegs = []; } x.d.b.userData.fill(i / n); }
+      if (x.d.i !== i) { for (const q of [x.d.gm, ...(x.d.pegs || [])]) if (q && q.parent) S.root.remove(q);       // (a slow frame may have skipped the moment it dropped in)
+        x.d.i = i; x.d.gm = s.m; x.d.pegs = s.pegs.slice(); if (s.m) { x.d.took.push([slot, s.m.userData.kind, s.m.material.color.getHex()]); s.m = null; s.pegs = []; } x.d.b.userData.fill(i / n); }
       const gm = x.d.gm; if (!gm) return;
       let R, Lh;
       if (f < 0.34) {                 // pegs off, one then the other

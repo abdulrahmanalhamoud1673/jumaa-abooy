@@ -357,6 +357,12 @@ function mats() {
   });
 }
 
+// Glossy paint: a hard clear skin over the colour. A phone gets it the cheap way (COAT, js/light.js)
+export function gloss(o) {
+  if (!(window.app && window.app.world && window.app.world.low)) return new THREE.MeshPhysicalMaterial(o);
+  const { clearcoat, clearcoatRoughness, ...r } = o, m = new THREE.MeshStandardMaterial(r); m.defines.COAT = '( 1.0 - smoothstep( 0.4, 0.8, roughness ) )'; return m;
+}
+
 // makeCar('sedan' | 'hatch', { color, low, plate, taxi }) -> the car and the few things the game does to it
 export function makeCar(kind = 'sedan', o = {}) {
   const S = SPECS[kind], B = bodies[kind] || (bodies[kind] = buildBody(S)), W = wheelsOf[kind] || (wheelsOf[kind] = buildWheel(S)), M = mats();

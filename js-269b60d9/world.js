@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { texMat, flatMat } from './assets.js';
 import { garment } from './props.js';
+import { dyed, fabric } from './cloth.js';
 import { makeCar, carsTime } from './cars.js';
 import { buildRoof } from './roof.js';
 import { buildCity, cityTime } from './city.js';
@@ -13,7 +14,7 @@ import { Sky, SKIES } from './sky.js';
 import { Details, carpetMesh, fluffy } from './details.js';
 import { leaves as plantMats, crown, limb } from './plants.js';
 import { SunLight } from 'three/addons/lights/SunLight.js';
-import { Door, Doors, doorWood } from './doors.js';
+import { Door, Doors, doorWood, hung } from './doors.js';
 
 export const H = 2.9;            // ceiling height
 const WT = 0.16;                 // wall thickness
@@ -514,7 +515,7 @@ curtainFor(x, z) {
     for (const y of [0.45, 0.82]) P.box(wood, dw - 0.03, 0.02, 0.5, bayX, y, 0);
     P.cyl(M.steel, 0.012, 0.012, dw - 0.03, bayX, 1.74, 0.02, 8, 0, Math.PI / 2);
     ['shirt', 'thobe', 'shirt', 'pants'].forEach((kind, j) => {
-      const g = garment(kind).geometry.clone(); g.scale(0.6, 0.85, 5); g.rotateY(Math.PI / 2 + (j % 2 ? 0.25 : -0.2));
+      const g = garment(kind).geometry.toNonIndexed(); g.deleteAttribute('color'); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); g.scale(0.6, 0.85, 1.6); g.rotateY(Math.PI / 2 + (j % 2 ? 0.25 : -0.2));
       P.geo(cloth(j * 2), g, bayX - dw / 2 + 0.1 + j * (dw - 0.2) / 3, 1.71, 0.02);
     });
     for (let j = 0; j < 3; j++) P.rbox(cloth(j + 1), 0.3, 0.045, 0.26, 0.02, bayX - 0.06, 0.113 + j * 0.046, 0.02);
@@ -707,7 +708,8 @@ curtainFor(x, z) {
     this.shoes(R, -0.2, 0.335, 0.0, M.white); this.shoes(R, 0.22, 0.335, 0, flatMat(0xc24b7a, { rough: 0.7 }));
     R.rbox(M.walnut, 0.9, 0.08, 0.02, 0.01, 0, 1.6, -0.14);
     for (const dx of [-0.3, 0, 0.3]) R.tube(M.gold, [[dx, 1.6, -0.13], [dx, 1.58, -0.07], [dx, 1.62, -0.05]], 0.008);
-    for (const [kind, color, dx, sc] of [['shirt', 0x3a3f4a, -0.3, 1.25], ['scarf', 0x8a2b2b, 0.3, 1.1], ['thobe', 0xe9e4d6, 0, 1.0]]) { const c = garment(kind, color); c.scale.setScalar(sc); c.position.set(15.3 + dx, 1.585, 4.69 + (dx ? 0 : 0.012)); c.rotation.x = 0.04; c.receiveShadow = true; this.live(c); }
+    // a jacket, the thobe for Friday, a scarf: gathered on their hooks
+    for (const [color, dx, w, len, o] of [[0x3a3f4a, -0.3, 0.42, 0.74, { folds: 4, depth: 0.06, top: 0.26, sleeve: 0.52, collar: 1, phase: 3 }], [0xe9e4d6, 0, 0.36, 0.92, { folds: 6, depth: 0.05, sleeve: 0.56, collar: 1, phase: 1 }], [0x8a2b2b, 0.3, 0.2, 0.62, { folds: 3, depth: 0.03, top: 0.3, phase: 4 }]]) { const c = new THREE.Mesh(dyed(hung(w, len, o)), fabric(color)); c.position.set(15.3 + dx, 1.6, 4.603); c.castShadow = c.receiveShadow = true; this.live(c); }
     this.spots.shoes = { id: 'shoes', x: 15.3, z: 5.4, face: Math.PI, room: 'hall', label: 'الجزّامة' };
     // console table with the vase everybody knocks over
     const C = this.at(5.9, 6.5 - WT / 2 - 0.17, 2);
@@ -961,6 +963,7 @@ curtainFor(x, z) {
     // front step
     this.rbox(M.marble, 0.6, 0.06, 1.4, 0.015, 16.35, 0.03, 5.5); this.rbox(flatMat(0x6b3a22, { rough: 1 }), 0.4, 0.012, 0.7, 0.005, 16.36, 0.066, 5.5);
     this.rbox(M.dark, 0.09, 0.2, 0.09, 0.02, 16.16, 2.05, 4.7); this.sph(lantern, 0.06, 16.18, 2.0, 4.7); this.glows.push({ p: [16.2, 2.0, 4.7], c: 0xffc47a, r: 0.7, k: { night: 1.0, evening: 0.6 } });
+    { const l = this.porch = new THREE.PointLight(0xffc684, 0, 8, 1.6); l.position.set(16.85, 2.05, 4.7); this.group.add(l); this.points.push(l); }      // (it lights the step, the wall and the car after dark)
     // the family car (live: it gets washed)
     const fam = makeCar('sedan', { color: 0xf4f4f2, low: this.low, plate: '12-34567' });
     fam.group.position.set(19.3, 0, 3.35); fam.setClean(0); this.live(fam.group);
@@ -1052,7 +1055,7 @@ curtainFor(x, z) {
     this.scene.fog = new THREE.Fog(0, T.near, T.far); this.scene.fog.color.copy(T.fog);
     this.shadowDue = true;
     carsTime(tod);
-    this.dark = tod === 'night';
+    this.dark = tod === 'night'; this.porch.intensity = { night: 1.7, evening: 0.9 }[tod] || 0;
     cityTime(this, tod);
   }
 
@@ -1229,7 +1232,9 @@ curtainFor(x, z) {
   // as you walk about; lamps that are switched off give way to ones that are on.
   // (only the nearest few lamps are worked out: each one costs, on every pixel)
   cullLights(x, z, n = this.low ? 3 : 5) {
-    for (const l of this.points) l.userData.d = Math.hypot(l.position.x - x, l.position.z - z) + (l.intensity > 0 ? 0 : 7);
+    // (the nearest that can matter: from the yard a lamp shows by its window, the hall's only while the front door stands open)
+    const out = x > 16 && x < 22, shut = out && !(this.doors.find((d) => d.id === 'main') || {}).a;
+    for (const l of this.points) l.userData.d = Math.hypot(l.position.x - x, l.position.z - z) + (l.intensity > 0 ? 0 : 7) + (shut && l.position.z > 4.5 && l.position.z < 6.5 && l.position.x < 16 ? 9 : 0);
     [...this.points].sort((a, b) => a.userData.d - b.userData.d).forEach((l, i) => { l.visible = i < n; });
   }
   setLow(v) { if (v !== this.low) { this.low = v; this.makeSun(); if (this.tod) this.setTime(this.tod); } this.cullT = 0; this.cullLights(8, 9); }

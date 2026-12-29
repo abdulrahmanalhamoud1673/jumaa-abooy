@@ -244,7 +244,9 @@ export class Door {
     const put = (mat, g) => { g = only(plain(g)); if (g.attributes.color) g.deleteAttribute('color'); if (!this.alongX) g.rotateY(-Math.PI / 2); g.translate(this.x, 0, this.z); w.push(mat, g); };
     // (outdoors is the -normal side)
     const c = -back / 2;
-    put(F, board(lin, top, D, -half + lin / 2, top / 2, c)); put(F, board(lin, top, D, half - lin / 2, top / 2, c)); put(F, board(half * 2, lin, D, 0, top + lin / 2, c, { flat: true }));
+    // The lining in two halves that meet under the seal, one for each room: a pixel is lit once, at its middle, and seen from low down
+    // across the room the middle of the last one lies past the door. (Sharp edges, too: a rounding a hair wide glitters.)
+    for (const s of [1, -1]) { const h = D / 2 + s * c, z = s * h / 2, r = 0.0004; put(F, board(lin, top, h, -half + lin / 2, top / 2, z, { r })); put(F, board(lin, top, h, half - lin / 2, top / 2, z, { r })); put(F, board(half * 2, lin, h, 0, top + lin / 2, z, { flat: true, r })); }
     for (const s of [1, -1]) { const g = casing(half - lin + 0.006, top + 0.006, SECTION); if (s < 0) g.rotateY(Math.PI); g.translate(0, 0, s * (WT / 2) + (s < 0 ? -back : 0)); put(F, g); }
     // plinth blocks at the foot of each casing
     for (const s of [1, -1]) for (const e of [-1, 1]) put(F, board(0.092, 0.13, 0.027, e * (half - lin + 0.006 + 0.041), 0.065, s * (WT / 2 + 0.0125) + (s < 0 ? -back : 0)));
@@ -252,6 +254,10 @@ export class Door {
     put(brass, new THREE.BoxGeometry(half * 2 - lin * 2, 0.0025, 0.012).translate(0, 0.0128, 0));
     // the strike: a brass plate with the hole the latch drops into
     const e = this.pivot2 ? 0 : half - lin; if (e) { put(brass, new THREE.BoxGeometry(0.0016, 0.15, 0.034).translate(e - 0.0006, HY - 0.02, 0)); put(M.black, new THREE.BoxGeometry(0.0018, 0.026, 0.016).translate(e - 0.0011, HY, 0)); }
+    // a soft black seal in the gap round the leaf: light comes in under a door, not over it
+    const gap = (h, y, s) => put(M.rubber, new THREE.BoxGeometry(0.0034, h, 0.013).translate(s * (half - lin - 0.0015), y, 0));
+    put(M.rubber, new THREE.BoxGeometry((half - lin) * 2, 0.0105, 0.013).translate(0, top - 0.0048, 0)); gap(top - 0.02, (top + 0.02) / 2, -1);
+    if (this.pivot2) gap(top - 0.02, (top + 0.02) / 2, 1); else { gap(HY - 0.115, 0.02 + (HY - 0.115) / 2, 1); gap(top - HY - 0.065, (top + HY + 0.065) / 2, 1); }
     // a rubber stop on the floor where the leaf ends up
     const L = this.L; for (const q of [1, -1]) { if (this.pivot2 || (out && q < 0)) continue; const a = MAXA * -q, x = -half + 0.027 + Math.cos(a) * L * 0.86, z = -Math.sin(a) * L * 0.86; if (out) continue; put(brass, new THREE.CylinderGeometry(0.018, 0.021, 0.008, 14).translate(x - 0.035, 0.004, z)); put(M.rubber, new THREE.SphereGeometry(0.017, 10, 6, 0, 6.2832, 0, Math.PI / 2).scale(1, 1.5, 1).translate(x - 0.035, 0.008, z)); }
     void P0;
@@ -294,8 +300,11 @@ export class Door {
       if (off < this.width / 2 + 0.12) { if (perp < 0.62 && (perp < 0.42 || this.mode !== 'shut')) keep = true; if (!near && !this.locked && this.auto && (perp < 0.44 || (v > 0.15 && perp < Math.min(a.running ? 1.05 : 0.95, 0.52 + 0.24 * v)))) near = [a, n > 0 ? 1 : -1, v]; }
       if (perp < 1.15 && off < 0.8) { if (a === this.who) back = true; else if (!a.running) other = a; }
     }
-    if (!near && view && this.auto && !this.locked) {        // (the camera behind you looking through it)
-      const [ax, az, bx, bz] = view, p = this.uv(ax, az), q = this.uv(bx, bz); if (p[1] * q[1] < 0) { const t = p[1] / (p[1] - q[1]), u = p[0] + (q[0] - p[0]) * t; if (u > -0.2 && u < this.width + 0.2) { keep = true; if (this.mode === 'shut' || this.mode === 'closing') { this.mode = 'open'; this.style = 'walk'; this.sign = p[1] > 0 ? 1 : -1; this.to = this.sign * OPEN; } } }
+    if (view && this.auto && !this.locked) {        // (the camera behind you looking through it)
+      const [ax, az, bx, bz] = view, p = this.uv(ax, az), q = this.uv(bx, bz); if (p[1] * q[1] < 0) { const t = p[1] / (p[1] - q[1]), u = p[0] + (q[0] - p[0]) * t; if (u > -0.2 && u < this.width + 0.2) {
+        if (!near) { keep = true; if (this.mode === 'shut' || this.mode === 'closing') { this.mode = 'open'; this.style = 'walk'; this.sign = p[1] > 0 ? 1 : -1; this.to = this.sign * OPEN; } }
+        if (this.style === 'sneak' && this.mode === 'opening') this.to = this.sign * Math.min(OPEN, Math.abs(this.to) + dt * 1.3);      // (eased the rest of the way, or you would be looking at the leaf)
+      } }
     }
     if (near && (this.mode === 'shut' || (this.mode === 'closing' && Math.abs(this.a) < 1.1))) this.begin(near[0], near[1], near[2]);
     if (near || keep) this.hold = this.style === 'sneak' ? 0.5 : 0.75;
@@ -349,7 +358,7 @@ export class Door {
   }
   // under the door: is the other side lit while this one is not?
   shine(dt, lit, feet) {
-    const D = this.w.dark ? 1 : 0; for (let i = 0; i < 2; i++) { const o = this.glow[i], m = o.material, me = lit(this.sides[i]), other = lit(this.sides[1 - i]), to = Math.max(0, other - me * 0.92) * (1 - Math.min(1, Math.abs(this.a) * 3)); m.opacity += (to - m.opacity) * Math.min(1, dt * 8); o.visible = m.opacity > 0.01; }
+    const D = this.w.dark ? 1 : 0; for (let i = 0; i < 2; i++) { const o = this.glow[i], m = o.material, me = lit(this.sides[i]), other = lit(this.sides[1 - i]), to = Math.max(0, other - me * 0.92) * (1 - Math.min(1, Math.abs(this.a) * 3)); m.opacity += (to - m.opacity) * Math.min(1, dt * 8); o.visible = m.opacity > 0.01; m.color.setRGB(1, 0.69, 0.35).multiplyScalar(clamp(1.7 / (this.w.eye || 1), 0.2, 1)); }      // (lamp light, not white, however wide the eye is open)
     if (this.pane) this.pane.emissiveIntensity += (0.5 * Math.abs(lit(this.sides[0]) - lit(this.sides[1])) - this.pane.emissiveIntensity) * Math.min(1, dt * 8);      // (frosted glass glows on the dark side of a lit room)
     void D; void feet;
   }

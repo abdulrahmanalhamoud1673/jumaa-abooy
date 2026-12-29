@@ -11,26 +11,43 @@ const FEEDS = [
   { id: 'kitchen', label: 'المطبخ', pos: [15.7, 2.6, 6.72], look: [12.6, 0.5, 10.6], fov: 72, zone: (x, z) => x > 11 && x < 16 && z > 6.5 },
 ];
 export const MONITOR = { x: 5.115, y: 1.66, z: 6.95 };
+const W = 256, H = 144;      // one picture of the four
+// four pictures and the writing over them. Each camera sets its own exposure; in the dark it goes over to its infrared lamps: grey, grainy, bright in the middle
+const VS = 'varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }';
+const FS = /* glsl */`
+varying vec2 v; uniform sampler2D a, b, c, d, lab; uniform vec4 uN; uniform float uT, uGain;
+float rnd( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }
+void main() {
+  vec2 q = v * 2.0, f = clamp( fract( q ), 0.006, 0.994 ), k = f - 0.5; vec3 p; float n;
+  if ( q.y >= 1.0 ) { if ( q.x < 1.0 ) { p = texture2D( a, f ).rgb; n = uN.x; } else { p = texture2D( b, f ).rgb; n = uN.y; } }
+  else if ( q.x < 1.0 ) { p = texture2D( c, f ).rgb; n = uN.z; } else { p = texture2D( d, f ).rgb; n = uN.w; }
+  float y = dot( p, vec3( 0.35, 0.55, 0.1 ) ); y = pow( y, 0.72 ) * ( 1.22 - 2.1 * dot( k, k ) );
+  p = mix( mix( vec3( y ), p, 0.86 ), vec3( 0.92, 1.0, 0.98 ) * y, n );
+  p += ( rnd( floor( f * vec2( 256.0, 144.0 ) ) + floor( uT * 9.0 ) * 0.37 ) - 0.5 ) * mix( 0.035, 0.11, n );
+  vec4 l = texture2D( lab, v ); p = mix( clamp( p, 0.0, 1.0 ), l.rgb, l.a );
+  #ifdef LIGHT
+  p = pow( p, vec3( 2.2 ) ) * uGain;
+  #endif
+  gl_FragColor = vec4( p, 1.0 );
+}`;
 
 export class Cctv {
   constructor(game) {
     this.game = game; this.i = 0; this.tick = 0;
-    const low = game.world.low, W = low ? 384 : 512, H = W * 9 / 16;
-    this.rt = new THREE.WebGLRenderTarget(W, H, { colorSpace: THREE.SRGBColorSpace });
-    this.cams = FEEDS.map((f, i) => {
+    this.cams = FEEDS.map((f) => {
       const c = new THREE.PerspectiveCamera(f.fov, 16 / 9, 0.1, 60); c.position.set(...f.pos); c.lookAt(...f.look); c.updateMatrixWorld();
-      return { ...f, cam: c, q: [(i % 2) * W / 2, (i < 2 ? 1 : 0) * H / 2, W / 2, H / 2] };
+      return { ...f, cam: c, at: new THREE.Vector3(...f.look), pic: {} };
     });
-    this.W = W; this.H = H;
     this.build();
   }
   build() {
     const w = this.game.world, g = new THREE.Group(), M = w.M;
     // a monitor on the wall, its recorder on a little shelf below, the cable down to it
     const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.42, 0.7), M.black); bezel.position.set(0.0, 0, 0); g.add(bezel);
-    this.screen = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.375), new THREE.MeshBasicMaterial({ map: this.rt.texture })); this.screen.rotation.y = Math.PI / 2; this.screen.position.set(0.019, 0, 0); g.add(this.screen);
-    const lc = document.createElement('canvas'); lc.width = 512; lc.height = 288; this.lc = lc; this.lt = new THREE.CanvasTexture(lc); this.lt.colorSpace = THREE.SRGBColorSpace;
-    this.labels = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.375), new THREE.MeshBasicMaterial({ map: this.lt, transparent: true, depthWrite: false })); this.labels.rotation.y = Math.PI / 2; this.labels.position.set(0.021, 0, 0); g.add(this.labels);
+    const lc = document.createElement('canvas'); lc.width = 512; lc.height = 288; this.lc = lc; this.lt = new THREE.CanvasTexture(lc);
+    const none = new THREE.DataTexture(new Uint8Array([8, 9, 10, 255]), 1, 1); none.needsUpdate = true;
+    this.mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, defines: w.low ? {} : { LIGHT: '' }, uniforms: { a: { value: none }, b: { value: none }, c: { value: none }, d: { value: none }, lab: { value: this.lt }, uN: { value: new THREE.Vector4() }, uT: { value: 0 }, uGain: { value: 1 } } });
+    this.screen = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.375), this.mat); this.screen.rotation.y = Math.PI / 2; this.screen.position.set(0.019, 0, 0); g.add(this.screen);
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 0.36), M.walnut); shelf.position.set(0.09, -0.36, 0); g.add(shelf);
     const dvr = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.045, 0.3), M.black); dvr.position.set(0.09, -0.325, 0); g.add(dvr);
     this.led = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.006, 0.012), new THREE.MeshStandardMaterial({ color: 0x113311, emissive: 0x35ff5a, emissiveIntensity: 1.6 })); this.led.position.set(0.177, -0.32, 0.11); g.add(this.led);
@@ -47,15 +64,15 @@ export class Cctv {
     this.drawLabels(0);
   }
   drawLabels(sec) {
-    const g = this.lc.getContext('2d'), W = 512, H = 288;
+    const g = this.lc.getContext('2d'), W = 512, H = 288;      // (the whole screen)
     g.clearRect(0, 0, W, H);
     g.strokeStyle = 'rgba(10,10,10,.95)'; g.lineWidth = 4; g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
     g.font = 'bold 15px Cairo, "Segoe UI", sans-serif'; g.textBaseline = 'top';
     this.cams.forEach((c, i) => {
       const x = (i % 2) * W / 2, y = (i < 2 ? 0 : 1) * H / 2;
-      g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x + 6, y + 6, 92, 20);
+      g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x + 6, y + 6, 112, 20);
       g.fillStyle = '#fff'; g.direction = 'ltr'; g.textAlign = 'left'; g.fillText(`CAM${i + 1}`, x + 10, y + 8);
-      g.direction = 'rtl'; g.textAlign = 'right'; g.fillText(c.label, x + 94, y + 8);
+      g.direction = 'rtl'; g.textAlign = 'right'; g.fillText(c.label, x + 114, y + 8);
       if (sec % 2) { g.fillStyle = '#ff3030'; g.beginPath(); g.arc(x + W / 2 - 16, y + 16, 5, 0, 7); g.fill(); }
     });
     const s = this.game.seg, now = s && s.clock ? s.clock[0] + (s.clock[1] - s.clock[0]) * Math.min(1, this.game.segT / s.time) : 0;
@@ -67,19 +84,19 @@ export class Cctv {
   seen(p) { return this.cams.find((c) => c.zone(p.x, p.z)) || null; }
 
   update(dt) {
-    const g = this.game, p = g.player, r = g.app.renderer;
-    const sec = Math.floor(g.now);
+    const g = this.game, p = g.player, look = g.app.look, u = this.mat.uniforms;
+    const sec = Math.floor(g.now); u.uT.value = g.now % 600; u.uGain.value = 2.1 / (g.app.exposed || 1);
+    if (look.low === 'LIGHT' in this.mat.defines) { this.mat.defines = look.low ? {} : { LIGHT: '' }; this.mat.needsUpdate = true; }      // (the light setting was changed in the menu)
     if (sec !== this.sec) { this.sec = sec; this.drawLabels(sec); this.led.material.emissiveIntensity = sec % 2 ? 1.8 : 0.6; }
     // nobody near enough to see the screen: the pictures can wait
     const near = Math.hypot(p.x - MONITOR.x, p.z - MONITOR.z) < 7.5 || g.world.roomAt(p.x, p.z) === 'living';
     if (!near) return;
     this.tick = (this.tick + 1) % (g.world.low ? 8 : 4);
     if (this.tick) return;
-    const c = this.cams[this.i]; this.i = (this.i + 1) % this.cams.length;
-    const keep = r.shadowMap.autoUpdate, was = r.getRenderTarget();
-    r.shadowMap.autoUpdate = false; this.screen.visible = false;
-    this.rt.viewport.set(...c.q); this.rt.scissor.set(...c.q); this.rt.scissorTest = true;
-    r.setRenderTarget(this.rt); r.render(g.scene, c.cam); r.setRenderTarget(was);
-    this.screen.visible = true; r.shadowMap.autoUpdate = keep;
+    const n = this.i, c = this.cams[n], sm = g.app.renderer.shadowMap, au = sm.autoUpdate, nu = sm.needsUpdate; this.i = (n + 1) % this.cams.length;
+    sm.autoUpdate = sm.needsUpdate = false; this.screen.visible = false;
+    const e = look.want(c.at, 15); look.shot(c.cam, c.pic, W, H, e);
+    u['abcd'[n]].value = c.pic.tex; u.uN.value.setComponent(n, g.world.tod === 'night' && e > 5 ? 1 : 0);
+    this.screen.visible = true; sm.autoUpdate = au; sm.needsUpdate = nu;
   }
 }

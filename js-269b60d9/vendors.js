@@ -10,6 +10,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loft, spline, grid, rod, tube, mesh, paint } from './delivery.js';
 import { sfx } from './audio.js';
+import { gloss } from './cars.js';
 import { lanePut, laneStart, laneEnd } from './city.js';
 import { Outfit, WARDROBE } from './outfit.js';
 
@@ -22,6 +23,7 @@ WARDROBE.uncle = { ...(WARDROBE.uncle || {}), gasman: { top: 0x26334a, bottom: 0
 
 // ---------- materials and their pictures ----------
 let MT = null;
+export { mats as truckMats };
 function mats() {
   if (MT) return MT;
   const m = (o) => new THREE.MeshStandardMaterial(o);
@@ -65,8 +67,8 @@ function mats() {
   });
   const brolly = paint(256, 64, (g, W, H) => { const c = ['#d6312b', '#f4f1e8', '#2a64b8', '#f4f1e8', '#e8b92c', '#f4f1e8', '#2f8a3c', '#f4f1e8']; for (let i = 0; i < 8; i++) { g.fillStyle = c[i]; g.fillRect(i * W / 8, 0, W / 8 + 1, H); } });
   MT = {
-    cab: new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.32, metalness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.12 }),
-    blue: new THREE.MeshPhysicalMaterial({ color: BLUE, roughness: 0.42, metalness: 0.15, clearcoat: 0.4, clearcoatRoughness: 0.3 }),
+    cab: gloss({ color: 0xffffff, vertexColors: true, roughness: 0.32, metalness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.12 }),
+    blue: gloss({ color: BLUE, roughness: 0.42, metalness: 0.15, clearcoat: 0.4, clearcoatRoughness: 0.3 }),
     black: m({ color: 0x151618, roughness: 0.7 }), frame: m({ color: 0x1b1c1e, roughness: 0.6, metalness: 0.3 }), rubber: m({ color: 0x141416, roughness: 0.93 }),
     chrome: m({ color: 0xd5d9dc, roughness: 0.14, metalness: 1 }), rim: m({ color: 0xc9ccd0, roughness: 0.4, metalness: 0.5 }), steel: m({ color: 0x9da3a8, roughness: 0.55, metalness: 0.55 }),
     lens: m({ color: 0xe8eef2, roughness: 0.06, metalness: 0.6, emissive: 0xfff3cc, emissiveIntensity: 0 }), amber: m({ color: 0xffa31a, roughness: 0.2, emissive: 0xff8a00, emissiveIntensity: 0.1 }),

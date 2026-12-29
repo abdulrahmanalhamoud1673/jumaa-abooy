@@ -61,6 +61,12 @@ function prism(W, s, B0, B1) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeBoundingSphere(); return g;
 }
 
+const beamMat = (low, u) => overlay(low, { uniforms: u, vertexShader: BEAM_V, fragmentShader: BEAM_F });
+const E = 0.75, VEIL_V = 'varying vec2 vQ; varying float vF; void main() { vQ = position.xy; vec4 w = modelMatrix * vec4( position, 1.0 ); vec3 e = normalize( cameraPosition - w.xyz ); vF = abs( dot( e, normalize( mat3( modelMatrix ) * vec3( 0.0, 0.0, 1.0 ) ) ) ); gl_Position = projectionMatrix * viewMatrix * w; }',
+  VEIL_F = `varying vec2 vQ; varying float vF; uniform vec3 uC, uT; uniform vec2 uH; uniform float uK; void main() { vec2 q = max( abs( vQ ) - uH + 0.1, 0.0 ); float d = length( q ), e = smoothstep( 0.0, 0.3, min( uH.x + ${E.toFixed(2)} - abs( vQ.x ), uH.y + ${E.toFixed(2)} - abs( vQ.y ) ) );
+            gl_FragColor = vec4( uC * mix( vec3( 1.0 ), uT, max( smoothstep( -0.52, -0.3, abs( vQ.x ) - uH.x ), smoothstep( -0.05, 0.2, abs( vQ.y ) - uH.y ) ) ) * uK * vF * e * ( 0.55 * exp( -d * 9.0 ) + 0.28 * exp( -d * 3.2 ) ), 1.0 ); ${LAY} }`;
+const veilMat = (low, u) => overlay(low, { uniforms: u, vertexShader: VEIL_V, fragmentShader: VEIL_F });
+
 export class Air {
   constructor(app) {
     this.app = app; this.w = app.world; this.t = 0; this.beams = []; this.veils = []; this.tod = null; this.low = app.look.low;
@@ -99,6 +105,11 @@ export class Air {
     r.setRenderTarget(null); r.toneMapping = tm; r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = nu;
   }
 
+  // (one of each, never thrown away: the hour changes, all the beams are made anew, and their paint is still there)
+  chips() {
+    const v = (x) => ({ value: x }), b = () => beamMat(this.low, { ...this.share, uC: v(V3()), uB0: v(V3()), uB1: v(V3()), uW: v(new THREE.Vector4()), uN: v(new THREE.Vector2()) }), back = b(); back.side = THREE.BackSide;      // (seen from inside the beam)
+    return [veilMat(this.low, { uC: v(V3()), uT: v(V3()), uH: v(new THREE.Vector2()), uK: v(1) }), b(), back];
+  }
   // ---------- the beams, and the bright windows ----------
   setTime(tod) {
     this.tod = tod; const w = this.w, s = this.share.uS.value.copy(w.sky.u.sun.value), T = w.sky.T, low = this.low;
@@ -114,19 +125,14 @@ export class Air {
         const g = prism(W, s, B0, B1);
         if (g) {
           const u = { ...this.share, uC: { value: sun.clone() }, uB0: { value: B0 }, uB1: { value: B1 }, uW: { value: new THREE.Vector4(W.a, W.b, W.y0, W.y1) }, uN: { value: new THREE.Vector2(W.at, W.alongX ? 1 : 0) } };
-          const m = new THREE.Mesh(g, overlay(low, { uniforms: u, vertexShader: BEAM_V, fragmentShader: BEAM_F })); m.renderOrder = 6; m.name = 'beam'; this.group.add(m); this.beams.push({ mesh: m, W, s: s.clone(), id, B0, B1, sun: sun.clone().multiplyScalar(id === 'kitchen' ? 0.28 : 1), k: 1 });
+          const m = new THREE.Mesh(g, beamMat(low, u)); m.renderOrder = 6; m.name = 'beam'; this.group.add(m); this.beams.push({ mesh: m, W, s: s.clone(), id, B0, B1, sun: sun.clone().multiplyScalar(id === 'kitchen' ? 0.28 : 1), k: 1 });
         }
       }
       // the light that spills round the edge of a bright window
-      const len = W.b - W.a, hh = W.y1 - W.y0, E = 0.75, sky = V3(T.hor.r, T.hor.g, T.hor.b).lerp(V3(0.62, 0.6, 0.56), 0.6), lit = Math.max(0, -n.dot(s));
+      const len = W.b - W.a, hh = W.y1 - W.y0, sky = V3(T.hor.r, T.hor.g, T.hor.b).lerp(V3(0.62, 0.6, 0.56), 0.6), lit = Math.max(0, -n.dot(s));
       sky.multiplyScalar(tod === 'night' ? 0 : 0.24).addScaledVector(V3(T.sunC.r, T.sunC.g, T.sunC.b), tod === 'night' ? 0 : T.sunI * 0.013 * lit);
       if (tod !== 'night') {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(len + E * 2, hh + E * 2), overlay(low, {
-          uniforms: { uC: { value: sky.multiplyScalar(id === 'kitchen' ? 0.6 : 1) }, uT: { value: V3(...(TINT[id] || [1, 1, 1])) }, uH: { value: new THREE.Vector2(len / 2, hh / 2) }, uK: { value: 1 } },
-          vertexShader: 'varying vec2 vQ; varying float vF; void main() { vQ = position.xy; vec4 w = modelMatrix * vec4( position, 1.0 ); vec3 e = normalize( cameraPosition - w.xyz ); vF = abs( dot( e, normalize( mat3( modelMatrix ) * vec3( 0.0, 0.0, 1.0 ) ) ) ); gl_Position = projectionMatrix * viewMatrix * w; }',
-          fragmentShader: `varying vec2 vQ; varying float vF; uniform vec3 uC, uT; uniform vec2 uH; uniform float uK; void main() { vec2 q = max( abs( vQ ) - uH + 0.1, 0.0 ); float d = length( q ), e = smoothstep( 0.0, 0.3, min( uH.x + ${E.toFixed(2)} - abs( vQ.x ), uH.y + ${E.toFixed(2)} - abs( vQ.y ) ) );
-            gl_FragColor = vec4( uC * mix( vec3( 1.0 ), uT, max( smoothstep( -0.52, -0.3, abs( vQ.x ) - uH.x ), smoothstep( -0.05, 0.2, abs( vQ.y ) - uH.y ) ) ) * uK * vF * e * ( 0.55 * exp( -d * 9.0 ) + 0.28 * exp( -d * 3.2 ) ), 1.0 ); ${LAY} }`,
-        }));
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(len + E * 2, hh + E * 2), veilMat(low, { uC: { value: sky.multiplyScalar(id === 'kitchen' ? 0.6 : 1) }, uT: { value: V3(...(TINT[id] || [1, 1, 1])) }, uH: { value: new THREE.Vector2(len / 2, hh / 2) }, uK: { value: 1 } }));
         m.position.set(W.alongX ? (W.a + W.b) / 2 : W.at + W.inn * 0.27, (W.y0 + W.y1) / 2, W.alongX ? W.at + W.inn * 0.27 : (W.a + W.b) / 2); if (W.alongX) m.rotation.y = W.inn > 0 ? 0 : Math.PI; else m.rotation.y = W.inn > 0 ? Math.PI / 2 : -Math.PI / 2;
         m.renderOrder = 7; m.name = 'veil'; m.material.side = THREE.FrontSide; this.group.add(m); this.veils.push({ mesh: m, id, W });
       }

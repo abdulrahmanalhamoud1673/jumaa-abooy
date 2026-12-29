@@ -46,7 +46,7 @@ export class Stations {
     this.tween(dur, (k) => { m.position.lerpVectors(a, b, sm(k)); m.position.y += Math.sin(Math.PI * k) * h; m.rotation.x = k * 5; m.rotation.z = k * 3; }, done);
   }
   // a throw-away garment that flies from a to b and disappears
-  toss(i, a, b, done, wet) { const c = P.randomGarment(i); if (wet) c.material = P.clothMat(new THREE.Color(c.material.color).multiplyScalar(0.72).getHex()); c.scale.setScalar(0.6); this.root.add(c); this.fly(c, a, b, 0.36, 0.35, () => { this.root.remove(c); done && done(); }); }
+  toss(i, a, b, done, wet) { const c = P.randomGarment(i); if (wet) c.material = P.fabric(P.CLOTH_COLORS[(i * 7 + 3) % P.CLOTH_COLORS.length], true); c.scale.setScalar(0.6); this.root.add(c); this.fly(c, a, b, 0.36, 0.35, () => { this.root.remove(c); done && done(); }); }
 
   // ================= building =================
   cooler() {
@@ -413,7 +413,7 @@ export class Stations {
     pl.g.visible = !!pile;
     if (pile) {
       pl.g.position.set(self.pile[0], 0, self.pile[1]); pl.basket.position.set(0.45, 0, 0.1); pl.basket.userData.fill(0); pl.basket.visible = true;
-      for (let i = 0; i < 6; i++) { const c = P.randomGarment(i + 1); c.scale.setScalar(0.7); c.rotation.set(-Math.PI / 2, 0, i * 1.1); c.position.set(Math.cos(i * 1.4) * 0.3 - 0.15, 0.012 + i * 0.004, Math.sin(i * 1.4) * 0.3); c.userData.home = c.position.clone(); pl.g.add(c); pl.clothes.push(c); }
+      for (let i = 0; i < 6; i++) { const c = P.randomGarment(i + 1, true); c.scale.setScalar(0.7); c.rotation.set(-Math.PI / 2, 0, i * 1.1); c.position.set(Math.cos(i * 1.4) * 0.3 - 0.15, 0.012 + i * 0.004, Math.sin(i * 1.4) * 0.3); c.userData.home = c.position.clone(); pl.g.add(c); pl.clothes.push(c); }
     }
   }
 

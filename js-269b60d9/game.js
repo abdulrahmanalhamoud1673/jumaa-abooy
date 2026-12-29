@@ -579,11 +579,13 @@ export class Game {
     this.projectiles.push({ mesh, v, alive: true, age: 0, streak: this.streak(from) });
     sfx.whoosh({ x: from.x, y: from.y, z: from.z });
   }
+  streakMat() { return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uC: { value: new THREE.Color(0x5f86c9) }, uA: { value: 1 } }, vertexShader: 'varying vec2 vQ; void main() { vQ = uv; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }', fragmentShader: 'varying vec2 vQ; uniform vec3 uC; uniform float uA; void main() { float e = 1.0 - pow( abs( vQ.y * 2.0 - 1.0 ), 2.5 ), t = 1.0 - vQ.x; gl_FragColor = vec4( mix( uC, vec3( 0.93 ), 0.35 * t ), e * t * t * 0.62 * uA ); }' }); }
   // what a shutter makes of something flying: a soft ribbon behind it, as long as the way it came in the last moment
   streak(from) {
     const n = 10, g = new THREE.BufferGeometry(), idx = []; for (let i = 0; i < n - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(idx);
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); const uv = new Float32Array(n * 4); for (let i = 0; i < n; i++) uv.set([i / (n - 1), 0, i / (n - 1), 1], i * 4); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uC: { value: new THREE.Color(0x5f86c9) }, uA: { value: 1 } }, vertexShader: 'varying vec2 vQ; void main() { vQ = uv; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }', fragmentShader: 'varying vec2 vQ; uniform vec3 uC; uniform float uA; void main() { float e = 1.0 - pow( abs( vQ.y * 2.0 - 1.0 ), 2.5 ), t = 1.0 - vQ.x; gl_FragColor = vec4( mix( uC, vec3( 0.93 ), 0.35 * t ), e * t * t * 0.62 * uA ); }' }));
+    const m = new THREE.Mesh(g, this.streakMat());
+
     m.frustumCulled = false; m.renderOrder = 7; m.trail = Array.from({ length: n }, () => from.clone()); this.scene.add(m); return m;
   }
   pull(s, dt) {
